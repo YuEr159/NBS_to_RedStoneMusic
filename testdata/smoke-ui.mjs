@@ -2030,5 +2030,31 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
     `Z14 版本过高 → 报错且当前会话不变（${z14err}）`);
 }
 
+// ---------- Z15（2026-11-08 新增）：sfxParamsPayload 未知字段护栏 ----------
+// 白名单是显式的，新增特效字段漏登记 = 静默丢配置。这里断言两件事：
+//   ① 未知键不落进载荷（既有行为不变，向后兼容）；
+//   ② 同时打出一条含字段名的 console.warn（把「静默」变成「可见」）。
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const warns = [];
+  const origWarn = context.console.warn;   // 沙箱内的 console 与宿主不是同一个对象，必须换 context 上的
+  context.console.warn = (m) => { warns.push(String(m)); };
+  let payload;
+  try {
+    payload = api.sfxParamsPayload({ sfxParams: { head: 'h', x: '~', y: '~', z: '~', tail: 't', futureField: 'X' } });
+  } finally { context.console.warn = origWarn; }
+  check(payload && payload.head === 'h' && !('futureField' in payload),
+    'Z15a 未知特效字段不进入持久化载荷（白名单行为不变）');
+  check(warns.length === 1 && warns[0].includes('futureField'),
+    `Z15b 未知特效字段打出一条告警且含字段名（${warns.join(' | ') || '无告警'}）`);
+  // 已知字段不得误报（background/connect/vanish 是单独列举的，不在字符串键表里也合法）
+  const warns2 = [];
+  context.console.warn = (m) => { warns2.push(String(m)); };
+  try {
+    api.sfxParamsPayload({ sfxParams: { head: 'h', x: '~', y: '~', z: '~', tail: 't', background: 'particleex normal ~ ~ ~ 1 0 20 0' } });
+  } finally { context.console.warn = origWarn; }
+  check(warns2.length === 0, `Z15c 已知字段 background 不误报告警（${warns2.length} 条）`);
+}
+
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
 process.exit(failed ? 1 : 0);

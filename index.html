@@ -127,10 +127,8 @@ input[type="number"] { width: 70px; }
 /* 粒子特效总览卡片（4 类：触发型/连接型/背景型/消失型均已实现） */
 .sfx-effect-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; font-size: 12px; line-height: 1.7; }
 .sfx-effect-card .sfx-effect-name { font-weight: 700; color: var(--accent); }
-.sfx-effect-card.sfx-effect-planned { opacity: 0.62; }
 .sfx-effect-badge { display: inline-block; border-radius: 3px; padding: 1px 6px; margin-left: 8px; font-size: 11px; font-weight: 600; }
 .sfx-effect-badge.on { background: #1f4a28; color: #9be3a0; }
-.sfx-effect-badge.todo { background: #4a3a1e; color: #e0a33c; }
 /* 粒子特效模块：按参考车道勾选特效的表格 */
 .sfx-effect-table { border-collapse: collapse; margin-top: 8px; font-size: 12px; }
 .sfx-effect-table th, .sfx-effect-table td { border: 1px solid var(--border); padding: 4px 10px; text-align: center; }
@@ -246,7 +244,7 @@ input[type="number"] { width: 70px; }
     </div>
     <div class="setting-row">
       <label><input type="checkbox" id="listenerEnabled"> 矿车监听系统</label>
-      <span class="hint">启用后 .litematic 含 2 个命令方块 + 数据包 2 function；所有链向 +Z 平移让位（矿车在布局原点沿主链同速行走）；启动 CB 点击后玩家自动坐上矿车（需装数据包 + 命令方块权限）</span>
+      <span class="hint">启用后 .litematic 含 2 个命令方块 + 数据包 2 function；矿车在布局原点沿主链同速行走，有链写进行走行（y=0、z=0 那条线）时所有链整体向 +Z 平移让位；启动 CB 点击后玩家自动坐上矿车（需装数据包 + 命令方块权限）</span>
     </div>
   </section>
 
@@ -545,7 +543,8 @@ const INSTRUMENT_NAMES_CN = [
 // function 文件 <tick>.mcfunction，同一 tick 多个参考音符 → 文件内每音符一行。
 const SFX_NAMESPACE = 'nbs2sfx';
 // 矿车监听系统（2026-10-07 用户定稿）：玩家坐矿车沿 +X 每游戏 tick 前进 1 格，与主链同速。
-//   监听启用时所有链整体向 +Z 平移让位（最低盒位列 ≥1），矿车在布局原点 (0,0,0) 沿 +X 行走
+//   监听启用时，若有真实链写进行走行（2026-11-08 三维判定：|zc| ≤ 1 且 yb ∈ [−4,1]），
+//   所有链整体向 +Z 平移让位（最低盒位列 ≥1）；无占用则零平移。矿车在布局原点 (0,0,0) 沿 +X 行走
 //   （行走行 z=0 恒空气，不碰撞）；主链在更远的 z 一行，「放在更低的位置」。
 //   2 个 CB（启动 impulse + 跟随 repeating，链头中继器上方两层 (0,yb+3,zc)/(0,yb+4,zc)，
 //   避开顶层导轨 yb+2）+ 数据包 2 function；summon/setblock 相对启动 CB 的偏移由
@@ -635,15 +634,23 @@ function normSfxParams(p) {
 }
 // 持久化载荷形状：保留 5 结构化字段 + 可选组名（字符串）+ 连接型结构化对象（合法 5 字段；非法 → 丢弃，旧字符串占位值不兼容 → 丢弃）
 //   + 消失型结构化对象（合法 4 字段；非法 → 丢弃）+ background 模板文本（字符串，trim 后非空才存）；全空 → undefined（不写该键）
+// ⚠ 新增特效字段必须同时加进下面两个常量：白名单是显式的，漏加 = 该字段永不持久化（静默丢配置）。
+//   2026-11-08 加未知键告警护栏，把这类遗漏从「静默」变成「控制台可见」。
+const SFX_PARAMS_STRING_KEYS = ['head', 'x', 'y', 'z', 'tail', 'group', 'extra', 'background'];
+const SFX_PARAMS_KNOWN_KEYS = new Set([...SFX_PARAMS_STRING_KEYS, 'connect', 'vanish']);
 function sfxParamsPayload(l) {
   const p = (typeof l.sfxParams === 'object' && l.sfxParams !== null) ? l.sfxParams : {};
+  for (const k of Object.keys(p)) {
+    if (!SFX_PARAMS_KNOWN_KEYS.has(k)) {
+      console.warn(`[sfxParamsPayload] 未知特效字段「${k}」不会持久化——请在 SFX_PARAMS_STRING_KEYS / SFX_PARAMS_KNOWN_KEYS 中登记`);
+    }
+  }
   const out = {};
-  for (const k of ['head', 'x', 'y', 'z', 'tail', 'group', 'extra']) if (typeof p[k] === 'string') out[k] = p[k];
+  for (const k of SFX_PARAMS_STRING_KEYS) if (typeof p[k] === 'string') out[k] = p[k];
   const conn = normConnectParams(p.connect);
   if (conn) out.connect = conn;   // 旧存档的字符串占位 connect 在此自然丢弃（norm 要求对象）
   const van = normVanishParams(p.vanish);
   if (van) out.vanish = van;
-  for (const k of ['background']) if (typeof p[k] === 'string') out[k] = p[k];
   return Object.keys(out).length > 0 ? out : undefined;
 }
 // 触发型命令预设库（2026-09-10）：用户把调好的触发型 5 字段 + 可选组名另存为命名预设，
@@ -1749,7 +1756,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
       if (velArr.length === 0) {
         stats.discardedDetails.push(`组 ${c.groupIndex + 1}：音量还原开启但无有效音符（velocity=0 或全静音），保持起点不重定位`);
         volRestoreEntries.push({ lane: c.groupIndex, anchorZc: c.zc, zLine: c.zc, g0: c.volG0,
-          clampedTo100: false, noteCount: 0, uiAnchorZ: c.zc, uiZLine: c.zc });
+          clampedTo100: false, noteCount: 0 });
         continue;
       }
       // 可听范围护栏（2026-11-08 用户定案）：锚点距行走行 ≥48 格 → g0=0 → 全部目标增益恒 0 →
@@ -1777,11 +1784,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
       }
       const clamped = !(z0 >= zMin && z0 <= zMax); // z0 在 [zMin,zMax] 外 = 100 侧被截断（偏音告警）
       volRestoreEntries.push({ lane: c.groupIndex, anchorZc: c.volAnchorZc, zLine: c.zc,
-        g0: c.volG0, clampedTo100: clamped, noteCount: velArr.length,
-        // UI 布局图基准（2026-11-07 · N3）：渲染层用用户拖的 start.dz 画车道，但实际锚点/主链被
-        //   让位平移与重定位改写过 → 两者最多差十几格。这两个字段给出**布局坐标系**（= 用户拖动坐标系）的实际值，
-        //   供渲染层对齐；网格坐标 = 这里 + geometry.zOffset。
-        uiAnchorZ: c.volAnchorZc, uiZLine: c.zc });
+        g0: c.volG0, clampedTo100: clamped, noteCount: velArr.length });
       if (clamped) {
         stats.discardedDetails.push(`组 ${c.groupIndex + 1}：音量还原跨度 >30，100 基准侧（v=100）被截断到边界，该侧音量偏移`);
       }
@@ -4388,15 +4391,15 @@ function renderSfxEffectList() {
   const list = $('sfxEffectList');
   if (!list) return;
   list.innerHTML = '';
-  const card = (title, badge, body) => {
+  const card = (title, body) => {
     const c = document.createElement('div');
-    c.className = `sfx-effect-card${badge === 'todo' ? ' sfx-effect-planned' : ''}`;
+    c.className = 'sfx-effect-card';
     const name = document.createElement('span');
     name.className = 'sfx-effect-name';
     name.textContent = title;
     const b = document.createElement('span');
-    b.className = `sfx-effect-badge ${badge}`;
-    b.textContent = badge === 'todo' ? '规划中' : '已实现';
+    b.className = 'sfx-effect-badge on';
+    b.textContent = '已实现';
     c.appendChild(name);
     c.appendChild(b);
     const p = document.createElement('div');
@@ -4405,22 +4408,22 @@ function renderSfxEffectList() {
     c.appendChild(p);
     list.appendChild(c);
   };
-  card('① 触发型', 'on',
+  card('① 触发型',
     '由音符触发，参数由 1 个音符决定：每个参考音符在轨道 0 同 tick 触发一次粒子——' +
     '单线式锚定所属参考车道虚拟主位（每 tick 每车道至多 1 行；与「发声」无关、恒产生，可在下方车道勾选关闭）；' +
     'MIDI式锚定参考车道起点（参考窗口可拖，缺省 (0,0)）+ 音高偏移 (音高−12)×sfxPitchStep。' +
     '当前效果：minecraft:end_rod 圆环（20 粒子小圆环 + 扫圈 + 衰减振荡；旧版「螺旋展开」= 内置预设，模板库可回填）。');
-  card('② 连接型', 'on',
+  card('② 连接型',
     '由音符触发，参数由 2 个音符决定：连接参考车道**相邻演奏 tick**（按车道连；和弦按 ≤32 tick 规则配对）——' +
     'MIDI式按各音粒子中心画**真空间斜线**（B 端沿链前移 2Δt 格，同音高退化为沿链水平线）；' +
     '单线式端点简并为车道中间槽位、沿链 X 方向连线。粒子沿 A→B **依次显现**（与链传播同速），' +
     '笔尖恰在 B 触发 tick 抵达，无缝衔接。风格（下方展开面板可选）：**直线**（缺省）= 匀速；' +
     '**弧线** = 抛物线拱 + 近 B 端减速。粒子/颜色/寿命 m/漂移在下方面板调。');
-  card('③ 背景型', 'on',
+  card('③ 背景型',
     '与具体音符无关，按乐曲小节间隔周期性激活（铺底氛围）：每小节 tick 0/73/146…（4/4 拍 → 73）' +
     '为车道执行一条自定义 particleex 命令（下方车道模板文本框，全文逐字；坐标 ~ 相对该 tick 轨道 0）。' +
     '模板留空 = 不产行；缺省勾选。');
-  card('④ 消失型', 'on',
+  card('④ 消失型',
     '由音符触发，参数由 1 个音符决定：**演奏 tick 前 N tick 提前出现、恰在演奏 tick 消亡**' +
     '（N = 车道级「提前量」，缺省 500，寿命自动计算；歌曲开头不足时钳位到 tick 0）。' +
     '粒子 = particleex conditional #Cube 线框立方（vy=0.05 缓升），位置 = 车道锚点（单线式虚拟主位 / MIDI式起点）。' +
