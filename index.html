@@ -6,188 +6,354 @@
 <title>NBS2schematic — 红石音乐投影转换器</title>
 <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2316181d'/%3E%3Cg fill='%23f0c040'%3E%3Cpath d='M26 12v30a10 10 0 1 1-4-7.9V12z'/%3E%3Cpath d='M26 12h14c5 0 9 4 9 9 0 7-6 13-13 15-3-4-6-7-10-9z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
+/* ===== 设计令牌（2026-12 界面美化）：颜色 / 间距 / 圆角 / 字号 / 阴影全部走变量；画布色在 JS 的 THEMES 里同步维护 ===== */
 :root {
-  --bg: #16181d;
-  --panel: #1f232b;
-  --panel2: #262b35;
-  --border: #3a4150;
-  --text: #d8dde6;
-  --text-dim: #8b94a3;
+  color-scheme: dark;
+  --bg: #14161b;
+  --panel: #1d2128;
+  --panel2: #252a34;
+  --panel3: #2e3441;
+  --border: #353c4b;
+  --border-strong: #4a5366;
+  --text: #dde2ea;
+  --text-dim: #8d96a6;
   --accent: #4fc37c;
+  --accent-strong: #2d6e4a;
+  --accent-hover: #37875c;
   --accent2: #e8b340;
   --danger: #e05c5c;
+  --danger-bg: #4a2530;
+  --danger-bd: #7a4050;
   --warn: #e0b15c;
+  --warn-bg: #3e331c;
+  --ok: #6fbf73;
+  --ok-bg: #1f4a28;
+  --info: #4a90d9;
+  --info-bg: #2d3a4a;
+  --code-bg: #2a2f3a;
+  --code-fg: #9be3a0;
+  --canvas-bg: #12151a;
+  --focus: #6cb6ff;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 22px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.25);
+  --shadow-2: 0 6px 20px rgba(0,0,0,.4);
+  --sidebar-w: min(680px, 48vw);
 }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef0f4;
+  --panel: #ffffff;
+  --panel2: #f2f4f8;
+  --panel3: #e6e9f0;
+  --border: #cfd5e0;
+  --border-strong: #aab3c4;
+  --text: #1e2430;
+  --text-dim: #5d6779;
+  --accent: #1f9d55;
+  --accent-strong: #2a8a54;
+  --accent-hover: #237a49;
+  --accent2: #b87a00;
+  --danger: #c9302c;
+  --danger-bg: #fbe3e3;
+  --danger-bd: #e5a3a3;
+  --warn: #a96a00;
+  --warn-bg: #fff1d6;
+  --ok: #217a3c;
+  --ok-bg: #dcf3e1;
+  --info: #1d6fc4;
+  --info-bg: #dfeaf7;
+  --code-bg: #e8ecf3;
+  --code-fg: #1d6b3a;
+  --canvas-bg: #f7f8fb;
+  --focus: #1d6fc4;
+  --shadow-1: 0 1px 2px rgba(20,30,50,.12);
+  --shadow-2: 0 6px 20px rgba(20,30,50,.18);
+}
+:root[data-theme="light"] #stepnav button.active .no { color: #fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
-  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-size: 14px; height: 100%; }
-#app { max-width: 1400px; height: 100vh; margin: 0 auto; padding: 16px 20px;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-size: var(--fs-md); height: 100%;
+  accent-color: var(--accent); }
+body { }
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+#app { max-width: 1760px; height: 100vh; margin: 0 auto; padding: var(--sp-3) var(--sp-4) 0;
   display: flex; flex-direction: column; }
-header { flex: none; }
-header h1 { margin: 4px 0 2px; font-size: 22px; color: var(--accent); }
-header p { margin: 0 0 12px; color: var(--text-dim); font-size: 13px; }
-/* 左右分栏：左 = 音轨池侧边栏（可折叠：展开 = 2 × 340px = 680px（用户要求：当前版本宽度的 2 倍），
-   折叠 = 40px 细条仅留展开按钮），右 = 其余全部组件（滚轮滚动） */
-#content { flex: 1; min-height: 0; display: flex; gap: 14px; }
-#sidebar { flex: 0 0 680px; width: 680px; min-height: 0; display: flex; flex-direction: column; }
-#sidebar-bar { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-#sidebar-bar .sidebar-title { font-size: 12px; color: var(--text-dim); user-select: none;
+/* ---- 页头 ---- */
+header { flex: none; display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+header .brand { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+header .logo { flex: none; width: 36px; height: 36px; border-radius: 9px; background: #16181d;
+  display: grid; place-items: center; box-shadow: var(--shadow-1); }
+header .logo svg { width: 22px; height: 22px; fill: #f0c040; }
+header h1 { margin: 0; font-size: var(--fs-xl); line-height: 1.1; color: var(--accent); letter-spacing: .2px; }
+header p { margin: 2px 0 0; color: var(--text-dim); font-size: var(--fs-sm); }
+header .spacer { flex: 1; }
+#themeBtn { flex: none; }
+/* ---- 左右分栏 ---- */
+#content { flex: 1; min-height: 0; display: flex; gap: 0; }
+#sidebar { flex: 0 0 var(--sidebar-w); width: var(--sidebar-w); min-height: 0; display: flex; flex-direction: column; }
+#sidebar-bar { flex: none; display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
+#sidebar-bar .sidebar-title { font-size: var(--fs-sm); color: var(--text-dim); user-select: none;
   white-space: nowrap; overflow: hidden; }
-#sidebarToggle { flex: none; padding: 2px 10px; font-size: 12px; }
-#main { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 2px 10px 30px 2px; }
-/* 折叠 = 侧栏整体隐藏；展开按钮移到右侧顶部（用户要求），sticky 钉在滚动区顶部不随滚轮划走 */
+#sidebarToggle { flex: none; padding: 2px 10px; font-size: var(--fs-sm); }
+/* 可拖拽分隔条（宽度存 nbs2schematic:ui.sidebarWidth） */
+#sidebar-resizer { flex: 0 0 14px; cursor: col-resize; position: relative; touch-action: none; }
+#sidebar-resizer::after { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px;
+  border-radius: 2px; background: var(--border); transition: background .15s, width .15s, left .15s; }
+#sidebar-resizer:hover::after, #sidebar-resizer.active::after { background: var(--accent); width: 4px; left: 5px; }
+#sidebar[hidden] + #sidebar-resizer { display: none; }
+#content.sidebar-collapsed #sidebar-resizer { display: none; }
+#workspace { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#main { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 2px 10px 24px 2px; scroll-behavior: smooth;
+  scrollbar-gutter: stable; }
 #content.sidebar-collapsed #sidebar { display: none; }
-#main-topbar { display: none; align-items: center; gap: 8px; margin: -2px 0 10px; }
+#main-topbar { display: none; align-items: center; gap: var(--sp-2); margin: -2px 0 10px; }
 #content.sidebar-collapsed #main-topbar { display: flex; position: sticky; top: 0; z-index: 10;
-  background: var(--bg); padding: 0 0 8px; }  /* 上沿无 padding + 负 margin 抵掉 #main 顶部 2px → 与上方标题无隙 */
-#main-topbar button { padding: 2px 10px; font-size: 12px; }
-[hidden] { display: none !important; }  /* hidden 属性须压过下方 section/#layer-section 的 display 设定 */
-/* 窄屏退化为上下堆叠 + 整页滚动（桌面主流程为左右分栏） */
+  background: var(--bg); padding: 0 0 8px; }
+#main-topbar button { padding: 2px 10px; font-size: var(--fs-sm); }
+[hidden] { display: none !important; }
+/* ---- 步骤导航条 ---- */
+#stepnav { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 10px 2px; }
+#stepnav::-webkit-scrollbar { display: none; }
+#stepnav button { flex: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+  padding: 3px 12px 3px 4px; font-size: var(--fs-sm); background: var(--panel); color: var(--text-dim); }
+#stepnav button .no { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--panel3); color: var(--text); font-size: var(--fs-xs); font-weight: 700; }
+#stepnav button.active { color: var(--text); border-color: var(--accent); background: var(--panel2); }
+#stepnav button.active .no { background: var(--accent); color: #0b140f; }
+#stepnav button.off { opacity: .4; pointer-events: none; }
+/* 窄屏退化为上下堆叠 + 整页滚动 */
 @media (max-width: 900px) {
   html, body, #app { height: auto; }
   #content { flex-direction: column; }
   #sidebar { width: auto; flex: none; }
-  #main { overflow: visible; }
+  #sidebar-resizer { display: none; }
+  #main { overflow: visible; padding-bottom: 80px; }
   #layer-section { flex: none; }
   #layerList { flex: none; max-height: 260px; }
+  #actionbar { position: sticky; bottom: 0; }
 }
-section { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-  padding: 14px 16px; margin-bottom: 14px; }
-section h2 { margin: 0 0 10px; font-size: 15px; color: var(--accent2); }
-#dropzone { border: 2px dashed var(--border); border-radius: 8px; padding: 28px;
-  text-align: center; color: var(--text-dim); cursor: pointer; transition: border-color .15s, background .15s; }
-#dropzone.dragover { border-color: var(--accent); background: rgba(79,195,124,.06); }
+/* ---- 区块 ---- */
+section { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 0; margin-bottom: var(--sp-3); box-shadow: var(--shadow-1); scroll-margin-top: 4px; }
+#content.sidebar-collapsed section { scroll-margin-top: 40px; }
+section > .sec-body { padding: var(--sp-3) var(--sp-4) var(--sp-4); min-width: 0; }
+.sec-head { display: flex; align-items: center; gap: 10px; padding: 10px var(--sp-4);
+  border-bottom: 1px solid transparent; cursor: default; user-select: none; }
+section:not(.folded) > .sec-head { border-bottom-color: var(--border); }
+.sec-head:has(.sec-fold) { cursor: pointer; }
+.sec-head:has(.sec-fold):hover .sec-fold { color: var(--text); }
+.sec-head .step-no { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--panel3); color: var(--accent2); font-size: var(--fs-sm); font-weight: 700; }
+.sec-head h2 { margin: 0; font-size: 15px; color: var(--accent2); white-space: nowrap; }
+.sec-head .sec-sub { flex: 1; min-width: 0; color: var(--text-dim); font-size: var(--fs-sm);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-head .sec-fold { flex: none; padding: 0 8px; line-height: 22px; font-size: var(--fs-sm); background: transparent; border-color: transparent; color: var(--text-dim); }
+.sec-head .sec-fold:hover { border-color: var(--border); color: var(--text); }
+.sec-head .sec-fold::before { content: "▾"; }
+section.folded > .sec-head .sec-fold::before { content: "▸"; }
+section.folded > .sec-body { display: none; }
+section.folded { box-shadow: none; }
+section h3 { margin: var(--sp-3) 0 6px; font-size: 13px; color: var(--text-dim); font-weight: 600; }
+/* 使用说明折叠（长提示收纳；正文一字不删） */
+details.help { margin: 0 0 var(--sp-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel2); }
+details.help > summary { cursor: pointer; padding: 5px 10px; font-size: var(--fs-sm); color: var(--text-dim); user-select: none; }
+details.help > summary:hover { color: var(--accent); }
+details.help[open] > summary { border-bottom: 1px solid var(--border); color: var(--text); }
+details.help .help-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+details.help .help-body .hint { line-height: 1.65; }
+/* ---- 文件拖放区 ---- */
+#dropzone { border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); padding: 30px 28px;
+  text-align: center; color: var(--text-dim); cursor: pointer; transition: border-color .15s, background .15s, transform .15s;
+  background: linear-gradient(180deg, transparent, rgba(79,195,124,.04)); }
+#dropzone::before { content: "♪"; display: block; font-size: 34px; line-height: 1; margin-bottom: 8px; color: var(--accent2); opacity: .85; }
+#dropzone:hover { border-color: var(--accent); background: rgba(79,195,124,.06); }
+#dropzone.dragover { border-color: var(--accent); background: rgba(79,195,124,.12); transform: scale(1.005); }
+#file-section.loaded #dropzone { padding: 12px 18px; }
+#file-section.loaded #dropzone::before { display: none; }
+.drop-echo { margin-top: var(--sp-2); padding: 6px 12px; border-radius: var(--radius-md); background: var(--panel2);
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: var(--fs-sm);
+  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.drop-echo .name { font-weight: 600; color: var(--accent); }
+.drop-echo .meta { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+/* ---- 按钮四级 ---- */
 button { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-  border-radius: 5px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
-button:hover { border-color: var(--accent); }
-button:disabled { opacity: .45; cursor: not-allowed; }
-button.primary { background: #2d6e4a; border-color: var(--accent); font-weight: 600; }
-button.primary:hover { background: #35805a; }
+  border-radius: var(--radius-md); padding: 5px 13px; cursor: pointer; font-size: 13px; font-family: inherit;
+  transition: background .12s, border-color .12s, transform .06s, color .12s; }
+button:hover { border-color: var(--accent); background: var(--panel3); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+button.primary { background: var(--accent-strong); border-color: var(--accent); font-weight: 600; color: #fff; }
+button.primary:hover { background: var(--accent-hover); }
+button.ghost { background: transparent; }
+button.ghost:hover { background: var(--panel2); }
+button.danger, .lane-row .lane-del { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--text); }
+button.danger:hover, .lane-row .lane-del:hover { border-color: var(--danger); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+/* ---- 滚动条 ---- */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
 table.info { border-collapse: collapse; }
 table.info td { padding: 3px 10px 3px 0; vertical-align: top; }
 table.info td:first-child { color: var(--text-dim); white-space: nowrap; }
+/* ---- 音轨池 ---- */
 #layerList { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto;
-  border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
-/* 音轨池侧边栏：占满侧栏高度（内部 #layerList 滚动），h2/toolbar 定高 */
+  border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px; background: var(--panel2); }
 #layer-section { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-bottom: 0; }
-#layer-section h2 { margin: 0 0 8px; flex: none; }
+#layer-section > .sec-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #layer-section .toolbar { flex: none; }
-.layer-row { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px; }
-.layer-row:hover { background: var(--panel2); }
-.layer-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
-.layer-row > label { flex: 1; }                    /* 仅主 label 撑满，参考/发声组定宽靠右（位置勾选前后不变） */
-.layer-ref-group { display: flex; align-items: center; gap: 8px; flex: none; }
+.layer-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: var(--radius-sm); cursor: grab; }
+.layer-row:active { cursor: grabbing; }
+.layer-row:hover { background: var(--panel3); }
+.layer-row label { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; min-width: 0; }
+.layer-row > label { flex: 1; }
+.layer-ref-group { display: flex; align-items: center; gap: var(--sp-2); flex: none; }
 .layer-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.layer-meta { color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+.layer-meta { color: var(--text-dim); font-size: var(--fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .layer-ref-cell { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
-  font-size: 12px; color: var(--text-dim); user-select: none; }
+  font-size: var(--fs-sm); color: var(--text-dim); user-select: none; }
 .layer-ref-cell:hover { color: var(--accent2); }
 .layer-sound-cell { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
-  font-size: 12px; color: var(--text-dim); user-select: none; }
+  font-size: var(--fs-sm); color: var(--text-dim); user-select: none; }
 .layer-sound-cell:hover { color: var(--accent); }
-.ref-lane-type { width: 88px; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-  border-radius: 4px; padding: 2px; font-size: 12px; }
-.group-select { width: 60px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 3px; }
-.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+/* ---- 表单控件统一 ---- */
+select, input[type="number"], input[type="text"], textarea { background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 8px; font-size: 13px; font-family: inherit;
+  transition: border-color .12s, box-shadow .12s; }
+select:hover, input[type="number"]:hover, input[type="text"]:hover, textarea:hover { border-color: var(--border-strong); }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent); }
+select:disabled, input:disabled, textarea:disabled { opacity: .5; cursor: not-allowed; }
+input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
+.ref-lane-type { width: 88px; padding: 2px; font-size: var(--fs-sm); }
+.group-select { width: 60px; padding: 3px; }
+.lyric-textarea { width: 100%; min-height: 200px; max-height: 420px; resize: vertical; padding: 8px; line-height: 1.5; }
+.toolbar { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--sp-2); }
 .toolbar .spacer { flex: 1; }
-.setting-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar .sep, .layout-tools .sep { align-self: stretch; width: 1px; background: var(--border); margin: 2px 4px; }
+.setting-row { display: flex; align-items: center; gap: 10px; margin-bottom: var(--sp-2); flex-wrap: wrap; }
 .setting-row label { color: var(--text-dim); min-width: 130px; }
-select, input[type="number"], input[type="text"] { background: var(--panel2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 13px; }
-input[type="number"] { width: 70px; }
-#layoutCanvas, #refLaneCanvas { border: 1px solid var(--border); border-radius: 6px; background: #12151a; cursor: grab; touch-action: none; }
-#layoutCanvas.dragging, #refLaneCanvas.dragging { cursor: grabbing; }
-.layout-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.layout-info { color: var(--text-dim); font-size: 12px; margin-top: 6px; }
-#statsPanel { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.stat-card { background: var(--panel2); border-radius: 6px; padding: 8px 12px; }
-.stat-card .k { color: var(--text-dim); font-size: 12px; }
-.stat-card .v { font-size: 16px; font-weight: 700; color: var(--accent); }
-#warnings { margin-top: 8px; }
-#warnings .w { color: var(--warn); font-size: 12px; padding: 2px 0; }
-#warnings .e { color: var(--danger); font-size: 12px; padding: 2px 0; }
-#previewPanel { display: flex; flex-direction: column; gap: 14px; }
+.setting-row.inline label { min-width: 0; }
+/* ---- 画布 ---- */
+#layoutCanvas, #refLaneCanvas, #lyricCanvas { display: block; width: 100%; height: 420px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--canvas-bg);
+  cursor: grab; touch-action: none; }
+#layoutCanvas.dragging, #refLaneCanvas.dragging, #lyricCanvas.dragging { cursor: grabbing; }
+.layout-tools { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.layout-info { color: var(--text-dim); font-size: var(--fs-sm); margin-top: 6px; }
+/* ---- 统计 / 告警 ---- */
+#statsPanel { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.stat-card { background: var(--panel2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-md); padding: 8px 12px; }
+.stat-card .k { color: var(--text-dim); font-size: var(--fs-sm); }
+.stat-card .v { font-size: var(--fs-lg); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-card .v.long { font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; color: var(--text); }
+#warnings { margin-top: var(--sp-2); display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
+#warnings .w { color: var(--warn); font-size: var(--fs-sm); padding: 4px 10px; background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: var(--radius-sm); }
+#warnings .e { color: var(--danger); font-size: var(--fs-sm); padding: 4px 10px; background: var(--danger-bg); border-left: 3px solid var(--danger); border-radius: var(--radius-sm); }
+#previewPanel { display: flex; flex-direction: column; gap: var(--sp-3); }
 .preview-box { flex: none; }
 .preview-box h3 { margin: 4px 0 6px; font-size: 13px; color: var(--text-dim); font-weight: 600; }
-.preview-box canvas { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #12151a; }
-.lane-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; background: var(--panel2); }
-.lane-row .lane-head { display: flex; align-items: center; gap: 8px; min-width: 120px; }
-.lane-row .lane-name { font-weight: 700; color: var(--accent); }
-.lane-row .lane-del { background: #4a2530; border-color: #7a4050; padding: 2px 8px; font-size: 12px; }
-.lane-row .lane-dup { background: #2d3a4a; padding: 2px 8px; font-size: 12px; }
-.lane-restore-wrap { display: inline-flex; align-items: center; margin-left: 8px; font-size: 12px; cursor: pointer; color: #cbd5e0; }
+.preview-box canvas { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--canvas-bg); }
+#topView { height: 220px; }
+#frontView { height: 150px; }
+#sideView { height: 220px; }
+/* ---- 车道行 ---- */
+.lane-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; background: var(--panel2); }
+.lane-row .lane-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-2); flex: 1 1 100%; min-width: 0; }
+.lane-row .lane-name { font-weight: 700; color: var(--accent); margin-right: 2px; }
+.lane-row .lane-del { padding: 2px 8px; font-size: var(--fs-sm); }
+.lane-row .lane-dup { background: var(--info-bg); padding: 2px 8px; font-size: var(--fs-sm); }
+.lane-restore-wrap { display: inline-flex; align-items: center; margin-left: 2px; font-size: var(--fs-sm); cursor: pointer; color: var(--text-dim); }
 .lane-restore-wrap input { margin: 0 4px 0 0; cursor: pointer; }
-.lane-drop { flex: 1; min-width: 180px; padding: 10px 8px; border: 2px dashed var(--border); border-radius: 6px; text-align: center; color: #7a8ba3; font-size: 12px; }
-.lane-drop.drop-active { border-color: #4caf50; color: #4caf50; background: rgba(76, 175, 80, 0.08); }
-.lane-tag { display: inline-block; background: #2d3a4a; border-radius: 3px; padding: 1px 6px; margin: 1px 2px; font-size: 11px; color: var(--text); cursor: pointer; user-select: none; }
-.lane-tag:hover { background: #7a4050; color: #ffd9d9; }
-/* 参考车道「静音」成员（未勾选发声 = 仅节奏/音高参考，用户 2026-09-07 提醒措施）：琥珀色标记 */
-.lane-tag.ref-lane-tag-muted { background: #4a3a1e; color: #e0a33c; }
-.lane-tag.ref-lane-tag-muted:hover { background: #7a5a20; color: #ffd98c; }
-/* 粒子特效总览卡片（4 类：触发型/连接型/背景型/消失型均已实现） */
-.sfx-effect-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; font-size: 12px; line-height: 1.7; }
+.lane-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.lane-tags:empty { display: none; }
+.lane-drop { flex: 1 1 180px; min-width: 140px; padding: 8px var(--sp-2); border: 2px dashed var(--border); border-radius: var(--radius-md); text-align: center; color: var(--text-dim); font-size: var(--fs-sm); transition: border-color .12s, background .12s; }
+.lane-drop.drop-active { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.lane-tag { display: inline-block; background: var(--info-bg); border-radius: 999px; padding: 1px 8px; margin: 1px 2px; font-size: var(--fs-xs); color: var(--text); cursor: pointer; user-select: none; }
+.lane-tag:hover { background: var(--danger-bg); color: var(--danger); }
+.lane-tag.ref-lane-tag-muted { background: var(--warn-bg); color: var(--warn); }
+.lane-tag.ref-lane-tag-muted:hover { background: color-mix(in srgb, var(--warn) 30%, var(--warn-bg)); }
+/* 空状态（纯 CSS：列表容器为空时显示占位） */
+#groupList:empty::before, #refLaneList:empty::before, #lyricList:empty::before { display: block; padding: 18px; text-align: center;
+  color: var(--text-dim); font-size: var(--fs-sm); border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--panel2); }
+#groupList:empty::before { content: "车道池为空 —— 点击「＋ 新增车道」或「自动分配」，再把音轨池里的音轨拖进来"; }
+#refLaneList:empty::before { content: "参考车道池为空 —— 在音轨池勾选「节奏参考」会自动并入，或点击「＋ 新增参考车道」"; }
+#lyricList:empty::before { content: "尚无歌词句 —— 在上方粘贴 LRC / 纯文本并点击「解析」，或点击「＋ 添加句」"; }
+/* ---- 粒子特效 ---- */
+.sfx-effect-card { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; margin-bottom: 6px; font-size: var(--fs-sm); line-height: 1.7; }
+.sfx-effect-card .hint strong { color: var(--text); font-weight: 600; }
+#sfxEffectLanes { overflow-x: auto; }
 .sfx-effect-card .sfx-effect-name { font-weight: 700; color: var(--accent); }
-.sfx-effect-badge { display: inline-block; border-radius: 3px; padding: 1px 6px; margin-left: 8px; font-size: 11px; font-weight: 600; }
-.sfx-effect-badge.on { background: #1f4a28; color: #9be3a0; }
-/* 粒子特效模块：按参考车道勾选特效的表格 */
-.sfx-effect-table { border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+.sfx-effect-badge { display: inline-block; border-radius: 999px; padding: 1px 8px; margin-left: var(--sp-2); font-size: var(--fs-xs); font-weight: 600; }
+.sfx-effect-badge.on { background: var(--ok-bg); color: var(--ok); }
+.sfx-effect-table { border-collapse: collapse; margin-top: var(--sp-2); font-size: var(--fs-sm); }
 .sfx-effect-table th, .sfx-effect-table td { border: 1px solid var(--border); padding: 4px 10px; text-align: center; }
 .sfx-effect-table th { background: var(--panel2); color: var(--text-dim); font-weight: 600; }
 .sfx-effect-table td:first-child, .sfx-effect-table th:first-child { text-align: left; }
 .sfx-effect-lane-label { font-weight: 700; color: var(--accent); cursor: default; }
-/* 粒子特效模块：车道展开面板（勾选表每车道行下的模板编辑区） */
-.sfx-lane-x { cursor: pointer; user-select: none; width: 28px; color: var(--text-dim); font-size: 11px; }
+.sfx-lane-x { cursor: pointer; user-select: none; width: 28px; color: var(--text-dim); font-size: var(--fs-xs); }
 .sfx-lane-x:hover { color: var(--accent); }
-.sfx-lane-params { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin: 6px 0; }
-.sfx-lane-params h4 { margin: 4px 0; font-size: 12px; color: var(--text-dim); }
+.sfx-lane-params { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; margin: 6px 0; }
+.sfx-lane-params h4 { margin: 4px 0; font-size: var(--fs-sm); color: var(--text-dim); }
 .sfx-lane-params .hint { margin: 2px 0; }
-.sfx-pf { margin: 4px 0; display: flex; gap: 8px; align-items: center; }
-.sfx-pf label { min-width: 128px; font-size: 12px; }
+.sfx-pf { margin: 4px 0; display: flex; gap: var(--sp-2); align-items: center; }
+.sfx-pf label { min-width: 128px; font-size: var(--fs-sm); }
 .sfx-pf input[type="text"] { flex: 1; min-width: 180px; }
-.sfx-pf textarea.sfx-extra-field { flex: 1; width: auto; min-width: 0; box-sizing: border-box;
-  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-  border-radius: 4px; padding: 4px 8px; font-size: 13px; font-family: inherit;
-  resize: vertical; line-height: 1.4; }
-.sfx-pf textarea.sfx-extra-field:focus { outline: none; border-color: #4a90d9; }
-.sfx-pf-coord { display: flex; gap: 8px; margin: 4px 0; }
-.sfx-pf-coord label { font-size: 12px; }
+.sfx-pf textarea.sfx-extra-field { flex: 1; width: auto; min-width: 0; resize: vertical; line-height: 1.4; }
+.sfx-pf-coord { display: flex; gap: var(--sp-2); margin: 4px 0; }
+.sfx-pf-coord label { font-size: var(--fs-sm); }
 .sfx-pf-coord input[type="text"] { width: 90px; }
 .sfx-pf-coord select { min-width: 90px; }
-.lane-conflict-ok { font-size: 11px; color: #6fbf73; margin-left: 6px; }
-.lane-conflict-warn { font-size: 11px; color: #e0a33c; margin-left: 6px; font-weight: 700; }
-.merge-advice { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; margin-bottom: 8px; font-size: 12px; }
+.lane-conflict-ok { font-size: var(--fs-xs); color: var(--ok); background: var(--ok-bg); padding: 1px 8px; border-radius: 999px; margin-left: auto; }
+.lane-conflict-warn { font-size: var(--fs-xs); color: var(--warn); background: var(--warn-bg); padding: 1px 8px; border-radius: 999px; margin-left: auto; font-weight: 700; }
+.merge-advice { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 10px; margin-bottom: var(--sp-2); font-size: var(--fs-sm); }
 .merge-advice:empty { display: none; }
-.advice-warn { color: #e0a33c; }
-.layer-row { cursor: grab; }
-.layer-row:active { cursor: grabbing; }
+.advice-warn { color: var(--warn); }
 .advice-line { margin: 4px 0; line-height: 1.6; }
-.advice-line code { background: #2a2f3a; padding: 1px 5px; border-radius: 3px; color: #9be3a0; }
+.advice-line code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; color: var(--code-fg); }
 #errors { color: var(--danger); white-space: pre-wrap; font-size: 13px; }
 #errors:empty { display: none; }
-#error-diag { margin-top: 8px; }
+#error-diag { margin-top: var(--sp-2); }
 #error-diag:empty { display: none; }
-#error-diag summary { cursor: pointer; color: var(--text-dim); font-size: 12px; }
-#error-diag pre { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
-  padding: 8px; font-size: 12px; overflow: auto; max-height: 300px; white-space: pre-wrap; word-break: break-all; }
+#error-diag summary { cursor: pointer; color: var(--text-dim); font-size: var(--fs-sm); }
+#error-diag pre { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: var(--sp-2); font-size: var(--fs-sm); overflow: auto; max-height: 300px; white-space: pre-wrap; word-break: break-all; }
 #error-diag-btn { margin-top: 6px; }
-.legend-row { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
-.legend-row span { display: inline-flex; align-items: center; gap: 4px; }
-.legend-row i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.hint { color: var(--text-dim); font-size: 12px; }
+/* 图例胶囊 */
+.legend-row { display: flex; gap: 6px; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--text-dim); }
+.legend-row span { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; }
+.legend-row i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.hint { color: var(--text-dim); font-size: var(--fs-sm); }
+/* ---- 粘性生成栏 ---- */
+#actionbar { flex: none; display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 10px 0 2px; padding: 7px var(--sp-3); background: var(--panel); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -4px 14px rgba(0,0,0,.16); }
+#actionbar button:not(.primary) { padding: 4px 10px; font-size: var(--fs-sm); }
+#actionbar .hint { min-width: 0; }
 .gen-progress { flex-basis: 100%; height: 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
-.gen-progress > div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
-/* 自绘 tooltip（2026-10-09，用户定案）：深色气泡替代浏览器默认白底 title——延迟出现、视口边缘翻转 */
+.gen-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-strong), var(--accent)); transition: width .15s; }
+/* 自绘 tooltip */
 #tipRoot { position: fixed; z-index: 9999; max-width: 320px; padding: 6px 10px;
-  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
-  font-size: 12px; line-height: 1.5; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  background: var(--panel3); border: 1px solid var(--border-strong); color: var(--text);
+  font-size: var(--fs-sm); line-height: 1.5; border-radius: var(--radius-md); box-shadow: var(--shadow-2);
   pointer-events: none; }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>NBS2schematic</h1>
-    <p>NBS 音乐文件 → 红石音乐 .litematic 投影 schematic（Minecraft 1.21.11 · Litematica）</p>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M26 12v30a10 10 0 1 1-4-7.9V12z"/><path d="M26 12h14c5 0 9 4 9 9 0 7-6 13-13 15-3-4-6-7-10-9z"/></svg></div>
+      <div>
+        <h1>NBS2schematic</h1>
+        <p>NBS 音乐文件 → 红石音乐 .litematic 投影 schematic（Minecraft 1.21.11 · Litematica）</p>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button id="themeBtn" class="ghost" title="切换深色 / 浅色主题（记住选择）">◐ 主题</button>
   </header>
 
   <div id="content">
@@ -197,37 +363,62 @@ input[type="number"] { width: 70px; }
       <span class="sidebar-title">音轨池侧栏</span>
     </div>
     <section id="layer-section" hidden>
-      <h2>音轨池（勾选参与转换；可拖到右侧车道池或参考车道池分配）</h2>
-      <div class="toolbar">
-        <button id="selectAllBtn">全选</button>
-        <button id="selectNoneBtn">全不选</button>
-        <span class="hint" id="layerCount"></span>
+      <div class="sec-head">
+        <h2>音轨池</h2>
+        <span class="sec-sub">勾选参与转换；可拖到右侧车道池或参考车道池分配</span>
       </div>
-      <div id="layerList"></div>
+      <div class="sec-body">
+        <div class="toolbar">
+          <button id="selectAllBtn">全选</button>
+          <button id="selectNoneBtn">全不选</button>
+          <span class="hint" id="layerCount"></span>
+        </div>
+        <div id="layerList"></div>
+      </div>
     </section>
   </aside>
+  <div id="sidebar-resizer" title="拖动调整音轨池宽度（双击恢复默认）"></div>
+  <div id="workspace">
+  <nav id="stepnav" aria-label="步骤导航"></nav>
   <main id="main">
   <div id="main-topbar">
     <button id="sidebarOpenBtn" title="展开音轨池侧边栏">▶ 展开音轨池</button>
     <span class="hint">音轨池侧栏已折叠</span>
   </div>
-  <section id="file-section">
-    <div id="dropzone">把 <b>.nbs</b> 或 <b>.nbsproj</b> 工程文件拖到这里，或 <button id="fileBtn">选择文件</button></div>
-    <input type="file" id="fileInput" accept=".nbs,.nbsproj" hidden>
+  <section id="file-section" data-step="导入">
+    <div class="sec-head">
+      <span class="step-no">①</span><h2>导入</h2><span class="sec-sub">.nbs 音乐文件或 .nbsproj 工程文件</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
+      <div id="dropzone">把 <b>.nbs</b> 或 <b>.nbsproj</b> 工程文件拖到这里，或 <button id="fileBtn">选择文件</button></div>
+      <input type="file" id="fileInput" accept=".nbs,.nbsproj" hidden>
+      <div id="dropEcho" class="drop-echo" hidden></div>
+    </div>
   </section>
 
-  <section id="song-section" hidden>
-    <h2>歌曲信息</h2>
-    <div id="songInfo"></div>
+  <section id="song-section" data-step="歌曲" hidden>
+    <div class="sec-head">
+      <span class="step-no">②</span><h2>歌曲信息</h2><span class="sec-sub">曲名、时长、速度、音轨概览</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body"><div id="songInfo"></div></div>
   </section>
 
   <section id="tempo-section" hidden>
-    <h2>播放速度分析</h2>
-    <div id="tempoAdvice"></div>
+    <div class="sec-head">
+      <span class="step-no">②</span><h2>播放速度分析</h2><span class="sec-sub">/tick rate 建议与跟随播放方案</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body"><div id="tempoAdvice"></div></div>
   </section>
 
-  <section id="settings-section" hidden>
-    <h2>设置</h2>
+  <section id="settings-section" data-step="设置" hidden>
+    <div class="sec-head">
+      <span class="step-no">③</span><h2>设置</h2><span class="sec-sub">目标版本、自定义乐器、MIDI 式音高步长、矿车监听</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
     <div class="setting-row" id="customInstRow" hidden>
       <label>自定义乐器映射</label>
       <span id="customInstSelects"></span>
@@ -246,84 +437,116 @@ input[type="number"] { width: 70px; }
       <label><input type="checkbox" id="listenerEnabled"> 矿车监听系统</label>
       <span class="hint">启用后 .litematic 含 2 个命令方块 + 数据包 2 function；矿车在布局原点沿主链同速行走，有链写进行走行（y=0、z=0 那条线）时所有链整体向 +Z 平移让位；启动 CB 点击后玩家自动坐上矿车（需装数据包 + 命令方块权限）</span>
     </div>
+    </div>
   </section>
 
-  <section id="group-section" hidden>
-    <h2>车道池（每条车道 = 一条中继器链 + 3 个音符盒位，同 tick 超 3 位会被丢弃）</h2>
+  <section id="group-section" data-step="车道" hidden>
+    <div class="sec-head">
+      <span class="step-no">④</span><h2>车道池</h2><span class="sec-sub">每条车道 = 一条中继器链 + 3 个音符盒位，同 tick 超 3 位会被丢弃</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
+    <details class="help"><summary>使用说明</summary><div class="help-body">
+      <span class="hint">轨道 0（默认）恒生成于池顶：顶层雪块导轨每 32 格 1 赭黄蛙灯；承载粒子命令方块；起点可拖拽</span>
+      <span class="hint">把上方音轨池中的音轨拖入车道卡片即分配；同一音轨可重复拖入齐响加倍；点击已分配标签 ✕ 移除一次</span>
+    </div></details>
     <div class="toolbar">
       <button id="addLaneBtn">＋ 新增车道</button>
       <button id="autoGroupBtn">自动分配（每 3 音轨一车道）</button>
       <button id="applyPackBtn" hidden>🧩 应用无冲突打包建议</button>
       <button id="assignRestBtn" hidden>＋ 自动并入未分配音轨</button>
       <span class="hint" id="groupCount"></span>
-      <span class="hint">轨道 0（默认）恒生成于池顶：顶层雪块导轨每 32 格 1 赭黄蛙灯；承载粒子命令方块；起点可拖拽</span>
-      <span class="hint">把上方音轨池中的音轨拖入车道卡片即分配；同一音轨可重复拖入齐响加倍；点击已分配标签 ✕ 移除一次</span>
     </div>
     <div id="mergeAdvice" class="merge-advice"></div>
     <div id="groupList"></div>
+    </div>
   </section>
 
-  <section id="layout-section" hidden>
-    <h2>普通车道起点布局（Y-Z 截面，可拖拽；单线式参考车道（紫）也可拖，决定绑定粒子行偏移；MIDI 式参考车道仅作背景，其中心基准在下方「参考车道池」窗口拖拽）</h2>
+  <section id="layout-section" data-step="布局" hidden>
+    <div class="sec-head">
+      <span class="step-no">⑤</span><h2>普通车道起点布局</h2><span class="sec-sub">Y-Z 截面，可拖拽；预置模板只重排普通车道</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
+    <details class="help"><summary>使用说明</summary><div class="help-body">
+      <span class="hint">普通车道起点布局（Y-Z 截面，可拖拽；单线式参考车道（紫）也可拖，决定绑定粒子行偏移；MIDI 式参考车道仅作背景，其中心基准在下方「参考车道池」窗口拖拽）</span>
+      <span class="hint">点击标记选中；拖拽移动；选中后可用方向键微调（Shift=大步）；预置模板只重排普通车道</span>
+    </div></details>
     <div class="layout-tools">
       <button id="presetLineBtn">预置：单行</button>
       <button id="presetGridBtn">预置：网格</button>
       <button id="presetRadialBtn">预置：放射</button>
+      <span class="sep"></span>
       <button id="presetPanBtn">预置：声像</button>
       <select id="panPresetMode" class="hint">
         <option value="panning">按声像（panning）</option>
         <option value="volume">按音量（velocity）</option>
       </select>
+      <span class="sep"></span>
       <button id="presetRingBtn">预置：圆环</button>
       <select id="ringRadius" class="hint" title="圆环半径（格）：可听范围 48 格，16/32/48 对应满/半/静音边界">
         <option value="16">半径 16 格（满音量边界）</option>
         <option value="32">半径 32 格（1/4 音量）</option>
         <option value="48">半径 48 格（静音边界）</option>
       </select>
+      <span class="sep"></span>
       <label class="hint">网格/放射行距(格) <input type="number" id="gridHeight" min="3" max="30" value="5"></label>
-      <button id="fitLayoutBtn">缩放到全部</button>
-      <span class="hint">点击标记选中；拖拽移动；选中后可用方向键微调（Shift=大步）；预置模板只重排普通车道</span>
+      <button id="fitLayoutBtn" class="ghost">缩放到全部</button>
     </div>
     <!-- 初始 640×420：配合 LayoutEditor 初始 zoom/pan（见其构造函数注释）显示默认布局 -->
     <canvas id="layoutCanvas" width="640" height="420"></canvas>
     <div class="layout-info" id="layoutInfo"></div>
+    </div>
   </section>
 
-  <section id="refLane-section" hidden>
-    <h2>节奏型参考车道池</h2>
+  <section id="refLane-section" data-step="参考车道" hidden>
+    <div class="sec-head">
+      <span class="step-no">⑥</span><h2>节奏型参考车道池</h2><span class="sec-sub">参考车道不生成方块，只作粒子特效的节奏 / 音高参考</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
+    <details class="help"><summary>使用说明</summary><div class="help-body">
+      <span class="hint">勾选音轨池的「节奏参考」→ 默认并入第一条参考车道、放不下自动新建；也可把音轨直接拖入卡片（允许重复拖入）；参考车道不生成任何方块，只作粒子特效的节奏/音高参考——想让参考声道同时在普通轨道发声 = 勾选其行内「发声」或把音轨拖入「车道池」卡片；每条参考车道可选类型（单线式/MIDI式，作用于全部成员）：单线式锚定本车道虚拟盒位、MIDI式锚定轨道 0 CB + 本车道起点再按音高偏移；粒子恒产生；想关闭本车道粒子 = 取消下方「粒子特效总览」的「触发型」勾选</span>
+      <span class="hint">拖拽移动 MIDI式参考车道（起点 = 粒子中心基准，缺省 (0,0) = 轨道 0 CB）；单线式（紫、半透明）显示虚拟盒位、本窗口不可拖（到音轨布局窗口拖）；普通车道（灰）仅空间参照；轨道 0 可拖；参考车道不参与碰撞校验（中心重叠 = 粒子有意叠放）</span>
+    </div></details>
     <div class="toolbar">
       <button id="addRefLaneBtn">＋ 新增参考车道</button>
       <span class="hint" id="refGroupCount"></span>
-      <span class="hint">勾选音轨池的「节奏参考」→ 默认并入第一条参考车道、放不下自动新建；也可把音轨直接拖入卡片（允许重复拖入）；参考车道不生成任何方块，只作粒子特效的节奏/音高参考——想让参考声道同时在普通轨道发声 = 勾选其行内「发声」或把音轨拖入「车道池」卡片；每条参考车道可选类型（单线式/MIDI式，作用于全部成员）：单线式锚定本车道虚拟盒位、MIDI式锚定轨道 0 CB + 本车道起点再按音高偏移；粒子恒产生；想关闭本车道粒子 = 取消下方「粒子特效总览」的「触发型」勾选</span>
     </div>
     <div id="refLaneList"></div>
     <h3>参考车道起点布局（Y-Z 截面；MIDI 式可拖 = 粒子中心基准，单线式在上方布局窗口拖）</h3>
     <div class="layout-tools">
-      <button id="fitRefLayoutBtn">缩放到全部</button>
-      <span class="hint">拖拽移动 MIDI式参考车道（起点 = 粒子中心基准，缺省 (0,0) = 轨道 0 CB）；单线式（紫、半透明）显示虚拟盒位、本窗口不可拖（到音轨布局窗口拖）；普通车道（灰）仅空间参照；轨道 0 可拖；参考车道不参与碰撞校验（中心重叠 = 粒子有意叠放）</span>
+      <button id="fitRefLayoutBtn" class="ghost">缩放到全部</button>
     </div>
     <canvas id="refLaneCanvas" width="640" height="420"></canvas>
     <div class="layout-info" id="refLayoutInfo"></div>
+    </div>
   </section>
 
-  <section id="sfxEffect-section" hidden>
-    <h2>粒子特效总览（触发型 / 连接型 / 背景型 / 消失型，可按参考车道勾选）</h2>
+  <section id="sfxEffect-section" data-step="粒子" hidden>
+    <div class="sec-head">
+      <span class="step-no">⑦</span><h2>粒子特效总览</h2><span class="sec-sub">触发型 / 连接型 / 背景型 / 消失型，可按参考车道勾选</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
     <div id="sfxEffectList"></div>
     <div id="sfxEffectLanes"></div>
+    </div>
   </section>
 
-  <section id="lyric-section" hidden>
-    <h2>粒子歌词（LRC/纯文本导入，逐句粒子显示；PNG 随数据包 zip 导出）</h2>
+  <section id="lyric-section" data-step="歌词" hidden>
+    <div class="sec-head">
+      <span class="step-no">⑧</span><h2>粒子歌词</h2><span class="sec-sub">LRC/纯文本导入，逐句粒子显示；PNG 随数据包 zip 导出</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
+    </div>
+    <div class="sec-body">
     <div class="toolbar">
       <button id="lyricFileBtn">选择 LRC/文本文本</button>
       <input type="file" id="lyricFileInput" accept=".lrc,.txt" hidden>
       <button id="lyricParseBtn">解析</button>
       <span class="hint" id="lyricCount"></span>
     </div>
-    <textarea id="lyricText" rows="10" placeholder="粘贴 LRC（[00:12.35]歌词…，一行可多时间戳）或纯文本（按非空行均分全曲长）"
-      style="width:100%; box-sizing:border-box; min-height:200px; max-height:420px; resize:vertical;
-      background:var(--panel2); color:var(--text); border:1px solid var(--border);
-      border-radius:4px; padding:8px; font-size:13px; font-family:inherit; line-height:1.5"></textarea>
+    <textarea id="lyricText" class="lyric-textarea" rows="10" placeholder="粘贴 LRC（[00:12.35]歌词…，一行可多时间戳）或纯文本（按非空行均分全曲长）"></textarea>
     <div id="lyricList"></div>
     <div class="toolbar">
       <button id="lyricAddBtn">＋ 添加句</button>
@@ -333,7 +556,7 @@ input[type="number"] { width: 70px; }
       <label>粒子名</label>
       <input type="text" id="lyricParticle" value="minecraft:end_rod" style="width:200px">
     </div>
-    <div class="setting-row">
+    <div class="setting-row inline">
       <label>字号（px）</label>
       <select id="lyricSize">
         <option value="16">16</option>
@@ -380,24 +603,20 @@ input[type="number"] { width: 70px; }
     </div>
     <h3>歌词位置（Y-Z 截面，独立窗口；「词」= 歌词显示中心点，可拖；轨道 0 可拖，主链仅作参照）</h3>
     <div class="layout-tools">
-      <button id="fitLyricLayoutBtn">缩放到全部</button>
+      <button id="fitLyricLayoutBtn" class="ghost">缩放到全部</button>
       <span class="hint">拖拽移动歌词中心点（缺省 (0,3,0)）；方向键微调（Shift=大步）</span>
     </div>
     <canvas id="lyricCanvas" width="640" height="420"></canvas>
     <div class="layout-info" id="lyricLayoutInfo"></div>
+    </div>
   </section>
 
-  <section id="generate-section" hidden>
-    <h2>生成</h2>
-    <div class="toolbar">
-      <button class="primary" id="generateBtn">生成 schematic</button>
-      <button id="downloadBtn" hidden>下载 .litematic</button>
-      <button id="sfxZipBtn" hidden title="粒子数据包：放入世界 datapacks 后 /reload；歌词 PNG 另需部署到 .minecraft/particleImages/lyric/">⬇ 下载粒子数据包 (.zip)</button>
-      <button id="debugBtn" hidden>导出 JSON 调试包</button>
-      <button id="exportProjBtn" hidden title="把 NBS 文件与当前全部项目设置打包成单个 .nbsproj（换机/分享/归档用）">⬇ 导出工程文件 (.nbsproj)</button>
-      <span class="hint" id="genStatus"></span>
-      <div class="gen-progress" id="genProgress" hidden><div id="genProgressFill"></div></div>
+  <section id="generate-section" data-step="生成" hidden>
+    <div class="sec-head">
+      <span class="step-no">⑨</span><h2>生成</h2><span class="sec-sub">统计、告警与三视图预览（生成按钮常驻页面底部）</span>
+      <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
     </div>
+    <div class="sec-body">
     <div id="statsPanel" hidden></div>
     <div id="warnings"></div>
     <div id="previewPanel" hidden>
@@ -415,11 +634,22 @@ input[type="number"] { width: 70px; }
       </div>
       <div class="legend-row" id="legendRow"></div>
     </div>
+    </div>
   </section>
 
   <div id="errors"></div>
   <div id="error-diag"></div>
   </main>
+  <div id="actionbar" hidden>
+    <button class="primary" id="generateBtn">生成 schematic</button>
+    <button id="downloadBtn" hidden>下载 .litematic</button>
+    <button id="sfxZipBtn" hidden title="粒子数据包：放入世界 datapacks 后 /reload；歌词 PNG 另需部署到 .minecraft/particleImages/lyric/">⬇ 下载粒子数据包 (.zip)</button>
+    <button id="debugBtn" class="ghost" hidden>导出 JSON 调试包</button>
+    <button id="exportProjBtn" class="ghost" hidden title="把 NBS 文件与当前全部项目设置打包成单个 .nbsproj（换机/分享/归档用）">⬇ 导出工程文件 (.nbsproj)</button>
+    <span class="hint" id="genStatus"></span>
+    <div class="gen-progress" id="genProgress" hidden><div id="genProgressFill"></div></div>
+  </div>
+  </div>
   </div>
 </div>
 <div id="tipRoot" hidden></div>
@@ -3426,6 +3656,23 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   AppState.song = song;
   AppState.fileBytes = bytes;
   clearError();
+  // 已载入文件回显（收拢拖放区、在下方展示文件名与概要）
+  try {
+    const fileSec = $('file-section');
+    if (fileSec && fileSec.classList) fileSec.classList.add('loaded');
+    const echo = $('dropEcho');
+    if (echo) {
+      echo.innerHTML = '';
+      const activeN = song.layers.filter(l => l.notes.size > 0).length;
+      const sec = song.tempo > 0 ? (song.songLength / song.tempo).toFixed(1) : '0.0';
+      const nEl = document.createElement('span'); nEl.className = 'name';
+      nEl.textContent = `✓ ${song.sourceFileName || song.songName || '未命名'}`;
+      const mEl = document.createElement('span'); mEl.className = 'meta';
+      mEl.textContent = `${sec} 秒 · ${activeN}/${song.layers.length} 活跃音轨 · ${song.tempo.toFixed(2)} TPS`;
+      echo.appendChild(nEl); echo.appendChild(mEl);
+      echo.hidden = false;
+    }
+  } catch (e) { /* 测试桩缺 DOM 能力时跳过 */ }
   renderSongInfo(song);
   renderTempoAdvice();
   $('tempo-section').hidden = false;
@@ -4281,7 +4528,7 @@ function renderRefLaneSection() {
     if (unassigned.length > 0) {
       const warn = document.createElement('div');
       warn.className = 'hint';
-      warn.style.color = '#e0a33c';
+      warn.style.color = 'var(--warn)';
       warn.textContent = `⚠ 参考成员未分配参考车道：#${unassigned.join('/#')}（无锚点，粒子全部跳过；单线式尤其需要分配）`;
       list.appendChild(warn);
     }
@@ -4295,7 +4542,7 @@ function renderRefLaneSection() {
     if (muted.length > 0) {
       const warn = document.createElement('div');
       warn.className = 'hint';
-      warn.style.color = '#e0a33c';
+      warn.style.color = 'var(--warn)';
       warn.textContent = `⚠ 以下参考成员未勾选「发声」（标签标琥珀）：#${muted.join('/#')}——普通轨道无盒，仅节奏/音高参考（粒子恒产生）；想同时发声请在左侧音轨池勾选其「发声」`;
       list.appendChild(warn);
     }
@@ -4404,7 +4651,13 @@ function renderSfxEffectList() {
     c.appendChild(b);
     const p = document.createElement('div');
     p.className = 'hint';
-    p.textContent = body;
+    // 把文内 **重点** 渲染为 <strong>（仅用 createElement 兼容测试桩，无需 innerHTML）
+    String(body).split(/\*\*(.+?)\*\*/g).forEach((part, idx) => {
+      if (!part) return;
+      const node = document.createElement(idx % 2 === 1 ? 'strong' : 'span');
+      node.textContent = part;
+      p.appendChild(node);
+    });
     c.appendChild(p);
     list.appendChild(c);
   };
@@ -4921,6 +5174,9 @@ function renderLaneSection() {
   const lane0Hint = document.createElement('div');
   lane0Hint.className = 'lane-drop';
   lane0Hint.style.cursor = 'default';
+  lane0Hint.style.border = 'none';
+  lane0Hint.style.padding = '2px 0';
+  lane0Hint.style.textAlign = 'left';
   lane0Hint.textContent = '不可分配音轨；在下方布局编辑器中可拖拽起点';
   lane0Row.appendChild(lane0Hint);
   list.appendChild(lane0Row);
@@ -5073,6 +5329,43 @@ function renderSettings() {
   }
 }
 
+/* ===== 09b 画布主题与 HiDPI（界面美化阶段 A/E） =====
+   THEME = 画布用色的单一来源（深色取值 = 美化前的硬编码值，故深色下画面逐像素不变）；
+   CSS 侧的同名语义色在 :root / :root[data-theme="light"] 里维护，两处需同步修改。
+   applyHiDpi：backing store = 逻辑尺寸 × devicePixelRatio（上限 3），绘制时 ctx.setTransform(dpr) 回到逻辑坐标；
+   指针坐标（offsetX/offsetY）本来就是 CSS px，与逻辑坐标一致，命中测试无需换算。
+   测试桩无 window.devicePixelRatio → dpr=1，行为与旧版完全一致。 */
+const THEMES = {
+  dark: {
+    canvasBg: '#12151a', previewBg: '#12151a', grid: '#222730', gridMajor: '#2f3644', axis: '#4a5568',
+    ring: 'rgba(74, 85, 104, 0.7)', ringText: 'rgba(74, 85, 104, 0.85)',
+    pitch: 'rgba(230, 126, 34, 0.75)', pitchText: 'rgba(230, 126, 34, 0.9)', axisLabel: '#8a94a6',
+    rail0: '#d9a441', lyric: '#5cc8ff', ref: '#a06cd5', refBgLane: '#5a6472', laneNeutral: '#8b94a3',
+    err: '#e05c5c', warn: '#e0b15c', selected: '#ffffff', selectedRing: 'rgba(79, 195, 124, 0.45)',
+    hoverRing: 'rgba(221, 226, 234, 0.45)', outline: '#3a4150', markText: '#0b0d10',
+  },
+  light: {
+    canvasBg: '#f7f8fb', previewBg: '#dce2ec', grid: '#e5e9f0', gridMajor: '#cdd4e2', axis: '#8a96ab',
+    ring: 'rgba(100, 114, 138, 0.7)', ringText: 'rgba(80, 94, 118, 0.9)',
+    pitch: 'rgba(214, 110, 20, 0.8)', pitchText: 'rgba(190, 95, 10, 0.95)', axisLabel: '#5d6779',
+    rail0: '#c18a1a', lyric: '#1d9bd6', ref: '#8a52c4', refBgLane: '#9aa4b2', laneNeutral: '#8b94a3',
+    err: '#c9302c', warn: '#c47f00', selected: '#111827', selectedRing: 'rgba(31, 157, 85, 0.4)',
+    hoverRing: 'rgba(30, 36, 48, 0.35)', outline: '#8892a4', markText: '#0b0d10',
+  },
+};
+let THEME = THEMES.dark;
+function getDpr() {
+  try { const d = window.devicePixelRatio; return d > 1 ? Math.min(3, d) : 1; } catch (e) { return 1; }
+}
+// 返回 dpr；fixedCssSize=true（编辑器）固定 CSS 显示尺寸为逻辑尺寸，false（预览图）交给 CSS width:100% 自适应
+function applyHiDpi(canvas, w, h, fixedCssSize) {
+  const dpr = getDpr();
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  if (dpr > 1 && canvas.style && fixedCssSize) { canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
+  return dpr;
+}
+
 /* ===== 10 布局编辑器（Y-Z 截面，拖拽链起点） =====
    2026-09-07 双窗口：mode 'main'（默认，管轨道 0 + 普通车道 + **单线式参考车道可拖**（虚拟盒位锚点，
    影响粒子绑定行偏移）；MIDI式参考车道为半透明背景、不可拖——其中心基准在 ref 窗口拖）
@@ -5083,6 +5376,9 @@ class LayoutEditor {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.mode = mode;                       // 'main' | 'ref'
+    this.cssW = Math.round(canvas.clientWidth || 0) || canvas.width || 640;
+    this.cssH = Math.round(canvas.clientHeight || 0) || canvas.height || 420;
+    this.dpr = applyHiDpi(canvas, this.cssW, this.cssH, false);
     this.infoEl = infoEl;                   // updateInfo 写入的 DOM 元素（各自窗口独立）
     // 初始视图参数：zoom 22 px/格 下 640×420 画布可见约 29×19 格，
     // panX/panY 把原点对准 (50,210)，使默认多车道布局（dz 约 0~30、dy 0~1）居中可见
@@ -5095,7 +5391,32 @@ class LayoutEditor {
     this.lastPointer = null;
     this.hoverIndex = -1;
     this.fitted = false;
+    this.userAdjusted = false;
     this.bindEvents();
+    try {
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => {
+          const cw = Math.round(this.canvas.clientWidth || 0);
+          if (cw <= 0) return;
+          if (this.syncSize()) {
+            if (!this.userAdjusted) this.fitView();
+            this.draw(); this.updateInfo();
+          }
+        }).observe(this.canvas);
+      }
+    } catch (e) { /* 测试桩无 ResizeObserver */ }
+  }
+  syncSize() {
+    const cw = Math.round(this.canvas.clientWidth || 0);
+    const ch = Math.round(this.canvas.clientHeight || 0);
+    const d = getDpr();
+    if (cw > 0 && ch > 0 && (cw !== this.cssW || ch !== this.cssH || d !== this.dpr)) {
+      this.cssW = cw; this.cssH = ch;
+      this.dpr = applyHiDpi(this.canvas, cw, ch, false);
+      return true;
+    }
+    if (d !== this.dpr) { this.dpr = applyHiDpi(this.canvas, this.cssW, this.cssH, false); return true; }
+    return false;
   }
   // 该窗口「可拖拽」的种类集合（2026-10-08 起轨道 0 起点三窗口均可拖——用户确认：
   //   main + ref + lyric 都可拖；矿车监听行走行留在布局原点 (0,0) 不跟随）
@@ -5163,10 +5484,10 @@ class LayoutEditor {
   }
   groupColor(gi) {
     const g = AppState.lanes[gi];
-    if (!g || g.tracks.length === 0) return '#8b94a3';
+    if (!g || g.tracks.length === 0) return THEME.laneNeutral;
     const inst = AppState.song.layers[g.tracks[0]].notes.size > 0
       ? AppState.song.layers[g.tracks[0]].notes.values().next().value.instrument : 0;
-    return inst < 16 ? NOTE_BLOCK_COLORS[inst] : '#8b94a3';
+    return inst < 16 ? NOTE_BLOCK_COLORS[inst] : THEME.laneNeutral;
   }
   // 该下标标记是否可拖拽（轨道 0 三窗口均可拖（2026-10-08）；kind 是否在本窗口 dragKinds 内）
   draggable(i) {
@@ -5242,10 +5563,11 @@ class LayoutEditor {
       }
       if (this.panning) {
         this.panX += dx; this.panY += dy;
+        this.userAdjusted = true;
         this.draw();
       } else {
-        this.hoverIndex = this.pickHit(this.hitTest(e.offsetX, e.offsetY), false) ?? -1;
-        this.draw();
+        const nextHover = this.pickHit(this.hitTest(e.offsetX, e.offsetY), false) ?? -1;
+        if (nextHover !== this.hoverIndex) { this.hoverIndex = nextHover; this.draw(); }
       }
     });
     const end = (e) => {
@@ -5265,6 +5587,7 @@ class LayoutEditor {
       // 保持鼠标下的世界点不动
       this.panX = e.offsetX - w.z * this.zoom;
       this.panY = e.offsetY + w.y * this.zoom;
+      this.userAdjusted = true;
       this.draw();
     }, { passive: false });
     window.addEventListener('keydown', (e) => {
@@ -5372,49 +5695,81 @@ class LayoutEditor {
     // +3 = 四周各留 1 格余量；-80/40 = 画布四周 40px 边距；zoom 夹紧 [8, 40] px/格
     const spanZ = Math.max(2, maxZ - minZ + 3), spanY = Math.max(2, maxY - minY + 3);
     this.zoom = Math.min(40, Math.max(8,
-      Math.min((this.canvas.width - 80) / spanZ, (this.canvas.height - 80) / spanY)));
+      Math.min((this.cssW - 80) / spanZ, (this.cssH - 80) / spanY)));
     this.panX = 40 - minZ * this.zoom;
-    this.panY = this.canvas.height - 40 + minY * this.zoom;
+    this.panY = this.cssH - 40 + minY * this.zoom;
     this.fitted = true;
+    this.userAdjusted = false;
   }
   refresh() {
+    this.syncSize();
     if (!this.fitted) this.fitView();
     this.draw();
     this.updateInfo();
   }
   draw() {
     const ctx = this.ctx;
-    const W = this.canvas.width, H = this.canvas.height;
+    const W = this.cssW, H = this.cssH; if (this.dpr > 1) ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#12151a';
+    ctx.fillStyle = THEME.canvasBg;
     ctx.fillRect(0, 0, W, H);
-    // 网格
+    // 网格（次级 1 格 + 主级每 5 格）
     const topLeft = this.s2w(0, 0), bottomRight = this.s2w(W, H);
     // 网格线画到负坐标区（起点可拖到负 Y/Z）
     const z0 = Math.floor(topLeft.z), z1 = Math.max(z0, Math.ceil(bottomRight.z));
     const y0 = Math.floor(bottomRight.y), y1 = Math.max(y0, Math.ceil(topLeft.y));
-    ctx.strokeStyle = '#262b35';
     ctx.lineWidth = 1;
+    ctx.strokeStyle = THEME.grid;
     for (let z = z0; z <= z1; z++) {
+      if (z % 5 === 0) continue;
       const p = this.w2s(z, 0);
       ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
     }
     for (let y = y0; y <= y1; y++) {
+      if (y % 5 === 0) continue;
+      const p = this.w2s(0, y);
+      ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
+    }
+    ctx.strokeStyle = THEME.gridMajor || THEME.grid;
+    for (let z = z0; z <= z1; z++) {
+      if (z === 0 || z % 5 !== 0) continue;
+      const p = this.w2s(z, 0);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
+    }
+    for (let y = y0; y <= y1; y++) {
+      if (y === 0 || y % 5 !== 0) continue;
       const p = this.w2s(0, y);
       ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
     }
     // 坐标轴（Z=0 竖轴 / Y=0 横轴）：加粗 + 提亮，方便查看（用户要求）
-    ctx.strokeStyle = '#4a5568';
+    ctx.strokeStyle = THEME.axis;
     ctx.lineWidth = 2;
     const pAxZ = this.w2s(0, 0);
     ctx.beginPath(); ctx.moveTo(pAxZ.x, 0); ctx.lineTo(pAxZ.x, H); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, pAxZ.y); ctx.lineTo(W, pAxZ.y); ctx.stroke();
+    // 刻度数字（自适应 5/10 格步长）
+    const tickStep = this.zoom >= 12 ? 5 : 10;
+    ctx.fillStyle = THEME.axisLabel;
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    for (let z = z0; z <= z1; z++) {
+      if (z === 0 || z % tickStep !== 0) continue;
+      const p = this.w2s(z, 0);
+      if (p.x > 24 && p.x < W - 40) ctx.fillText(String(z), p.x, Math.min(H - 6, Math.max(12, pAxZ.y + 12)));
+    }
+    ctx.textAlign = 'right';
+    for (let y = y0; y <= y1; y++) {
+      if (y === 0 || y % tickStep !== 0) continue;
+      const p = this.w2s(0, y);
+      if (p.y > 20 && p.y < H - 14) ctx.fillText(String(y), Math.max(24, Math.min(W - 6, pAxZ.x - 4)), p.y + 3);
+    }
+    ctx.textAlign = 'left';
     // 可听范围参考圈（main/ref 窗口一致，2026-10-09 用户定案）：以原点 (0,0) 为圆心画 12/24/36/48 格半径，
     // 对应音符盒 48 格线性衰减的 75%/50%/25%/0% 音量边界；颜色同坐标轴（#4a5568）、透明度 70%（用户要求）
     if (this.mode === 'main' || this.mode === 'ref') {
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(74, 85, 104, 0.7)';
+      ctx.strokeStyle = THEME.ring;
       for (const R of [12, 24, 36, 48]) {
         ctx.beginPath();
         ctx.arc(pAxZ.x, pAxZ.y, R * this.zoom, 0, 2 * Math.PI);
@@ -5422,7 +5777,7 @@ class LayoutEditor {
       }
       ctx.setLineDash([]);
       ctx.lineWidth = 2;
-      ctx.fillStyle = 'rgba(74, 85, 104, 0.85)';
+      ctx.fillStyle = THEME.ringText;
       ctx.font = '11px sans-serif';
       ctx.fillText('48', pAxZ.x + 48 * this.zoom + 3, pAxZ.y - 3);
       ctx.fillText('36', pAxZ.x + 36 * this.zoom + 3, pAxZ.y - 3);
@@ -5433,7 +5788,7 @@ class LayoutEditor {
       const k67 = Math.tan(67.5 * Math.PI / 180); // ≈2.414
       ctx.lineWidth = 1;
       ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = 'rgba(230, 126, 34, 0.75)';
+      ctx.strokeStyle = THEME.pitch;
       const T = 60; // 画长（画布自动裁剪）
       ctx.beginPath(); ctx.moveTo(this.w2s(-T, -T * k67).x, this.w2s(-T, -T * k67).y);
       ctx.lineTo(this.w2s(T, T * k67).x, this.w2s(T, T * k67).y); ctx.stroke();
@@ -5441,12 +5796,12 @@ class LayoutEditor {
       ctx.lineTo(this.w2s(T, -T * k67).x, this.w2s(T, -T * k67).y); ctx.stroke();
       ctx.setLineDash([]);
       ctx.lineWidth = 2;
-      ctx.fillStyle = 'rgba(230, 126, 34, 0.9)';
+      ctx.fillStyle = THEME.pitchText;
       ctx.font = '11px sans-serif';
       ctx.fillText('±67.5°', this.w2s(30, 30 * k67).x + 4, this.w2s(30, 30 * k67).y - 4);
     }
     // 轴标签（加大加粗）
-    ctx.fillStyle = '#8a94a6';
+    ctx.fillStyle = THEME.axisLabel;
     ctx.font = 'bold 13px sans-serif';
     ctx.fillText('Z →', W - 36, H - 8);
     ctx.fillText('Y ↑', 6, 16);
@@ -5472,17 +5827,26 @@ class LayoutEditor {
       const isBg = !this.draggable(i); // 背景标记（不可拖）
       // 颜色：轨道 0 琥珀；参考车道（MIDI式可拖/单线式背景）紫；音轨车道按主导乐器色（main 窗口）/ 灰（ref 窗口背景）
       let fill;
-      if (isRail0) fill = '#d9a441';
-      else if (k === 'lyric') fill = '#5cc8ff';
-      else if (k === 'ref' || k === 'ref-bg') fill = '#a06cd5';
-      else fill = (this.mode === 'ref') ? '#5a6472' : this.groupColor(this.idxKind(i).j);
+      if (isRail0) fill = THEME.rail0;
+      else if (k === 'lyric') fill = THEME.lyric;
+      else if (k === 'ref' || k === 'ref-bg') fill = THEME.ref;
+      else fill = (this.mode === 'ref') ? THEME.refBgLane : this.groupColor(this.idxKind(i).j);
+      if (i === this.selected) {
+        ctx.strokeStyle = THEME.selectedRing || THEME.selected;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x - half - 3, p.y - half - 3, half * 2 + 6, half * 2 + 6);
+      } else if (i === this.hoverIndex && !isBg) {
+        ctx.strokeStyle = THEME.hoverRing || THEME.selected;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(p.x - half - 2, p.y - half - 2, half * 2 + 4, half * 2 + 4);
+      }
       ctx.globalAlpha = isBg ? 0.42 : 1;
       ctx.fillStyle = fill;
       ctx.fillRect(p.x - half, p.y - half, half * 2, half * 2);
       ctx.globalAlpha = 1;
-      if (errorPairs.has(i)) { ctx.strokeStyle = '#e05c5c'; }
-      else if (warnPairs.has(i)) { ctx.strokeStyle = '#e0b15c'; }
-      else { ctx.strokeStyle = i === this.selected ? '#ffffff' : (isRail0 ? '#d9a441' : (k === 'lyric' ? '#5cc8ff' : ((k === 'ref' || k === 'ref-bg') ? '#a06cd5' : '#3a4150'))); }
+      if (errorPairs.has(i)) { ctx.strokeStyle = THEME.err; }
+      else if (warnPairs.has(i)) { ctx.strokeStyle = THEME.warn; }
+      else { ctx.strokeStyle = i === this.selected ? THEME.selected : (isRail0 ? THEME.rail0 : (k === 'lyric' ? THEME.lyric : ((k === 'ref' || k === 'ref-bg') ? THEME.ref : THEME.outline))); }
       ctx.lineWidth = i === this.selected ? 2.5 : 1.5;
       // 轨道 0 虚线；参考车道（MIDI式/单线式）点划线（区别于音轨车道的实线描边）；lyric 中心点虚线
       if (isRail0) ctx.setLineDash([3, 2]);
@@ -5490,7 +5854,7 @@ class LayoutEditor {
       else if (k === 'lyric') ctx.setLineDash([4, 2]);
       ctx.strokeRect(p.x - half, p.y - half, half * 2, half * 2);
       ctx.setLineDash([]);
-      ctx.fillStyle = '#0b0d10';
+      ctx.fillStyle = THEME.markText;
       ctx.font = `bold ${Math.min(12, Math.max(8, this.zoom * 0.45))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5518,8 +5882,8 @@ class LayoutEditor {
       const s = this.startOf(this.selected);
       txt += ` ｜ 选中${this.nameOf(this.selected)}：Z=${s.dz} Y=${s.dy}`;
     }
-    if (errors.length) txt += ` ｜ <span style="color:#e05c5c">${errors.length} 处重叠</span>`;
-    if (warnings.length) txt += ` ｜ <span style="color:#e0b15c">${warnings.length} 处过近警告</span>`;
+    if (errors.length) txt += ` ｜ <span style="color:var(--danger)">${errors.length} 处重叠</span>`;
+    if (warnings.length) txt += ` ｜ <span style="color:var(--warn)">${warnings.length} 处过近警告</span>`;
     if (this.infoEl) this.infoEl.innerHTML = txt;
   }
 }
@@ -5540,13 +5904,41 @@ class PreviewView {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.cssW = Math.round(canvas.clientWidth || 0) || canvas.width || 900;
+    this.cssH = Math.round(canvas.clientHeight || 0) || canvas.height || 220;
+    this.dpr = 1;            // 逻辑尺寸；sizeTo() / syncSize() 按 devicePixelRatio 放大 backing store
     this.off = null;         // 离屏 canvas（每格 1px 投影）
     this.offX = 0; this.offY = 0;
     this.viewX = 0; this.viewY = 0; // 显示偏移
-    this.px = 4;             // 显示缩放 px/格（初始值；滚轮可在 [1, 24] 内缩放）
+    this.px = 4;             // 显示缩放 px/格（初始值；滚轮可缩放）
     this.drag = null;
     this.hoverInfo = null;
+    this.userAdjusted = false;
     this.bindEvents();
+    try {
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => {
+          const cw = Math.round(this.canvas.clientWidth || 0);
+          if (cw <= 0) return;
+          if (this.syncSize()) {
+            if (this.off && !this.userAdjusted) this.fit();
+            this.redraw();
+          }
+        }).observe(this.canvas);
+      }
+    } catch (e) { /* 测试桩无 ResizeObserver */ }
+  }
+  syncSize() {
+    const cw = Math.round(this.canvas.clientWidth || 0);
+    const ch = Math.round(this.canvas.clientHeight || 0);
+    const d = getDpr();
+    if (cw > 0 && ch > 0 && (cw !== this.cssW || ch !== this.cssH || d !== this.dpr)) {
+      this.cssW = cw; this.cssH = ch;
+      this.dpr = applyHiDpi(this.canvas, cw, ch, false);
+      return true;
+    }
+    if (d !== this.dpr) { this.dpr = applyHiDpi(this.canvas, this.cssW, this.cssH, false); return true; }
+    return false;
   }
   bindEvents() {
     const cv = this.canvas;
@@ -5559,6 +5951,7 @@ class PreviewView {
       if (this.drag) {
         this.viewX = this.drag.vx + (e.offsetX - this.drag.x);
         this.viewY = this.drag.vy + (e.offsetY - this.drag.y);
+        this.userAdjusted = true;
         this.redraw();
       }
       if (this.off) {
@@ -5570,16 +5963,44 @@ class PreviewView {
     });
     cv.addEventListener('pointerup', () => { this.drag = null; cv.style.cursor = 'grab'; });
     cv.addEventListener('pointerleave', () => { this.hoverInfo = null; this.drag = null; this.redraw(); });
+    cv.addEventListener('dblclick', () => { if (this.off) { this.fit(); this.redraw(); } });
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.25 : 0.8;
       const gx = (e.offsetX - this.viewX) / this.px;
       const gy = (e.offsetY - this.viewY) / this.px;
-      this.px = Math.min(24, Math.max(1, this.px * factor));
+      const minPx = Math.min(1, Math.max(0.15, (this.cssW - 32) / Math.max(1, this.off ? this.off.width : 900)));
+      this.px = Math.min(24, Math.max(minPx, this.px * factor));
       this.viewX = e.offsetX - gx * this.px;
       this.viewY = e.offsetY - gy * this.px;
+      this.userAdjusted = true;
       this.redraw();
     }, { passive: false });
+  }
+  sizeTo(w, h) {
+    const cw = Math.round(this.canvas.clientWidth || 0);
+    const ch = Math.round(this.canvas.clientHeight || 0);
+    this.cssW = cw > 0 ? cw : w; this.cssH = ch > 0 ? ch : h;
+    this.dpr = applyHiDpi(this.canvas, this.cssW, this.cssH, false);
+  }
+  fit() {
+    if (!this.off) { this.viewX = 0; this.viewY = 0; return; }
+    const pad = 16;
+    const availW = Math.max(40, this.cssW - pad * 2);
+    const availH = Math.max(40, this.cssH - pad * 2);
+    const fitX = availW / Math.max(1, this.off.width);
+    const fitY = availH / Math.max(1, this.off.height);
+    if (this.off.width <= availW) {
+      // 侧视图或短曲：完整铺开并居中
+      this.px = Math.max(1, Math.min(20, Math.floor(Math.min(fitX, fitY))));
+      this.viewX = Math.round((this.cssW - this.off.width * this.px) / 2);
+    } else {
+      // 超长 X 链（如俯视/正视）：保留纵向可读性，从起点 X=0 展开，可拖放缩
+      this.px = Math.max(2, Math.min(8, Math.floor(fitY)));
+      this.viewX = pad;
+    }
+    this.viewY = Math.round((this.cssH - this.off.height * this.px) / 2);
+    this.userAdjusted = false;
   }
   // 投影到离屏图（每格 1px）。axis: 'top'（X-Z 俯视，取每列最高块）
   // | 'front'（X-Y 正视，取每列最前块）| 'side'（Y-Z 侧视，从 +X 方向看，取每列最近块）
@@ -5660,16 +6081,24 @@ class PreviewView {
   }
   redraw() {
     const ctx = this.ctx;
-    const W = this.canvas.width, H = this.canvas.height;
-    ctx.fillStyle = '#12151a';
+    const W = this.cssW, H = this.cssH; if (this.dpr > 1) ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = THEME.previewBg || THEME.canvasBg;
     ctx.fillRect(0, 0, W, H);
     if (!this.off) return;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.off, this.viewX, this.viewY, this.off.width * this.px, this.off.height * this.px);
+    const dw = this.off.width * this.px, dh = this.off.height * this.px;
+    ctx.drawImage(this.off, this.viewX, this.viewY, dw, dh);
+    ctx.strokeStyle = THEME.axis;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(this.viewX - 0.5, this.viewY - 0.5, dw + 1, dh + 1);
+    ctx.fillStyle = THEME.axisLabel;
+    ctx.font = '11px sans-serif';
+    const pxStr = this.px >= 1 ? this.px.toFixed(1).replace(/\.0$/, '') : this.px.toFixed(2);
+    ctx.fillText(`${this.off.width}×${this.off.height} 格 · ${pxStr}px/格 · 拖拽平移 / 滚轮缩放 / 双击重置`, 8, H - 8);
   }
   setResult(result) {
-    this.px = Math.max(1, Math.min(8, Math.floor(760 / Math.max(result.grid.sx, 1))));
-    this.viewX = 0; this.viewY = 0;
+    this.syncSize();
+    this.fit();
     this.redraw();
   }
   // 清空离屏投影图（导入新文件时调用）
@@ -5713,11 +6142,9 @@ function renderPreviews() {
     topPreview = new PreviewView($('topView'));
     frontPreview = new PreviewView($('frontView'));
     sidePreview = new PreviewView($('sideView'));
-    // 内部分辨率 900px（CSS 显示宽度 100%，高按各投影的宽高比：顶视 3:1、正视 900×240、侧视 900×260）
-    $('topView').width = 900; $('topView').height = 300;
-    $('frontView').width = 900; $('frontView').height = 240;
-    $('sideView').width = 900; $('sideView').height = 260;
   }
+  $('previewPanel').hidden = false;
+  topPreview.sizeTo(900, 220); frontPreview.sizeTo(900, 150); sidePreview.sizeTo(900, 220);
   // 重新创建离屏（布局可能变化）
   topPreview.off = topPreview.buildProjection(grid, palette, size, 'top');
   frontPreview.off = frontPreview.buildProjection(grid, palette, size, 'front');
@@ -5725,7 +6152,6 @@ function renderPreviews() {
   topPreview.setResult(result);
   frontPreview.setResult(result);
   sidePreview.setResult(result);
-  $('previewPanel').hidden = false;
   // 图例
   const used = new Set();
   for (const s of palette) {
@@ -6173,25 +6599,25 @@ function renderStats() {
   const song = AppState.song;
   const seconds = song.songLength / song.tempo;
   const cards = [
-    ['包围盒', `${size.x} × ${size.y} × ${size.z}`],
-    ['总方块数', totalBlocks.toLocaleString()],
-    ['音乐时长', `${seconds.toFixed(1)} 秒`],
-    ['车道（链）数', `轨道 0 + ${AppState.lanes.filter(l => l.tracks.length > 0).length} 条`
+    ['📦 包围盒', `${size.x} × ${size.y} × ${size.z}`],
+    ['🧱 总方块数', totalBlocks.toLocaleString()],
+    ['⏱ 音乐时长', `${seconds.toFixed(1)} 秒`],
+    ['🛤 车道（链）数', `轨道 0 + ${AppState.lanes.filter(l => l.tracks.length > 0).length} 条`
       + (AppState.refLanes.filter(l => l.tracks.length > 0).length > 0
         ? ` + ${AppState.refLanes.filter(l => l.tracks.length > 0).length} 条参考` : '')],
-    ['音符盒数', stats.noteBlocks],
-    ['已放置音符', stats.notesPlaced],
-    ['中继器数', stats.repeaters],
-    ['红石线数', stats.wires],
-    ...(stats.commandBlocks > 0 ? [['命令方块', `${stats.commandBlocks}（节奏参考 ${stats.commandBlocks - stats.playsoundNotes}（轨道 0）+ playsound ${stats.playsoundNotes}（代位格正上方直写））· 粒子 ${stats.sfxNotes}`
+    ['🎵 音符盒数', stats.noteBlocks],
+    ['♪ 已放置音符', stats.notesPlaced],
+    ['🔁 中继器数', stats.repeaters],
+    ['⚡ 红石线数', stats.wires],
+    ...(stats.commandBlocks > 0 ? [['⌘ 命令方块', `${stats.commandBlocks}（节奏参考 ${stats.commandBlocks - stats.playsoundNotes}（轨道 0）+ playsound ${stats.playsoundNotes}（代位格正上方直写））· 粒子 ${stats.sfxNotes}`
       + (stats.sfxConnectLines ? ` · 连接线 ${stats.sfxConnectLines}` : '')
       + (stats.sfxVanishNotes ? ` · 消失型 ${stats.sfxVanishNotes}` : '')
       + (stats.sfxBackgroundNotes ? ` · 背景型 ${stats.sfxBackgroundNotes}` : '')]] : []),
-    ...(stats.playsoundNotes > 0 ? [['playsound 代位', `${stats.playsoundNotes}（资源包声音，音符盒静音代位）`]] : []),
-    ...(stats.lyricSentences > 0 ? [['粒子歌词', `歌词 ${stats.lyricSentences} 句 · ${stats.lyricParticles.toLocaleString()} 粒子 · PNG ${stats.lyricPngs}（部署：数据包 zip 内 data/nbs2sfx/lyric/ → 游戏目录 .minecraft/particleImages/lyric/）`]] : []),
+    ...(stats.playsoundNotes > 0 ? [['🔊 playsound 代位', `${stats.playsoundNotes}（资源包声音，音符盒静音代位）`]] : []),
+    ...(stats.lyricSentences > 0 ? [['💬 粒子歌词', `歌词 ${stats.lyricSentences} 句 · ${stats.lyricParticles.toLocaleString()} 粒子 · PNG ${stats.lyricPngs}（部署：数据包 zip 内 data/nbs2sfx/lyric/ → 游戏目录 .minecraft/particleImages/lyric/）`]] : []),
   ];
   $('statsPanel').innerHTML = cards.map(([k, v]) =>
-    `<div class="stat-card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    `<div class="stat-card"><div class="k">${k}</div><div class="v${String(v).length > 20 ? ' long' : ''}">${v}</div></div>`).join('');
   $('statsPanel').hidden = false;
 
   const warns = [];
@@ -6616,7 +7042,7 @@ $('refLaneList').addEventListener('drop', (e) => {
   const sp = AppState.refLayers.get(t) !== undefined ? refSpecOf(AppState.refLayers.get(t)) : null;
   if (sp && sp.sound === false) {
     const gs = $('genStatus');
-    if (gs) { gs.textContent = `⚠ 音轨 #${t} 未勾选「发声」：已并入参考车道（仅节奏/音高参考，普通轨道无盒）；如需发声请在左侧音轨池勾选其「发声」`; gs.style.color = '#e0a33c'; }
+    if (gs) { gs.textContent = `⚠ 音轨 #${t} 未勾选「发声」：已并入参考车道（仅节奏/音高参考，普通轨道无盒）；如需发声请在左侧音轨池勾选其「发声」`; gs.style.color = 'var(--warn)'; }
   }
 });
 
@@ -6905,7 +7331,7 @@ function renderLyricSection() {
   const chk = lyricCheck(AppState.lyrics || [], AppState.song ? AppState.song.songLength : 0);
   const chkEl = $('lyricCheck');
   chkEl.textContent = chk.length > 0 ? chk.join('；') : '';
-  chkEl.style.color = chk.length > 0 ? '#e0b15c' : '';
+  chkEl.style.color = chk.length > 0 ? 'var(--warn)' : '';
   // 设置区回填（控件恒在 DOM，只同步 value）
   const st = (AppState.settings && AppState.settings.lyric) || LYRIC_DEFAULTS;
   $('lyricParticle').value = st.particle;
@@ -7054,6 +7480,113 @@ try {
     if (tip) tip.hidden = true;
   });
 } catch (err) { /* 测试 stub 无 document.addEventListener：保持原生 title 行为 */ }
+
+/* ===== 12 界面增强（美化 B–F）：主题切换 / 步骤导航 / 区块折叠 / 侧栏拖宽 / 生成栏联动 =====
+   纯呈现层：不读写 AppState、不碰任何 build 系列生成路径；整体 try 包裹——测试桩没有
+   documentElement / querySelector / MutationObserver 等，缺能力时静默跳过。
+   持久化复用全局 UI 键 nbs2schematic:ui（与 sidebarCollapsed 同键，读-改-写互不覆盖）：
+   { theme, sidebarWidth, collapsedSections: {sectionId: true} } */
+(function initUiEnhance() {
+  try {
+    const UI_KEY = 'nbs2schematic:ui';
+    const readUi = () => { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (e) { return {}; } };
+    const patchUi = (fn) => { try { const ui = readUi(); fn(ui); localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 存储不可用：仅本次会话生效 */ } };
+
+    // ---- 主题 ----
+    function applyTheme(name, persist) {
+      if (!THEMES[name]) name = 'dark';
+      THEME = THEMES[name];
+      const root = document.documentElement;
+      if (root && root.classList) root.classList.add('theme-switching');
+      if (root && root.setAttribute) root.setAttribute('data-theme', name);
+      if (root && root.classList) { try { void root.offsetWidth; root.classList.remove('theme-switching'); } catch (e) { root.classList.remove('theme-switching'); } }
+      const btn = $('themeBtn');
+      if (btn) btn.textContent = name === 'light' ? '☀ 浅色' : '☾ 深色';
+      for (const ed of [layoutEditor, refLayoutEditor, lyricLayoutEditor]) { try { if (ed) ed.draw(); } catch (e) { /* 重绘失败不影响切换 */ } }
+      for (const pv of [topPreview, frontPreview, sidePreview]) { try { if (pv) pv.redraw(); } catch (e) { /* 同上 */ } }
+      if (persist) patchUi((ui) => { ui.theme = name; });
+    }
+    applyTheme(readUi().theme === 'light' ? 'light' : 'dark', false);
+    $('themeBtn').addEventListener('click', () => applyTheme(THEME === THEMES.light ? 'dark' : 'light', true));
+
+    if (!document.querySelectorAll) return;   // 以下需要真实 DOM
+
+    // ---- 区块折叠（点标题栏 / ▾ 按钮；状态持久化） ----
+    const collapsed = readUi().collapsedSections || {};
+    document.querySelectorAll('section').forEach((sec) => {
+      const head = sec.querySelector('.sec-head');
+      if (!head || !head.querySelector('.sec-fold')) return;
+      if (collapsed[sec.id]) sec.classList.add('folded');
+      head.addEventListener('click', () => {
+        const f = sec.classList.toggle('folded');
+        patchUi((ui) => { ui.collapsedSections = ui.collapsedSections || {}; if (f) ui.collapsedSections[sec.id] = true; else delete ui.collapsedSections[sec.id]; });
+      });
+    });
+
+    // ---- 侧栏拖宽（双击恢复默认） ----
+    const content = $('content'), sidebar = $('sidebar'), rz = $('sidebar-resizer');
+    const savedW = readUi().sidebarWidth;
+    if (savedW > 0) content.style.setProperty('--sidebar-w', savedW + 'px');
+    let rzStart = null;
+    rz.addEventListener('pointerdown', (e) => { rzStart = { x: e.clientX, w: sidebar.getBoundingClientRect().width }; rz.classList.add('active'); rz.setPointerCapture(e.pointerId); });
+    rz.addEventListener('pointermove', (e) => {
+      if (!rzStart) return;
+      const w = Math.round(Math.min(window.innerWidth * 0.7, Math.max(300, rzStart.w + e.clientX - rzStart.x)));
+      content.style.setProperty('--sidebar-w', w + 'px');
+    });
+    const rzEnd = () => {
+      if (!rzStart) return;
+      rzStart = null; rz.classList.remove('active');
+      const w = Math.round(sidebar.getBoundingClientRect().width);
+      patchUi((ui) => { ui.sidebarWidth = w; });
+    };
+    rz.addEventListener('pointerup', rzEnd);
+    rz.addEventListener('pointercancel', rzEnd);
+    rz.addEventListener('dblclick', () => { content.style.removeProperty('--sidebar-w'); patchUi((ui) => { delete ui.sidebarWidth; }); });
+
+    // ---- 步骤导航（区块 hidden 时置灰；滚动时高亮当前步骤） ----
+    const STEPS = [['file-section', '导入'], ['song-section', '歌曲'], ['settings-section', '设置'], ['group-section', '车道'], ['layout-section', '布局'],
+      ['refLane-section', '参考车道'], ['sfxEffect-section', '粒子'], ['lyric-section', '歌词'], ['generate-section', '生成']];
+    const nav = $('stepnav'), main = $('main');
+    const btns = STEPS.map(([id, label], i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span class="no">${i + 1}</span>${label}`;
+      b.addEventListener('click', () => {
+        const sec = $(id);
+        if (!sec || sec.hidden) return;
+        if (sec.classList.contains('folded')) {
+          sec.classList.remove('folded');
+          patchUi((ui) => { if (ui.collapsedSections) delete ui.collapsedSections[sec.id]; });
+        }
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      nav.appendChild(b);
+      return b;
+    });
+    function refreshNav() {
+      const mainTop = main.getBoundingClientRect().top;
+      const atBottom = main.scrollHeight - main.scrollTop - main.clientHeight <= 4;
+      let active = -1;
+      STEPS.forEach(([id], i) => {
+        const sec = $(id);
+        if (!sec || sec.hidden) return;
+        if (atBottom || sec.getBoundingClientRect().top - mainTop <= 60) active = i;
+      });
+      btns.forEach((b, i) => { const sec = $(STEPS[i][0]); b.className = (!sec || sec.hidden) ? 'off' : (i === active ? 'active' : ''); });
+    }
+    // 生成栏跟随 generate-section 的 hidden（按钮 id 全部在 #actionbar 内，业务代码原样操作）
+    const syncBar = () => { $('actionbar').hidden = $('generate-section').hidden; };
+    const refreshAll = () => { syncBar(); refreshNav(); };
+    main.addEventListener('scroll', () => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(refreshNav); else refreshNav(); });
+    if (typeof MutationObserver === 'function') {
+      const mo = new MutationObserver(refreshAll);
+      STEPS.forEach(([id]) => mo.observe($(id), { attributes: true, attributeFilter: ['hidden', 'class'] }));
+    }
+    window.addEventListener('resize', refreshNav);
+    refreshAll();
+  } catch (err) { /* 测试桩 / 极端环境：美化层整体降级，不影响功能 */ }
+})();
+
 </script>
 </body>
 </html>

@@ -2056,5 +2056,23 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   check(warns2.length === 0, `Z15c 已知字段 background 不误报告警（${warns2.length} 条）`);
 }
 
+// ---------- Z16（2026-12 界面美化）：主题切换持久化 / 载入回显 / 特效富文本 / 侧视图自适应缩放 ----------
+{
+  const echo = elements.get('dropEcho');
+  check(echo && echo.hidden === false && echo.innerHTML.includes('秒'),
+    'Z16a 载歌后 dropEcho 显示文件名与曲长摘要');
+  const effHtml = elements.get('sfxEffectList').innerHTML;
+  check(!effHtml.includes('**'), 'Z16b 粒子特效总览卡片无裸 ** 星号');
+  const sidePv = context.window.__NBS2SCHEMATIC.sidePreview;
+  check(sidePv && sidePv.px >= 4, `Z16c 侧视图按截面自动放大（px=${sidePv && sidePv.px} ≥ 4）`);
+  const themeBtn = elements.get('themeBtn');
+  themeBtn.dispatch('click', {});
+  const ui1 = JSON.parse(context.localStorage.getItem('nbs2schematic:ui') || '{}');
+  check(ui1.theme === 'light' && themeBtn.textContent.includes('浅色'), 'Z16d 点击主题按钮切到浅色并持久化');
+  themeBtn.dispatch('click', {});
+  const ui2 = JSON.parse(context.localStorage.getItem('nbs2schematic:ui') || '{}');
+  check(ui2.theme === 'dark' && themeBtn.textContent.includes('深色'), 'Z16e 再次点击切回深色并持久化');
+}
+
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
 process.exit(failed ? 1 : 0);
