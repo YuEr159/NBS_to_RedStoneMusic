@@ -340,6 +340,69 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
   background: var(--panel3); border: 1px solid var(--border-strong); color: var(--text);
   font-size: var(--fs-sm); line-height: 1.5; border-radius: var(--radius-md); box-shadow: var(--shadow-2);
   pointer-events: none; }
+/* 试听控制栏 */
+.audio-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: var(--sp-2); padding: 7px 10px; background: var(--panel2);
+  border: 1px solid var(--border); border-radius: var(--radius-md); }
+.audio-bar button { padding: 4px 10px; font-size: var(--fs-sm); }
+.audio-bar input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); cursor: pointer; }
+.audio-bar .audio-time { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text-dim); min-width: 82px; text-align: center; }
+.audio-bar label { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-dim); cursor: pointer; }
+/* MiauNoteBlock 嵌入式预览/编辑器面板（官方 iframe + postMessage 协议，按需加载） */
+.miau-panel { margin-top: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--panel2); overflow: hidden; box-shadow: var(--shadow-1); }
+.miau-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px;
+  border-bottom: 1px solid var(--border); background: var(--panel3); }
+.miau-bar select, .miau-bar button { padding: 3px 8px; font-size: var(--fs-xs); }
+.miau-bar .miau-ext { font-size: var(--fs-xs); color: var(--accent); text-decoration: none; padding: 3px 6px;
+  border-radius: var(--radius-sm); }
+.miau-bar .miau-ext:hover { text-decoration: underline; }
+.miau-bar .miau-status { margin-left: auto; font-size: var(--fs-xs); color: var(--text-dim); font-family: var(--mono); }
+.miau-bar .miau-status.err { color: var(--err); }
+.miau-bar .miau-status.ok { color: var(--ok); }
+.miau-frame { display: block; width: 100%; height: 480px; border: 0; background: #14161c; }
+.miau-panel.expanded .miau-frame { height: 78vh; min-height: 540px; }
+.miau-foot { padding: 5px 10px; font-size: var(--fs-xs); color: var(--text-dim); border-top: 1px solid var(--border);
+  background: var(--panel3); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.miau-foot a { color: var(--accent); text-decoration: none; }
+.miau-foot a:hover { text-decoration: underline; }
+/* 材料清单（BOM）折叠表 */
+.bom-panel { margin-top: var(--sp-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel2); }
+.bom-panel > summary { cursor: pointer; padding: 7px 12px; font-size: var(--fs-sm); color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; user-select: none; }
+.bom-panel > summary:hover { background: var(--panel3); }
+.bom-body { padding: 8px 12px 12px; border-top: 1px solid var(--border); }
+.bom-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bom-table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-family: var(--mono); }
+.bom-table th, .bom-table td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.bom-table th { color: var(--text-dim); font-weight: 600; }
+.bom-table td.num, .bom-table th.num { text-align: right; }
+.listener-subopts { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.listener-subopts label { font-size: var(--fs-xs); color: var(--text-dim); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+/* 2D / 3D 预览标签页与 3D 视图工作台 */
+.preview-tabs { display: flex; align-items: center; gap: 6px; margin-bottom: var(--sp-2); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.preview-tabs button { padding: 5px 14px; font-size: var(--fs-sm); border-radius: var(--radius-md); background: transparent; border: 1px solid transparent; color: var(--text-dim); cursor: pointer; }
+.preview-tabs button:hover { color: var(--text); background: var(--panel2); }
+.preview-tabs button.active { color: var(--accent); background: var(--panel2); border-color: var(--border-strong); font-weight: 600; }
+.v3d-wrap { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--panel2); overflow: hidden; }
+.v3d-wrap:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+.v3d-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px;
+  border-bottom: 1px solid var(--border); background: var(--panel3); font-size: var(--fs-xs); }
+.v3d-toolbar button, .v3d-toolbar select { padding: 3px 8px; font-size: var(--fs-xs); }
+.v3d-toolbar label { display: inline-flex; align-items: center; gap: 3px; color: var(--text-dim); cursor: pointer; }
+.v3d-toolbar .v3d-sep { width: 1px; height: 16px; background: var(--border-strong); margin: 0 2px; }
+.v3d-sliders { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 5px 10px;
+  border-bottom: 1px solid var(--border); background: var(--panel2); font-size: var(--fs-xs); color: var(--text-dim); }
+.v3d-sliders label { display: inline-flex; align-items: center; gap: 5px; }
+.v3d-sliders input[type="range"] { width: 108px; accent-color: var(--accent); cursor: pointer; }
+.v3d-stage { position: relative; width: 100%; background: #12151c; line-height: 0; }
+#view3dCanvas { display: block; width: 100%; height: 480px; outline: none; touch-action: none; cursor: grab; }
+#view3dCanvas:active { cursor: grabbing; }
+#view3dOverlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+#view3dFallback { padding: 48px 20px; text-align: center; font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.6; }
+.v3d-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 5px 10px; border-top: 1px solid var(--border); background: var(--panel3);
+  font-size: var(--fs-xs); color: var(--text-dim); font-family: var(--mono); }
 </style>
 </head>
 <body>
@@ -402,7 +465,44 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
       <span class="step-no">②</span><h2>歌曲信息</h2><span class="sec-sub">曲名、时长、速度、音轨概览</span>
       <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
     </div>
-    <div class="sec-body"><div id="songInfo"></div></div>
+    <div class="sec-body">
+      <div id="songInfo"></div>
+      <div id="audioPreviewBar" class="audio-bar" hidden>
+        <button id="audioPlayBtn" type="button">▶ 试听</button>
+        <button id="audioStopBtn" type="button" class="ghost">⏹ 停止</button>
+        <input type="range" id="audioSeek" min="0" max="1000" value="0" aria-label="试听进度">
+        <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+        <label title="按各音轨所在车道起点 (dz, dy) 近似模拟 Minecraft 48 格线性衰减与左右声像（含音量还原）">
+          <input type="checkbox" id="audioSpatialCheck" checked> 按车道空间/音量试听
+        </label>
+        <button id="miauOpenBtn" type="button" class="ghost" title="按需内嵌 OmniNBS / MiauNoteBlock（webnbs.com，含备用站自动回退）：可使用原版 OGG 采样试听钢琴窗，或在编辑模式下修改曲目并同步回本工具">🎹 MiauNoteBlock 预览/编辑</button>
+      </div>
+      <div id="miauEmbedPanel" class="miau-panel" hidden>
+        <div class="miau-bar">
+          <select id="miauModeSel" title="切换只读预览或内嵌编辑模式">
+            <option value="preview">只读预览</option>
+            <option value="edit">内嵌编辑</option>
+          </select>
+          <select id="miauHostSel" title="切换 MiauNoteBlock 嵌入站点（主站超时 6 秒自动切备用站）">
+            <option value="https://webnbs.com">主站 webnbs.com</option>
+            <option value="https://nbs.kemya.net">备用 nbs.kemya.net</option>
+          </select>
+          <button id="miauPlayBtn" type="button" class="ghost" title="通过 postMessage 控制 MiauNoteBlock 播放/暂停（自动暂停本工具内置试听）">▶/⏸ 播放</button>
+          <button id="miauStopBtn" type="button" class="ghost" title="通过 postMessage 停止 MiauNoteBlock 播放">⏹ 停止</button>
+          <button id="miauSyncBtn" type="button" class="ghost" title="将当前载入的 NBS 重新推送到 MiauNoteBlock">⟳ 推送曲目</button>
+          <button id="miauSaveBackBtn" type="button" hidden title="触发 MiauNoteBlock 导出当前编辑内容并立即同步回本工具">💾 保存并同步回本工具</button>
+          <button id="miauExpandBtn" type="button" class="ghost" title="切换嵌入窗口高度">⤢ 展开高度</button>
+          <a id="miauExtLink" class="miau-ext" href="https://webnbs.com" target="_blank" rel="noopener noreferrer" title="在新标签页打开 MiauNoteBlock">↗ 独立打开</a>
+          <button id="miauCloseBtn" type="button" class="ghost" title="关闭并释放内嵌页面">✕ 关闭</button>
+          <span id="miauStatus" class="miau-status">未连接</span>
+        </div>
+        <iframe id="miauEmbedFrame" class="miau-frame" title="MiauNoteBlock 嵌入式 NBS 预览与编辑器" allow="autoplay; midi" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-forms allow-modals"></iframe>
+        <div class="miau-foot">
+          <span>编辑器由 <a href="https://github.com/omninbs/MiauNoteBlock" target="_blank" rel="noopener noreferrer">MiauNoteBlock</a>（OmniNBS，AGPL-3.0）外部站点提供 · NBS 数据仅通过 <code>postMessage</code> 在本机浏览器传递，不上传服务器</span>
+          <span id="miauOriginHint"></span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="tempo-section" hidden>
@@ -435,7 +535,12 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
     </div>
     <div class="setting-row">
       <label><input type="checkbox" id="listenerEnabled"> 矿车监听系统</label>
-      <span class="hint">启用后 .litematic 含 2 个命令方块 + 数据包 2 function；矿车在布局原点沿主链同速行走，有链写进行走行（y=0、z=0 那条线）时所有链整体向 +Z 平移让位；启动 CB 点击后玩家自动坐上矿车（需装数据包 + 命令方块权限）</span>
+      <span id="listenerSubOpts" class="listener-subopts" hidden>
+        <label title="在顶部显示歌曲标题与实时播放进度 BossBar（nbs2sfx:progress）"><input type="checkbox" id="listenerBossbar"> 进度 BossBar</label>
+        <label title="播完后自动清理红石块、将矿车传回起点并重新触发循环播放（手动 /function nbs2sfx:listener_stop 停止）"><input type="checkbox" id="listenerLoop"> 循环播放</label>
+        <button id="minecartRpBtn" type="button" class="ghost" hidden title="含 64×32 全透明 minecart.png，放入 .minecraft/resourcepacks 启用即可让监听矿车隐形">⬇ 隐形矿车资源包 (.zip)</button>
+      </span>
+      <span class="hint">启用后在布局 (−16, 1, −1) 放启动/跟随 2 个命令方块配石质按钮，数据包含 5 个 function（循环播放另含 listener_loop）；按下按钮后清理残留、于 (−16, 0, 0) 召唤免重力静音矿车（隐形需资源包）并让玩家坐上，沿 y=0、z=0 向 +X 平滑推进（1 格/tick）并在全部轨道前 (x=−1) 放红石块同步启动，播完自动停止清理或循环重播（需装数据包 + 命令方块权限）</span>
     </div>
     </div>
   </section>
@@ -618,19 +723,76 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
     </div>
     <div class="sec-body">
     <div id="statsPanel" hidden></div>
+    <details id="bomPanel" class="bom-panel" hidden>
+      <summary><span id="bomSummary">🧱 材料清单</span><span class="hint">点击展开 / 收起生存备料表</span></summary>
+      <div class="bom-body">
+        <div class="bom-tools">
+          <button id="bomCsvBtn" type="button" class="ghost">⬇ 导出材料清单 (.csv)</button>
+          <span class="hint">按方块种类汇总（1 组 = 64 个）</span>
+        </div>
+        <div id="bomTableWrap"></div>
+      </div>
+    </details>
     <div id="warnings"></div>
     <div id="previewPanel" hidden>
-      <div class="preview-box">
-        <h3>俯视图（X-Z：时间 × 水平分布）</h3>
-        <canvas id="topView"></canvas>
+      <div class="preview-tabs" role="tablist" aria-label="投影预览视图切换">
+        <button id="tabPreview2d" type="button" class="active" role="tab" aria-selected="true">📐 2D 投影（三视图）</button>
+        <button id="tabPreview3d" type="button" role="tab" aria-selected="false">🧊 3D 可拖拽视图（WebGL）</button>
+        <span class="hint" style="margin-left:auto">点击任意方块可在 2D / 3D 视图间联动定位</span>
       </div>
-      <div class="preview-box">
-        <h3>正视图（X-Y：时间 × 垂直分布）</h3>
-        <canvas id="frontView"></canvas>
+      <div id="preview2dWrap">
+        <div class="preview-box">
+          <h3>俯视图（X-Z：时间 × 水平分布）</h3>
+          <canvas id="topView"></canvas>
+        </div>
+        <div class="preview-box">
+          <h3>正视图（X-Y：时间 × 垂直分布）</h3>
+          <canvas id="frontView"></canvas>
+        </div>
+        <div class="preview-box">
+          <h3>侧视图（Y-Z：车道起点截面）</h3>
+          <canvas id="sideView"></canvas>
+        </div>
       </div>
-      <div class="preview-box">
-        <h3>侧视图（Y-Z：车道起点截面）</h3>
-        <canvas id="sideView"></canvas>
+      <div id="preview3dWrap" hidden>
+        <div id="view3dWrap" class="v3d-wrap">
+          <div class="v3d-toolbar">
+            <button id="v3dPresetIso" type="button" class="ghost">等距</button>
+            <button id="v3dPresetTop" type="button" class="ghost">俯视</button>
+            <button id="v3dPresetFront" type="button" class="ghost">正视</button>
+            <button id="v3dPresetSide" type="button" class="ghost">侧视</button>
+            <button id="v3dPresetHead" type="button" class="ghost" title="聚焦链头 x=0 区域">链头</button>
+            <button id="v3dPresetListener" type="button" class="ghost" title="聚焦矿车监听启动命令方块与按钮">启动 CB</button>
+            <span class="v3d-sep"></span>
+            <label title="随歌曲区 Web Audio 试听进度沿 +X 同步移动相机并高亮当前发声音符盒"><input type="checkbox" id="v3dFollowCheck"> 跟随播放</label>
+            <label title="将相机置于矿车座位高度 (y=yOffset+1.6, z=zOffset) 模拟游戏内乘坐视角"><input type="checkbox" id="v3dFpvCheck"> 第一人称矿车</label>
+            <span class="v3d-sep"></span>
+            <button id="v3dShotBtn" type="button" class="ghost" title="将当前 3D 视图导出为 PNG 图片">📸 截图</button>
+            <button id="v3dFullBtn" type="button" class="ghost" title="全屏查看 3D 投影">⛶ 全屏</button>
+            <button id="v3dResetBtn" type="button" class="ghost" title="重置视角与剖切（快捷键 R）">↺ 重置</button>
+          </div>
+          <div class="v3d-sliders">
+            <label><input type="checkbox" id="v3dCat0" checked> 音符盒</label>
+            <label><input type="checkbox" id="v3dCat1" checked> 红石/中继器</label>
+            <label><input type="checkbox" id="v3dCat2" checked> 命令方块</label>
+            <label><input type="checkbox" id="v3dCat3" checked> 监听</label>
+            <label><input type="checkbox" id="v3dCat4" checked> 底座/支撑</label>
+            <label title="未勾选的类别以 20% 半透明幽灵保留轮廓"><input type="checkbox" id="v3dGhostCheck"> 幽灵半透明</label>
+            <label>轨道 <select id="v3dLaneSel"><option value="all">全部轨道</option></select></label>
+            <label>X 起 <input type="range" id="v3dXMin" min="0" max="100" value="0"></label>
+            <label>X 止 <input type="range" id="v3dXMax" min="0" max="100" value="100"><span id="v3dXVal"></span></label>
+            <label>Y 剖切 <input type="range" id="v3dYMax" min="1" max="32" value="32"><span id="v3dYVal"></span></label>
+          </div>
+          <div class="v3d-stage">
+            <canvas id="view3dCanvas" tabindex="0" aria-label="3D 投影预览画布（左键旋转、右键或Shift平移、滚轮缩放、A/D沿X移动、Q/E升降、R重置）"></canvas>
+            <canvas id="view3dOverlay"></canvas>
+            <div id="view3dFallback" hidden>⚠ 当前浏览器环境不支持 WebGL 3D 预览，请切回「📐 2D 投影（三视图）」查看。</div>
+          </div>
+          <div class="v3d-status">
+            <span id="view3dSelected">左键旋转 · 右键/Shift 平移 · 滚轮缩放 · A/D 沿 X 移动 · 单击方块联动 2D</span>
+            <span id="view3dStats"></span>
+          </div>
+        </div>
       </div>
       <div class="legend-row" id="legendRow"></div>
     </div>
@@ -669,6 +831,12 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
  * ===================================================================== */
 
 /* ===== 01 常量与映射表 ===== */
+const UTF8_DEC = new TextDecoder('utf-8');
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
 // 目标 Litematica 版本表（表驱动，下拉选项来源）。
 // DataVersion 取自 Mojang 官方 server.jar 内嵌 version.json 的 world_version 字段
 // （2026-08 用 HTTP Range 请求逐一查证，1.21.11=4671 与历史常量吻合）。
@@ -776,44 +944,105 @@ const SFX_NAMESPACE = 'nbs2sfx';
 //   监听启用时，若有真实链写进行走行（2026-11-08 三维判定：|zc| ≤ 1 且 yb ∈ [−4,1]），
 //   所有链整体向 +Z 平移让位（最低盒位列 ≥1）；无占用则零平移。矿车在布局原点 (0,0,0) 沿 +X 行走
 //   （行走行 z=0 恒空气，不碰撞）；主链在更远的 z 一行，「放在更低的位置」。
-//   2 个 CB（启动 impulse + 跟随 repeating，链头中继器上方两层 (0,yb+3,zc)/(0,yb+4,zc)，
-//   避开顶层导轨 yb+2）+ 数据包 2 function；summon/setblock 相对启动 CB 的偏移由
-//   buildLayout 按实际布局（含负起点平移与让位平移）算出，经 geom 传入 buildListenerFunctions。
-//   激活链头 = 方案 A（用户定）：setblock 红石块于链头输入侧 (−1, yb+1, zc) = t=−1 区域（网格外）。
-//   命令事实（Java 1.19.4+ wiki + jar 查证）：ride mount（非 Bedrock start_riding）、
-//   execute as/at/run、distance=..N、~ ~ ~（空格分隔，~~~ 不合法）、tp ^1 ^0 ^0 局部坐标。
-//   slow_falling 只能加给 living entity（矿车不是 → 摔落伤害转给乘客，故加在玩家身上防摔）。
+//   2026-12 升级：按钮启动 + 多轨 x=-1 同步放红石块 + (-16,0,0) 16 格助跑平滑进场 + 曲终自动停止清理；
+//   · 启动 CB（impulse，auto=false）：(-16, 1, -1) → 网格 (0, yOffset+1, zOff−1)
+//   · 跟随 CB（repeating，auto=true）：(-16, 2, -1) → 网格 (0, yOffset+2, zOff−1)
+//   · 石质按钮（face=wall,facing=south）：(-16, 1, 0) → 网格 (0, yOffset+1, zOff)（贴启动 CB +Z 面）
+//   注：原版 minecart 无 Invisible 标签（需透明资源包隐形），off-rail Motion 限速 0.4/t，故仍采用 tp ~1 ~ ~。
 const LISTENER_TAG = 'nbs2sfx_listener';
-// 生成 2 个 .mcfunction 文件（纯函数，供 buildSfxDatapackZip 与 validate.mjs 单测）；
+const LISTENER_BUTTON_STATE = 'minecraft:stone_button[face=wall,facing=south,powered=false]';
+// 生成 5 个 .mcfunction 文件（纯函数，供 buildSfxDatapackZip 与 validate.mjs 单测）；
 // dir = 目标版本数据包目录名（≥1.21 为 function、之前为 functions，见 SFX_PACKFORMAT）；
-// geom = { summonDy, summonDz, setblockDy }（相对启动 CB 的整数偏移，缺省按默认布局
-//   yb=0/zc=2/zOffset=1 → 启动 CB 网格 (0,3,3) 推导：summonDy=−3、summonDz=−3、setblockDy=−2）：
-//   summon  矿车 → 网格 (0,0,0) = 布局原点（行走行，格底所在地面支撑）
-//   setblock 红石块 → 链头输入侧 (−1, yb+1, zc)（t=−1 区域，网格外；强充能链头中继器输入端）
+// geom = { summonDx, summonDy, summonDz, endTick, targets: [{ dx, dy, dz }, ...] }，
+//   其中 summon* 相对启动 CB，targets 相对跟随 CB；缺省按默认布局 (yb=0, zc=2) 推导。
 function buildListenerFunctions(dir = 'function', geom = null) {
-  const summonDy = (geom && Number.isFinite(geom.summonDy)) ? geom.summonDy : -3;
-  const summonDz = (geom && Number.isFinite(geom.summonDz)) ? geom.summonDz : -3;
-  const setblockDy = (geom && Number.isFinite(geom.setblockDy)) ? geom.setblockDy : -2;
-  return [
-    { name: `data/${SFX_NAMESPACE}/${dir}/listener_start.mcfunction`,
-      lines: [
-        // 矿车召唤于网格 (0,0,0) = 布局原点（x=0 链头列、底行走行 z=0）；
-        //   让位后行走行恒空气，矿车落在格底所在地面（放置时格底贴地即可），沿 +X 不碰撞
-        `summon minecraft:minecart ~${summonDy} ~${summonDz}`,
-        `tag @e[type=minecraft:minecart,distance=..8] add ${LISTENER_TAG}`,
-        `execute as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~ ~ ~ -90 0`,
-        `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
-        // 抗坠落：slow_falling 加给玩家（矿车非 living entity，效果不生效；矿车摔落伤害转给乘客）
-        `effect @p minecraft:slow_falling 999999 0 true`,
-        // 激活链头（方案 A，2026-10-07 用户定）：红石块放链头输入侧 (−1, yb+1, zc) = t=−1 区域（网格外）
-        //   红石块强充能链头中继器输入端 → 主链启动
-        `setblock ~-1 ~${setblockDy} ~ minecraft:redstone_block`,
-      ] },
-    { name: `data/${SFX_NAMESPACE}/${dir}/listener_follow.mcfunction`,
-      lines: [
-        `execute as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ^1 ^0 ^0`,
-      ] },
+  const rel = (n) => {
+    const v = Math.round((Number(n) || 0) * 1e6) / 1e6;
+    return v === 0 ? '~' : `~${v}`;
+  };
+  const summonDx = (geom && Number.isFinite(geom.summonDx)) ? geom.summonDx : 0;
+  const summonDy = (geom && Number.isFinite(geom.summonDy)) ? geom.summonDy : -1.5;
+  const summonDz = (geom && Number.isFinite(geom.summonDz)) ? geom.summonDz : 1;
+  const endTick = (geom && Number.isInteger(geom.endTick) && geom.endTick > 16) ? geom.endTick : 36;
+  const targets = (geom && Array.isArray(geom.targets) && geom.targets.length > 0)
+    ? geom.targets
+    : [{ dx: 15, dy: -1, dz: 3 }];
+  // 矩形常加载范围：覆盖起跑 CB (0, 0) 到全部轨道输入端 (dx, dz)，避免长曲曲终 listener_clear 因跨区块卸载静默失败
+  let minDz = 0, maxDz = 0, maxDx = 0;
+  for (const t of targets) {
+    if (t.dz < minDz) minDz = t.dz;
+    if (t.dz > maxDz) maxDz = t.dz;
+    if (t.dx > maxDx) maxDx = t.dx;
+  }
+  const flRange = `${rel(0)} ${rel(minDz)} ${rel(maxDx)} ${rel(maxDz)}`;
+  const bossbarOn = !!(geom && geom.bossbar);
+  const loopOn = !!(geom && geom.loop);
+  const rawTitle = (geom && typeof geom.title === 'string' && geom.title.trim())
+    ? geom.title.trim().slice(0, 64) : 'Redstone Music';
+  const titleJson = JSON.stringify({ text: rawTitle });
+  const startLines = [
+    'scoreboard objectives add nbs2sfx_tick dummy',
+    'scoreboard players set #t nbs2sfx_tick 0',
+    `forceload add ${flRange}`,
+    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
+    `summon minecraft:minecart ${rel(summonDx)} ${rel(summonDy)} ${rel(summonDz)} {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
+    `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
+    // 抗坠落：矿车悬空或曲末卸载时兜底防摔（listener_stop 时缩至 10s 落地缓冲）
+    'effect give @p minecraft:slow_falling 999999 0 true',
   ];
+  if (bossbarOn) {
+    startLines.push(
+      `bossbar add ${SFX_NAMESPACE}:progress ${titleJson}`,
+      `bossbar set ${SFX_NAMESPACE}:progress color blue`,
+      `bossbar set ${SFX_NAMESPACE}:progress style notched_10`,
+      `bossbar set ${SFX_NAMESPACE}:progress max ${endTick}`,
+      `bossbar set ${SFX_NAMESPACE}:progress value 0`,
+      `bossbar set ${SFX_NAMESPACE}:progress players @a`,
+    );
+  }
+  const followLines = [
+    `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
+    `execute if score #t nbs2sfx_tick matches 15 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 1..${endTick - 1} as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
+    `execute if score #t nbs2sfx_tick matches ${endTick}.. run function ${SFX_NAMESPACE}:${loopOn ? 'listener_loop' : 'listener_stop'}`,
+  ];
+  if (bossbarOn) {
+    followLines.push(
+      `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] store result bossbar ${SFX_NAMESPACE}:progress value run scoreboard players get #t nbs2sfx_tick`,
+    );
+  }
+  const stopLines = [
+    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `function ${SFX_NAMESPACE}:listener_clear`,
+    'scoreboard players reset #t nbs2sfx_tick',
+    'effect clear @p minecraft:slow_falling',
+    'effect give @p minecraft:slow_falling 10 0 true',
+    `forceload remove ${flRange}`,
+  ];
+  if (bossbarOn) {
+    stopLines.push(`bossbar remove ${SFX_NAMESPACE}:progress`);
+  }
+  const out = [
+    { name: `data/${SFX_NAMESPACE}/${dir}/listener_start.mcfunction`, lines: startLines },
+    { name: `data/${SFX_NAMESPACE}/${dir}/listener_follow.mcfunction`, lines: followLines },
+    { name: `data/${SFX_NAMESPACE}/${dir}/listener_trigger.mcfunction`,
+      lines: targets.map(t => `setblock ${rel(t.dx)} ${rel(t.dy)} ${rel(t.dz)} minecraft:redstone_block`) },
+    { name: `data/${SFX_NAMESPACE}/${dir}/listener_clear.mcfunction`,
+      lines: targets.map(t => `setblock ${rel(t.dx)} ${rel(t.dy)} ${rel(t.dz)} minecraft:air`) },
+    { name: `data/${SFX_NAMESPACE}/${dir}/listener_stop.mcfunction`, lines: stopLines },
+  ];
+  if (loopOn) {
+    // listener_loop 由跟随 CB (yOffset+2) 调用，相对坐标比启动 CB (yOffset+1) 高 1 格 → summonDy - 1 精准回传起跑点 (-16, 0, 0)
+    const loopLines = [
+      `function ${SFX_NAMESPACE}:listener_clear`,
+      'scoreboard players set #t nbs2sfx_tick 0',
+      `tp @e[type=minecraft:minecart,tag=${LISTENER_TAG}] ${rel(summonDx)} ${rel(summonDy - 1)} ${rel(summonDz)}`,
+    ];
+    if (bossbarOn) loopLines.push(`bossbar set ${SFX_NAMESPACE}:progress value 0`);
+    out.push({ name: `data/${SFX_NAMESPACE}/${dir}/listener_loop.mcfunction`, lines: loopLines });
+  }
+  return out;
 }
 // ===== ③ 背景型（2026-09-10 实现：按乐曲小节间隔周期性激活，与具体音符无关，铺底氛围）=====
 // NBS 格式：1 拍 = 18.125 tick（格式常数，与 tempo 无关）。
@@ -1507,6 +1736,39 @@ const SFX_PACKFORMAT = {
 function sfxPackFormat(mc) {
   return SFX_PACKFORMAT[mc] || SFX_PACKFORMAT[DEFAULT_TARGET_MC];
 }
+// 资源包 pack_format 表（1.21.8=64 / 1.21.11=75 均从官方 server.jar version.json 核验；≥1.21.9 用 min_format/max_format）
+const RP_PACKFORMAT = {
+  '1.19.4':  { pack_format: 13 },
+  '1.20.1':  { pack_format: 15 },
+  '1.20.4':  { pack_format: 22 },
+  '1.21':    { pack_format: 34 },
+  '1.21.3':  { pack_format: 42 },
+  '1.21.4':  { pack_format: 46 },
+  '1.21.5':  { pack_format: 55 },
+  '1.21.8':  { pack_format: 64 },
+  '1.21.10': { min_format: 69, max_format: 69 },
+  '1.21.11': { min_format: 75, max_format: 75 },
+};
+function rpPackFormat(mc) {
+  return RP_PACKFORMAT[mc] || RP_PACKFORMAT[DEFAULT_TARGET_MC];
+}
+// 64×32 8-bit RGBA 全透明 PNG（87 字节，替换 assets/minecraft/textures/entity/minecart.png 实现隐形矿车）
+const INVISIBLE_MINECART_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAAHklEQVR42u3BAQ0AAADCoPdPbQ8HFAAAAAAAAADwbiAgAAGwRW23AAAAAElFTkSuQmCC';
+function buildMinecartRpMcmeta(mc) {
+  const pf = rpPackFormat(mc);
+  const pack = { description: 'NBS2schematic 隐形矿车资源包（监听专用）' };
+  if (pf.pack_format !== undefined) pack.pack_format = pf.pack_format;
+  else { pack.min_format = pf.min_format; pack.max_format = pf.max_format; }
+  return JSON.stringify({ pack }, null, 2) + '\n';
+}
+function buildMinecartRpZip(targetMc = DEFAULT_TARGET_MC) {
+  const pngBytes = lyricBase64ToBytes(INVISIBLE_MINECART_PNG_B64);
+  const files = [
+    { name: 'pack.mcmeta', data: new TextEncoder().encode(buildMinecartRpMcmeta(targetMc)) },
+    { name: 'assets/minecraft/textures/entity/minecart.png', data: pngBytes },
+  ];
+  return { bytes: buildZip(files), fileCount: files.length };
+}
 
 /* ===== 02 NBS 解析器 ===== */
 // NBS 文件格式（v0-v5，小端序）
@@ -1934,7 +2196,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   //   轨道 0 推到 2、车道停在 3 时，车道第 3 位盒 z=2 会撞上轨道 0 中继器，主链断裂）。
   //   无占用 → shift=0，全部保持用户拖的位置；未启用监听 → 零改动（gen-example 回归保护）。
   //   须在尺寸计算前生效（zcList/zMax/zOffset 按让位后取值）。参考车道纯虚拟不占格，不参与让位。
-  const listenerActive = !!(settings && settings.listener && settings.listener.enabled) && !!defaultStart;
+  // 矿车监听启用条件：开关开启且至少有 1 条真实链（不再依赖 defaultStart，即使只有普通车道也能在 (-16,1,-1) 放置并触发）
+  const listenerActive = !!(settings && settings.listener && settings.listener.enabled) && chains.some(c => !c.isRefLane);
   // 行走行占用判定（2026-11-08 用户定案 · 三维）：链写进 y=0 的层 = 底座 yb、信号/盒 yb+1、
   //   轨道 0 导轨 yb+2、防掉落托底 yb−1、监听 CB yb+3/yb+4 → yb ∈ [−4, 1]；Z 向盒列 zc−1..zc+1 含 0 ⟺ |zc| ≤ 1。
   //   两者同时成立才算占用。旧判定只看 Z：用户把轨道 0 拖到 dy=24（方块全在 y=24…28）仍被当成占用，
@@ -2034,10 +2297,11 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   const zOffset = 1 - Math.min(0, ...zcList);
   const maxYb = Math.max(...ybList);
   const yOffset = -Math.min(0, ...ybList);
-  const sx = xMax;
+  const xOff = listenerActive ? 16 : 0; // 监听启用时西侧留 16 格助跑区（-16..-1 → 网格 0..15）；未启用=0 零回归
+  const sx = xMax + xOff;
   // 默认轨道 0 顶层导轨在 yb+2、音符盒在 yb+1 → 网格 y 最大用到 maxYb+2+yOffset → 总高 +3；
-  //   监听启用时启动/跟随 CB 在 yb+3、yb+4（链头正上方两层，避开顶层导轨）→ 再 +2
-  const sy = maxYb + yOffset + 3 + (listenerActive ? 2 : 0);
+  //   监听启用时启动/跟随 CB 在 (-16,1,-1)/(-16,2,-1) → 网格 yOffset+1/+2，故至少需 yOffset+3
+  const sy = Math.max(maxYb + yOffset + 3, listenerActive ? yOffset + 3 : 0);
   // 网格 Z 上下界：第 2/3 音符盒在 zc±1；音量还原分支盒在 [zc + zOffMin, zc + zOffMax] 内
   //   （2026-11-07 · N7：旧写法无条件按 zc±15 预留，zc 小时白占十几格体积、更早撞 4000 万格上限）。
   //   分支实际可达范围与放置段同源：正侧 [max(zc−15, 1), zc+15]、负侧 [zc−15, min(zc+15, −1)]；未勾选还原的链只有 zc±1。
@@ -2053,9 +2317,9 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   // zOffset = 1−min(0,minZc) 保证下界 ≥0（全非负起点 = 1，旧行为）；音量还原下界更低时再加平移
   const zExtra = Math.max(0, -zLo);
   const zOff = zOffset + zExtra; // 网格 z 实际偏移（TE/导轨/监听 CB 一律用 zOff）
-  const sz = zHi + zOff + 1;
+  const sz = Math.max(zHi + zOff + 1, listenerActive ? zOff + 1 : 0);
   const grid = new VoxelGrid(sx, sy, sz);
-  const W = (x, y, z, s) => grid.set(x, y + yOffset, z + zOff, s);
+  const W = (x, y, z, s) => grid.set(x + xOff, y + yOffset, z + zOff, s);
 
   // --- 每 tick 段 ---
   // 节奏参考声道双类型（用户批准设计 v2）；类型选型按参考车道（用户 2026-09-04 定）：
@@ -2179,12 +2443,12 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   //   激活下方方块 → 音符 tick 执行）；Command = playsound 裸命令（无斜杠），不经 function 管线。
   //   只写空气格：目标格若被其他结构占用（如极端布局下邻链/参考车道结构），跳过不覆盖（声音缺失优于破坏结构）。
   function placePlaysoundCb(x, y, z, soundId, velocity, key) {
-    const gy = y + yOffset, gz = z + zOff;
-    if (!grid.inBounds(x, gy, gz) || grid.data[grid.idx(x, gy, gz)] !== 0) return false;
-    grid.set(x, gy, gz, SFX_CB_STATE);
+    const gx = x + xOff, gy = y + yOffset, gz = z + zOff;
+    if (!grid.inBounds(gx, gy, gz) || grid.data[grid.idx(gx, gy, gz)] !== 0) return false;
+    grid.set(gx, gy, gz, SFX_CB_STATE);
     tileEntities.push({
       id: 'minecraft:command_block',
-      x, y: gy, z: gz,
+      x: gx, y: gy, z: gz,
       Command: sfxPlaysoundCmd(soundId, velocity, key),
       auto: false,
       state: SFX_CB_STATE,
@@ -2478,7 +2742,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               const step = dzEnd > 0 ? 1 : -1;
               let ok = true;
               for (let z = zc + step; ok && z !== zEnd + step; z += step) {
-                if (!grid.inBounds(xCur + 1, ySig + yOffset, z + zOff) || grid.data[grid.idx(xCur + 1, ySig + yOffset, z + zOff)] !== 0) ok = false;
+                if (!grid.inBounds(xCur + 1 + xOff, ySig + yOffset, z + zOff) || grid.data[grid.idx(xCur + 1 + xOff, ySig + yOffset, z + zOff)] !== 0) ok = false;
               }
               if (!ok) {
                 stats.notesDiscarded++;
@@ -2572,12 +2836,12 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           stats.wires++;
           if (isSfxTick) {
             stats.commandBlocks++;
-            // TE 坐标 = 网格坐标（布局 yb/zc 加 yOffset/zOff；CB 格即 W(x, yb, zc) → 网格 (y+yOffset, z+zOff)）；
+            // TE 坐标 = 网格坐标（布局 yb/zc 加 xOff/yOffset/zOff；CB 格即 W(x, yb, zc) → 网格 (x+xOff, y+yOffset, z+zOff)）；
             // verifyLitematic 会核对所在格方块与 te.state 一致
-            sfxCbs.set(t, { x: xCur + 1, y: yb + yOffset, z: zc + zOff, teIndex: tileEntities.length });
+            sfxCbs.set(t, { x: xCur + 1 + xOff, y: yb + yOffset, z: zc + zOff, teIndex: tileEntities.length });
             tileEntities.push({
               id: 'minecraft:command_block',
-              x: xCur + 1, y: yb + yOffset, z: zc + zOff,
+              x: xCur + 1 + xOff, y: yb + yOffset, z: zc + zOff,
               Command: `function ${SFX_NAMESPACE}:${t}`,
               auto: false,
               state: SFX_CB_STATE,
@@ -2825,7 +3089,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     const yRail = c.yb + 2 + yOffset; // 网格坐标（W 之外的直接写入同样要加偏移）
     for (let x = 0; x < xMax; x++) {
       const state = x > 0 && x % DEFAULT_RAIL_SPACING === 0 ? DEFAULT_RAIL_LIGHT : 'minecraft:snow_block';
-      const gx = x, gz = c.zc + zOff;
+      const gx = x + xOff, gz = c.zc + zOff;
       if (grid.inBounds(gx, yRail, gz) && grid.data[grid.idx(gx, yRail, gz)] === 0) {
         grid.set(gx, yRail, gz, state);
       }
@@ -2849,74 +3113,83 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     }
   }
 
-  // 矿车监听系统（2026-10-07，settings.listener.enabled 时启用）：
-  //   2 个命令方块放在链头正上方（网格 x=0、轨道 0 的 zc 列，避开顶层导轨 yb+2）：
-  //   · 启动 CB（impulse，auto=false）：链头中继器上方 2 格 (0, yb+3, zc)
-  //   · 跟随 CB（repeating，auto=true）：启动 CB 正上方 1 格，每游戏 tick 执行 function 推进矿车
-  //   启动命令（listener_start）相对启动 CB 解析（Y 偏移由 listenerGeom 按实际布局算出）：
-  //   summon 矿车于布局原点 (0, 0, 0)（行走行 z=0，矿车落下后由启动 CB 顶面/下方结构支撑，
-  //   每 tick 由跟随函数 tp 钉 Y 免重力）、ride mount 玩家上车、slow_falling 抗坠落、
-  //   setblock 红石块于链头输入侧 (−1, yb+1, zc)（t=−1 区域，网格外；强充能链头中继器输入端 → 主链启动）。
-  //   跟随命令（listener_follow）每 tick tp ^1 ^0 ^0 = 1 格/游戏 tick，与主链同速（1 档中继器 2 格/2 tick）。
-  //   只写空气格守卫：被占用时跳过 + 警告（链头正上方理论上恒空）。
+  // 矿车监听系统（2026-10-07 起；2026-12 升级按钮 + 多轨同步启动 + 16 格助跑 + 播完停止清理）：
+  //   · 启动 CB（impulse，auto=false）：(-16, 1, -1) → 网格 (0, yOffset+1, zOff−1)
+  //   · 跟随 CB（repeating，auto=true）：(-16, 2, -1) → 网格 (0, yOffset+2, zOff−1)
+  //   · 石质按钮（face=wall,facing=south）：(-16, 1, 0) → 网格 (0, yOffset+1, zOff)（贴启动 CB +Z 面）
+  //   listenerGeom（传入 buildListenerFunctions 生成 5 个 function）：
+  //     summon* = 相对启动 CB 到行走行起点 (-16, 0, 0) 格底中心的偏移（0, -1.5, +1）；
+  //     targets = 全部真实链输入侧 (-1, yb+1, zc) 相对跟随 CB (0, yOffset+2, zOff−1) 的偏移列表；
+  //     endTick = xMax + 35（15 助跑 + xMax 乐曲 + 20 收尾缓冲）。
   let listenerInfo = null;
-  if (settings && settings.listener && settings.listener.enabled) {
-    const rail = chains.find(c => c.isDefaultRail);
-    if (rail) {
-      const startGy = rail.yb + 3 + yOffset, startGz = rail.zc + zOff;
-      const followGy = startGy + 1;
-      const cellFree = (y, z) => grid.inBounds(0, y, z) && grid.data[grid.idx(0, y, z)] === 0;
-      const okStart = cellFree(startGy, startGz);
-      const okFollow = cellFree(followGy, startGz);
-      if (okStart) grid.set(0, startGy, startGz, SFX_CB_STATE);
-      if (okFollow) grid.set(0, followGy, startGz, SFX_CB_STATE);
-      if (okStart) {
-        stats.commandBlocks++;
-        tileEntities.push({
-          id: 'minecraft:command_block', x: 0, y: startGy, z: startGz,
-          Command: `function ${SFX_NAMESPACE}:listener_start`, auto: false, state: SFX_CB_STATE,
-        });
-      }
-      if (okFollow) {
-        stats.commandBlocks++;
-        tileEntities.push({
-          id: 'minecraft:command_block', x: 0, y: followGy, z: startGz,
-          Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: true, state: SFX_CB_STATE,
-        });
-      }
-      // listenerGeom：function 内 ~ 相对启动 CB 的偏移（随布局 yb/zc 与 yOffset/zOffset 变化，负起点平移后仍正确）：
-      //   summon 目标 = 网格 (0, yOffset, zOff)（布局原点 (0,0,0) 行走行）
-      //     → summonDy = yOffset − startGy、summonDz = zOff − startGz；
-      //   setblock 目标 = 链头输入侧 (−1, yb+1, zc) → 相对启动 CB x=−1（命令固定）、setblockDy = −2、z 同列
-      listenerInfo = {
-        start: { x: 0, y: startGy, z: startGz, placed: okStart },
-        follow: { x: 0, y: followGy, z: startGz, placed: okFollow },
-        geom: {
-          summonDy: yOffset - startGy,
-          summonDz: zOff - startGz,
-          setblockDy: (rail.yb + 1 + yOffset) - startGy,
-        },
-      };
-      if (!okStart) stats.discardedDetails.push('矿车监听：启动 CB 格（链头上方 yb+3）被占用，未放置（检查布局）');
-      if (!okFollow) stats.discardedDetails.push('矿车监听：跟随 CB 格（启动 CB 正上方）被占用，未放置（检查布局）');
-    } else {
-      stats.discardedDetails.push('矿车监听：无默认轨道 0，未放置命令方块');
+  if (listenerActive) {
+    const startGx = 0, startGy = yOffset + 1, startGz = zOff - 1;
+    const followGx = 0, followGy = yOffset + 2, followGz = zOff - 1;
+    const btnGx = 0, btnGy = yOffset + 1, btnGz = zOff;
+    const cellFree = (gx, gy, gz) => grid.inBounds(gx, gy, gz) && grid.data[grid.idx(gx, gy, gz)] === 0;
+    const okStart = cellFree(startGx, startGy, startGz);
+    const okFollow = cellFree(followGx, followGy, followGz);
+    const okButton = okStart && cellFree(btnGx, btnGy, btnGz);
+    if (okStart) {
+      grid.set(startGx, startGy, startGz, SFX_CB_STATE);
+      stats.commandBlocks++;
+      tileEntities.push({
+        id: 'minecraft:command_block', x: startGx, y: startGy, z: startGz,
+        Command: `function ${SFX_NAMESPACE}:listener_start`, auto: false, state: SFX_CB_STATE,
+      });
     }
+    if (okFollow) {
+      grid.set(followGx, followGy, followGz, SFX_CB_STATE);
+      stats.commandBlocks++;
+      tileEntities.push({
+        id: 'minecraft:command_block', x: followGx, y: followGy, z: followGz,
+        Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: true, state: SFX_CB_STATE,
+      });
+    }
+    if (okButton) grid.set(btnGx, btnGy, btnGz, LISTENER_BUTTON_STATE);
+    const seenTargets = new Set();
+    const targets = [];
+    for (const c of realChains) {
+      const dx = (xOff - 1) - followGx;
+      const dy = (c.yb + 1 + yOffset) - followGy;
+      const dz = (c.zc + zOff) - followGz;
+      const key = `${dx},${dy},${dz}`;
+      if (seenTargets.has(key)) continue;
+      seenTargets.add(key);
+      targets.push({ dx, dy, dz });
+    }
+    const endTick = xMax + 35;
+    listenerInfo = {
+      start: { x: startGx, y: startGy, z: startGz, placed: okStart },
+      follow: { x: followGx, y: followGy, z: followGz, placed: okFollow },
+      button: { x: btnGx, y: btnGy, z: btnGz, state: LISTENER_BUTTON_STATE, placed: okButton },
+      geom: {
+        summonDx: 0 - startGx,
+        summonDy: (yOffset - startGy) - 0.5,
+        summonDz: zOff - startGz,
+        endTick,
+        targets,
+        bossbar: !!(settings.listener && settings.listener.bossbar),
+        loop: !!(settings.listener && settings.listener.loop),
+        title: [song && song.songName, song && song.songAuthor].filter(Boolean).join(' - ')
+          || (song && song.sourceFileName) || 'Redstone Music',
+      },
+    };
+    if (!okStart) stats.discardedDetails.push('矿车监听：启动 CB 格 (−16,1,−1) 被占用，未放置（检查布局）');
+    if (!okFollow) stats.discardedDetails.push('矿车监听：跟随 CB 格 (−16,2,−1) 被占用，未放置（检查布局）');
+    if (!okButton) stats.discardedDetails.push('矿车监听：启动按钮格 (−16,1,0) 被占用或启动 CB 未放置，未放置按钮');
   }
 
-  // 跟随装置（命令方块 + 坐骑猪）、触发区（总线/tap/启动开关）均已按用户要求移除：
-  // 产物只含各轨道主体（节奏参考触发命令方块除外，见每 tick 段循环），播放时用户手动铺总线
-  // 接各链头（链头输入端为 X=0 中继器的 -X 侧）；播放跟随方式见面板「跟随播放」手动指引。
   return {
     grid, chains, stats,
     tileEntities, entities,
     sfxTickList, // [{ tick, lines: [命令行...] }]，与轨道 0 CB 对应；无参考声道时为空数组
     geometry: {
-      xMax, zMax, zOffset: zOff, yOffset, // 网格坐标 = 布局坐标 + 偏移（起点可负，整体平移保证非负）
+      xMax, xOffset: xOff, zMax, zOffset: zOff, yOffset, // 网格坐标 = 布局坐标 + 偏移（起点可负/监听西延，整体平移保证非负）
       // 默认轨道 0（粒子触发链）：顶层导轨所在层与起点
       defaultRail: chains.find(c => c.isDefaultRail) || null,
       defaultRailSpacing: DEFAULT_RAIL_SPACING,
-      listener: listenerInfo, // 矿车监听系统 CB 位置（settings.listener.enabled 时非 null）
+      listener: listenerInfo, // 矿车监听系统 CB 与按钮位置（listenerActive 时非 null）
       // 音量还原车道几何（2026-10-09；未启用 = null）：anchorZc = 用户 start dz（100 基准）、
       // zLine = 主链重定位后的实际 zc、g0 = 锚点增益、clampedTo100 = v=100 侧被截断
       volRestore: volRestoreEntries.length > 0 ? volRestoreEntries : null,
@@ -3135,8 +3408,8 @@ function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyri
   for (const { tick, lines } of buildSfxFunctions(song, refLayers, sfxTickList)) {
     files.push({ name: `data/${SFX_NAMESPACE}/${pf.dir}/${tick}.mcfunction`, data: new TextEncoder().encode(lines.join('\n') + '\n') });
   }
-  // 矿车监听系统：2 个 function（listener_start/listener_follow），与产物 2 个 CB 的 Command 一一对应；
-  // listenerGeom = buildLayout 按实际布局算出的 Y 偏移（summonDy/setblockDy，相对启动 CB），缺省按默认布局推导
+  // 矿车监听系统：5 个 function（listener_start/follow/trigger/clear/stop）；
+  // listenerGeom = buildLayout 按实际布局算出的相对偏移与多轨靶点列表，缺省按默认布局推导
   if (listenerEnabled) {
     for (const f of buildListenerFunctions(pf.dir, listenerGeom)) {
       files.push({ name: f.name, data: new TextEncoder().encode(f.lines.join('\n') + '\n') });
@@ -3165,23 +3438,32 @@ function buildPalette(grid) {
 }
 
 // 连续位流 LSB-first、可跨 long 边界（与 LitematicaBitArray 一致）
+// 性能：lo/hi 双 32-bit Number 累加，每满 64 bit 合并一次 BigInt 写入，避免逐体素 BigInt 分配
 function packBlockStates(ids, paletteSize) {
   const bits = Math.max(2, Math.ceil(Math.log2(paletteSize)));
   const nBits = ids.length * bits;
   const nLongs = Math.ceil(nBits / 64);
   const out = new BigInt64Array(nLongs);
-  let acc = 0n, accBits = 0, oi = 0;
-  const MASK = 0xFFFFFFFFFFFFFFFFn;
+  let lo = 0, hi = 0, accBits = 0, oi = 0;
   for (let i = 0; i < ids.length; i++) {
-    acc |= BigInt(ids[i]) << BigInt(accBits);
+    const id = ids[i];
+    if (accBits < 32) {
+      lo = (lo | (id << accBits)) >>> 0;
+      if (accBits + bits > 32) {
+        hi = (hi | (id >>> (32 - accBits))) >>> 0;
+      }
+    } else {
+      hi = (hi | (id << (accBits - 32))) >>> 0;
+    }
     accBits += bits;
-    while (accBits >= 64) {
-      out[oi++] = acc & MASK;
-      acc >>= 64n;
+    if (accBits >= 64) {
+      out[oi++] = BigInt.asIntN(64, (BigInt(hi) << 32n) | BigInt(lo));
       accBits -= 64;
+      lo = accBits > 0 ? (id >>> (bits - accBits)) >>> 0 : 0;
+      hi = 0;
     }
   }
-  if (accBits > 0) out[oi] = acc;
+  if (accBits > 0) out[oi] = BigInt.asIntN(64, (BigInt(hi) << 32n) | BigInt(lo));
   return { longs: out, bits };
 }
 
@@ -3472,7 +3754,7 @@ const AppState = {
     soundIdMap: new Map(),      // 自定义乐器 → 资源包声音 ID（namespace:ID，可选；配置后该乐器音符盒静音代位，真实音色由 playsound 按 tick 触发）
     sfxPitchStep: 1,     // MIDI式参考：音高 → Z 偏移步长（格/半音），默认 1（用户定：以音高 12 为中点线性）
     lyric: { ...LYRIC_DEFAULTS, pos: { ...LYRIC_DEFAULTS.pos } }, // 粒子歌词设置（字体/字号/位置等）
-    listener: { enabled: false }, // 矿车监听系统（2026-10-07）：启用后 .litematic 含 2 个 CB + 数据包 2 function
+    listener: { enabled: false, bossbar: false, loop: false }, // 矿车监听系统（2026-10-07 / 2026-12 升级：按钮/多轨/BossBar/循环）
   },
   result: null,          // 生成结果 { grid, palette, size, ... }
   litematicBytes: null,
@@ -3566,7 +3848,7 @@ function renderSongInfo(song) {
       + '目标 MC 版本（1.19.4~1.21.11）的音符盒尚无小号音色，将回退为 <b>harp（雪块底座）</b>播放</div>';
   }
   $('songInfo').innerHTML = '<table class="info">' +
-    rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('') + '</table>' + extra;
+    rows.map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${escHtml(v)}</td></tr>`).join('') + '</table>' + extra;
   $('song-section').hidden = false;
 }
 
@@ -3590,8 +3872,8 @@ function renderLayerList() {
     row.innerHTML = `
       <label>
         <input type="checkbox" class="layer-check" data-i="${i}" ${AppState.selectedLayers.has(i) ? 'checked' : ''}>
-        <span class="layer-name">#${i} ${layer.name || '(未命名)'}${isRef ? ' <b style="color:var(--accent2)">♪</b>' : ''}</span>
-        <span class="layer-meta">${st.noteCount} 音符 · ${instSummary} · 音量 ${layer.volume}</span>
+        <span class="layer-name">#${i} ${escHtml(layer.name || '(未命名)')}${isRef ? ' <b style="color:var(--accent2)">♪</b>' : ''}</span>
+        <span class="layer-meta">${st.noteCount} 音符 · ${escHtml(instSummary)} · 音量 ${layer.volume}</span>
       </label>
       <span class="layer-ref-group">
         <label class="layer-ref-cell" title="节奏参考：每个音符在轨道 0 触发一次粒子特效">
@@ -3625,15 +3907,17 @@ function renderTempoAdvice() {
   const R = plan.tickRate;
   const rStr = String(Math.round(R * 100) / 100);
   const cellsPerTick = 2; // 主链恒 1 档：每 tick 占 2 格（中继器格 + 主位传导格）
-  const speed = cellsPerTick * tempo;      // 链推进速度（块/秒，校正后）
-  const perTick = cellsPerTick / D;        // 每游戏 tick 前进格数（tp 步长）
+  const speed = cellsPerTick * tempo;        // 链推进速度（块/秒，校正后）
+  const perTick = cellsPerTick / (D * 2);    // 每游戏 tick 前进格数（1 档 = 2 游戏刻推进 2 格 → 1 格/游戏 tick）
+  const defaultNbsTps = 20 / (D * 2);        // 默认 20tps 下红石链实际速度 = 10 NBS-ticks/秒
+  const defaultRatio = Math.round((defaultNbsTps / tempo) * 100) / 100;
   const estX = Math.round(effectiveTickCount(song) * cellsPerTick);
   const lines = [];
   lines.push(`NBS tempo <b>${tempo}</b> ticks/秒 → 主链每 tick 固定 <b>1 档中继器</b>（周期 2 游戏刻，零抖动）；本曲最接近的标准 tps 为 ${plan.assumedTps}（仅参考）。`);
   if (Math.abs(R - 20) < 0.005) {
     lines.push(`✅ 需要的游戏速率 R = 2 × tempo = <b>${rStr}</b> ≈ 20：<b>保持默认 20tps 即可</b>，无需任何调整。`);
   } else {
-    lines.push(`🎮 播放前在游戏内执行（需管理员权限）：<code>/tick rate ${rStr}</code> → 每个 NBS tick 恰好 2/${rStr} 秒 = 原曲 1/${tempo} 秒，速度精确；改回 <code>/tick rate 20</code> 恢复。不执行时按默认 20tps 播放（每 tick 实际 ${2 / 20} 秒，为原曲的 ${Math.round(2 / (20 / tempo) * 100) / 100} 倍速）。`);
+    lines.push(`🎮 播放前在游戏内执行（需管理员权限）：<code>/tick rate ${rStr}</code> → 每个 NBS tick 恰好 2/${rStr} 秒 = 原曲 1/${tempo} 秒，速度精确；改回 <code>/tick rate 20</code> 恢复。不执行时按默认 20tps 播放（实际 ${defaultNbsTps} ticks/秒，为原曲的 ${defaultRatio} 倍速）。`);
   }
   if (R < 1.001 || R > 10000) {
     lines.push(`🚫 /tick rate 取值范围 (1, 10000)，本曲 R=${rStr} 越界，请回 NBS 调整 tempo。`);
@@ -3642,9 +3926,9 @@ function renderTempoAdvice() {
   lines.push(`🏃 <b>跟随播放</b>：音符盒可听约 48 格，链以 <b>${(Math.round(speed * 100) / 100)}</b> 块/秒 沿 +X 推进（本曲全长约 ${estX} 格）。`);
   // 10.5 = 创造飞行速度 10.9 块/秒留 4% 余量：低于它才能靠飞行紧跟链头
   if (speed <= 10.5) {
-    lines.push(`　• 可<b>创造飞行</b>跟随（约 10.9 块/秒）：F3 将 facing 对齐 0° 后按住 W 直飞。`);
+    lines.push(`　• 可<b>创造飞行</b>跟随（约 10.9 块/秒）：F3 将 facing 对齐 −90° (+X) 后按住 W 直飞，或直接勾选下方「矿车监听系统」一键启动跟随。`);
   } else {
-    lines.push(`　• 推进快于飞行速度，用<b>骑乘 + 命令方块 tp</b>：召唤并骑乘带 tag 的猪，循环命令方块每游戏 tick 前移 <b>${perTick}</b> 格：<code>/execute as @e[tag=rmr,type=pig] at @s run tp @s ^${perTick} ^ ^</code>（与链精确同步；命令方块区也需常加载）。`);
+    lines.push(`　• 推进快于飞行速度，推荐在设置中勾选<b>「矿车监听系统」</b>（按钮一键同步启动全轨、免重力静音矿车每游戏 tick 沿 +X 平滑前移 <b>${perTick}</b> 格，播完自动停止清理）；也可手动循环执行 <code>/execute as @e[tag=nbs2sfx_listener] at @s run tp @s ~${perTick} ~ ~</code>。`);
   }
   lines.push(`　• 建议拉大模拟距离或 <code>/forceload add</code> 常加载链所在区块；玩家跟随到位时前方区块已加载，信号不会断。`);
   $('tempoAdvice').innerHTML = lines.map(l => `<div class="advice-line">${l}</div>`).join('');
@@ -3655,6 +3939,12 @@ function renderTempoAdvice() {
 function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   AppState.song = song;
   AppState.fileBytes = bytes;
+  audioPreview.stop();
+  audioPreview.durationSec = song && song.tempo > 0 ? song.songLength / song.tempo : 0;
+  audioPreview.refreshUI();
+  if (typeof miauEmbed !== 'undefined' && miauEmbed && miauEmbed.isOpen && !miauEmbed._suppressNextPush && miauEmbed.ready) {
+    miauEmbed.pushCurrentSong('nbs:update');
+  }
   clearError();
   // 已载入文件回显（收拢拖放区、在下方展示文件名与概要）
   try {
@@ -3712,6 +4002,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   $('debugBtn').hidden = true;
   $('exportProjBtn').hidden = false;   // 工程文件导出不依赖生成成功（载歌即可用）
   $('statsPanel').hidden = true;
+  if ($('bomPanel')) $('bomPanel').hidden = true;
   $('previewPanel').hidden = true;
   $('warnings').innerHTML = '';
   $('genStatus').textContent = statusMsg
@@ -3721,6 +4012,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   if (topPreview) topPreview.clear();
   if (frontPreview) frontPreview.clear();
   if (sidePreview) sidePreview.clear();
+  if (voxel3d) { voxel3d.disposeGpu(); voxel3d.mesh = null; voxel3d.data = null; }
 }
 
 /* ===== 状态持久化（localStorage，按 文件名+大小 哈希建 key） ===== */
@@ -3768,7 +4060,11 @@ function buildStatePayload() {
       soundIdMap: [...AppState.settings.soundIdMap.entries()],
       sfxPitchStep: AppState.settings.sfxPitchStep,
       // 矿车监听系统：可选（旧存档无此字段 = 未启用）
-      listener: { enabled: !!(AppState.settings.listener && AppState.settings.listener.enabled) },
+      listener: {
+        enabled: !!(AppState.settings.listener && AppState.settings.listener.enabled),
+        bossbar: !!(AppState.settings.listener && AppState.settings.listener.bossbar),
+        loop: !!(AppState.settings.listener && AppState.settings.listener.loop),
+      },
       lyric: {
         particle: AppState.settings.lyric.particle,
         size: AppState.settings.lyric.size,
@@ -3910,7 +4206,11 @@ function applySavedState(song, saved) {
     if (Number.isFinite(st.sfxPitchStep)) AppState.settings.sfxPitchStep = st.sfxPitchStep;
     // 矿车监听系统（可选，旧存档无此字段 = 未启用）：boolean 值
     if (st.listener && typeof st.listener === 'object') {
-      AppState.settings.listener = { enabled: !!st.listener.enabled };
+      AppState.settings.listener = {
+        enabled: !!st.listener.enabled,
+        bossbar: !!st.listener.bossbar,
+        loop: !!st.listener.loop,
+      };
     }
     // 歌词设置（可选，旧存档无此字段 = 缺省）：normLyricSettings 逐字段校验兜底
     if (st.lyric && typeof st.lyric === 'object') AppState.settings.lyric = normLyricSettings(st.lyric);
@@ -4338,7 +4638,7 @@ function renderMergeAdvice() {
   }
   assignBtn.hidden = unassigned.length === 0;
   for (const s of mergeSuggestions(song, pool, AppState.lanes)) {
-    lines.push(`<div class="advice-line${s.discarded > 0 ? ' advice-warn' : ''}">💡 ${s.text}</div>`);
+    lines.push(`<div class="advice-line${s.discarded > 0 ? ' advice-warn' : ''}">💡 ${escHtml(s.text)}</div>`);
   }
   let curDiscard = 0;
   for (const lane of AppState.lanes) curDiscard += laneConflictStats(song, lane.tracks).discarded;
@@ -5288,9 +5588,22 @@ function renderSettings() {
   }
   // 矿车监听系统开关
   const lisCk = $('listenerEnabled');
+  const lisOn = !!(AppState.settings.listener && AppState.settings.listener.enabled);
   if (lisCk && document.activeElement !== lisCk) {
-    lisCk.checked = !!(AppState.settings.listener && AppState.settings.listener.enabled);
+    lisCk.checked = lisOn;
   }
+  const lisSub = $('listenerSubOpts');
+  if (lisSub) lisSub.hidden = !lisOn;
+  const lisBoss = $('listenerBossbar');
+  if (lisBoss && document.activeElement !== lisBoss) {
+    lisBoss.checked = !!(AppState.settings.listener && AppState.settings.listener.bossbar);
+  }
+  const lisLoop = $('listenerLoop');
+  if (lisLoop && document.activeElement !== lisLoop) {
+    lisLoop.checked = !!(AppState.settings.listener && AppState.settings.listener.loop);
+  }
+  const rpBtn = $('minecartRpBtn');
+  if (rpBtn) rpBtn.hidden = !lisOn;
   // 自定义乐器映射
   const customRow = $('customInstRow');
   const selects = $('customInstSelects');
@@ -5889,6 +6202,48 @@ class LayoutEditor {
 }
 
 /* ===== 11 双视角预览渲染 ===== */
+const NOTE_PITCH_NAMES = ['F#3','G3','G#3','A3','A#3','B3','C4','C#4','D4','D#4','E4','F4','F#4','G4','G#4','A4','A#4','B4','C5','C#5','D5','D#5','E5','F5','F#5'];
+const BLOCK_LABEL_CN = {
+  'minecraft:note_block': '音符盒',
+  'minecraft:snow_block': '雪块',
+  'minecraft:ochre_froglight': '赭黄蛙灯',
+  'minecraft:redstone_wire': '红石粉',
+  'minecraft:repeater': '红石中继器',
+  'minecraft:command_block': '命令方块',
+  'minecraft:stone_button': '石质按钮（启动）',
+  'minecraft:emerald_block': '绿宝石块',
+  'minecraft:glowstone': '萤石',
+  'minecraft:sand': '沙子',
+  'minecraft:stone': '石头',
+  'minecraft:glass': '玻璃',
+  'minecraft:oak_planks': '木板',
+  'minecraft:white_wool': '白色羊毛',
+  'minecraft:clay': '黏土',
+  'minecraft:gold_block': '金块',
+  'minecraft:packed_ice': '浮冰',
+  'minecraft:bone_block': '骨块',
+  'minecraft:iron_block': '铁块',
+  'minecraft:soul_sand': '灵魂沙',
+  'minecraft:pumpkin': '南瓜',
+  'minecraft:hay_block': '干草块',
+};
+function formatPreviewBlock(state, lx, ly, lz, teCmd) {
+  let desc;
+  if (state.startsWith('minecraft:note_block')) {
+    const im = state.match(/instrument=([a-z_]+)/);
+    const nm = state.match(/note=(\d+)/);
+    const idx = im ? INSTRUMENT_NAMES.indexOf(im[1]) : -1;
+    const instCn = idx >= 0 ? INSTRUMENT_NAMES_CN[idx] : (im ? im[1] : '?');
+    const nVal = nm ? parseInt(nm[1], 10) : -1;
+    const pitch = (nVal >= 0 && nVal < NOTE_PITCH_NAMES.length) ? NOTE_PITCH_NAMES[nVal] : `note=${nVal}`;
+    desc = `音符盒 · ${instCn} · ${pitch}`;
+  } else {
+    const base = state.replace(/\[.*\]$/, '');
+    desc = BLOCK_LABEL_CN[base] || base.replace(/^minecraft:/, '');
+    if (teCmd) desc += ` · ${teCmd.length > 36 ? teCmd.slice(0, 35) + '…' : teCmd}`;
+  }
+  return `(${lx}, ${ly}, ${lz}) ${desc}`;
+}
 function colorForState(state) {
   if (state.startsWith('minecraft:note_block')) {
     const m = state.match(/instrument=([a-z_]+)/);
@@ -5909,6 +6264,13 @@ class PreviewView {
     this.dpr = 1;            // 逻辑尺寸；sizeTo() / syncSize() 按 devicePixelRatio 放大 backing store
     this.off = null;         // 离屏 canvas（每格 1px 投影）
     this.offX = 0; this.offY = 0;
+    this.hitIds = null;      // 投影每个像素对应的 paletteId（Uint16Array，供悬停反查）
+    this.marker = null;      // 与 3D 视图联动的选中体素 { vx, vy, vz }
+    this.onPickVoxel = null;
+    this.hitDepth = null;    // 投影每个像素对应的第 3 维网格坐标（Int32Array）
+    this.axis = null;
+    this.palette = null;
+    this.meta = null;        // { xOffset, yOffset, zOffset, size, teMap }
     this.viewX = 0; this.viewY = 0; // 显示偏移
     this.px = 4;             // 显示缩放 px/格（初始值；滚轮可缩放）
     this.drag = null;
@@ -5944,25 +6306,44 @@ class PreviewView {
     const cv = this.canvas;
     cv.style.cursor = 'grab';
     cv.addEventListener('pointerdown', (e) => {
-      this.drag = { x: e.offsetX, y: e.offsetY, vx: this.viewX, vy: this.viewY };
+      this.drag = { x: e.offsetX, y: e.offsetY, vx: this.viewX, vy: this.viewY, moved: false };
       cv.style.cursor = 'grabbing';
     });
     cv.addEventListener('pointermove', (e) => {
+      let needRedraw = false;
       if (this.drag) {
+        if (Math.hypot(e.offsetX - this.drag.x, e.offsetY - this.drag.y) > 2) this.drag.moved = true;
         this.viewX = this.drag.vx + (e.offsetX - this.drag.x);
         this.viewY = this.drag.vy + (e.offsetY - this.drag.y);
         this.userAdjusted = true;
-        this.redraw();
+        needRedraw = true;
       }
       if (this.off) {
         const gx = Math.floor((e.offsetX - this.viewX) / this.px);
         const gy = Math.floor((e.offsetY - this.viewY) / this.px);
-        this.hoverInfo = this.lookup(gx, gy);
-        this.redraw();
+        const prevKey = this.hoverInfo ? this.hoverInfo.key : null;
+        const next = this.lookup(gx, gy);
+        const nextKey = next ? next.key : null;
+        this.hoverInfo = next;
+        if (prevKey !== nextKey) needRedraw = true;
+      }
+      if (needRedraw) this.redraw();
+    });
+    cv.addEventListener('pointerup', (e) => {
+      const wasClick = this.drag && !this.drag.moved;
+      this.drag = null; cv.style.cursor = 'grab';
+      if (wasClick && this.off && typeof this.onPickVoxel === 'function') {
+        const gx = Math.floor((e.offsetX - this.viewX) / this.px);
+        const gy = Math.floor((e.offsetY - this.viewY) / this.px);
+        const hit = this.lookup(gx, gy);
+        if (hit) this.onPickVoxel(hit);
       }
     });
-    cv.addEventListener('pointerup', () => { this.drag = null; cv.style.cursor = 'grab'; });
-    cv.addEventListener('pointerleave', () => { this.hoverInfo = null; this.drag = null; this.redraw(); });
+    cv.addEventListener('pointerleave', () => {
+      const had = !!this.hoverInfo;
+      this.hoverInfo = null; this.drag = null;
+      if (had) this.redraw();
+    });
     cv.addEventListener('dblclick', () => { if (this.off) { this.fit(); this.redraw(); } });
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -6002,34 +6383,42 @@ class PreviewView {
     this.viewY = Math.round((this.cssH - this.off.height * this.px) / 2);
     this.userAdjusted = false;
   }
-  // 投影到离屏图（每格 1px）。axis: 'top'（X-Z 俯视，取每列最高块）
-  // | 'front'（X-Y 正视，取每列最前块）| 'side'（Y-Z 侧视，从 +X 方向看，取每列最近块）
-  buildProjection(grid, palette, size, axis) {
+  // 投影到离屏图（每格 1px），预建 RGB 查找表避免逐格正则/hex 解析，同时记录命中方块 ID 与深度坐标供悬停反查
+  buildProjection(grid, palette, size, axis, meta = null) {
     const off = document.createElement('canvas');
     let ox, oy;
     if (axis === 'top') { ox = size.x; oy = size.z; }
     else if (axis === 'front') { ox = size.x; oy = size.y; }
     else { ox = size.z; oy = size.y; }
-    // 16000 = 预览画布尺寸上限：createImageData 按宽高平方分配像素缓冲，
-    //   超大截面（长链）会产出数百 MB 的 ImageData；超过则按比例缩小显示
+    // 16000 = 预览画布尺寸上限：createImageData 按宽高平方分配像素缓冲
     off.width = Math.min(ox, 16000);
     off.height = Math.min(oy, 16000);
     const ctx = off.getContext('2d');
     const img = ctx.createImageData(off.width, off.height);
     const data = img.data;
+    const lut = new Uint8Array(palette.length * 3);
+    for (let id = 1; id < palette.length; id++) {
+      const [r, g, b] = hexToRgb(colorForState(palette[id]));
+      lut[id * 3] = r; lut[id * 3 + 1] = g; lut[id * 3 + 2] = b;
+    }
+    const hitIds = new Uint16Array(off.width * off.height);
+    const hitDepth = new Int32Array(off.width * off.height);
+    hitDepth.fill(-1);
     const sx = size.x, sy = size.y, sz = size.z;
+    const gData = grid.data;
     if (axis === 'top') {
       for (let x = 0; x < off.width; x++) {
         for (let z = 0; z < off.height; z++) {
-          let color = null;
+          let hitId = 0, hitY = -1;
           for (let y = sy - 1; y >= 0; y--) {
-            const id = grid.data[(y * sz + z) * sx + x];
-            if (id !== 0) { color = colorForState(palette[id]); break; }
+            const id = gData[(y * sz + z) * sx + x];
+            if (id !== 0) { hitId = id; hitY = y; break; }
           }
-          const i = (z * off.width + x) * 4;
-          if (color) {
-            const [r, g, b] = hexToRgb(color);
-            data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+          const pi = z * off.width + x;
+          const i = pi * 4;
+          if (hitId) {
+            hitIds[pi] = hitId; hitDepth[pi] = hitY;
+            data[i] = lut[hitId * 3]; data[i + 1] = lut[hitId * 3 + 1]; data[i + 2] = lut[hitId * 3 + 2]; data[i + 3] = 255;
           } else {
             data[i + 3] = 0;
           }
@@ -6039,15 +6428,16 @@ class PreviewView {
       for (let x = 0; x < off.width; x++) {
         for (let y = 0; y < off.height; y++) {
           const yy = sy - 1 - y; // 画布 Y 向下 → 世界 Y 向上
-          let color = null;
+          let hitId = 0, hitZ = -1;
           for (let z = 0; z < sz; z++) {
-            const id = grid.data[(yy * sz + z) * sx + x];
-            if (id !== 0) { color = colorForState(palette[id]); break; }
+            const id = gData[(yy * sz + z) * sx + x];
+            if (id !== 0) { hitId = id; hitZ = z; break; }
           }
-          const i = (y * off.width + x) * 4;
-          if (color) {
-            const [r, g, b] = hexToRgb(color);
-            data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+          const pi = y * off.width + x;
+          const i = pi * 4;
+          if (hitId) {
+            hitIds[pi] = hitId; hitDepth[pi] = hitZ;
+            data[i] = lut[hitId * 3]; data[i + 1] = lut[hitId * 3 + 1]; data[i + 2] = lut[hitId * 3 + 2]; data[i + 3] = 255;
           } else {
             data[i + 3] = 0;
           }
@@ -6057,16 +6447,17 @@ class PreviewView {
       // side：Y-Z 截面（Y 向上翻转，Z 向右）
       for (let z = 0; z < off.width; z++) {
         for (let y = 0; y < off.height; y++) {
-          const yy = sy - 1 - y; // 画布 Y 向下 → 世界 Y 向上
-          let color = null;
+          const yy = sy - 1 - y;
+          let hitId = 0, hitX = -1;
           for (let x = 0; x < sx; x++) {
-            const id = grid.data[(yy * sz + z) * sx + x];
-            if (id !== 0) { color = colorForState(palette[id]); break; }
+            const id = gData[(yy * sz + z) * sx + x];
+            if (id !== 0) { hitId = id; hitX = x; break; }
           }
-          const i = (y * off.width + z) * 4;
-          if (color) {
-            const [r, g, b] = hexToRgb(color);
-            data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+          const pi = y * off.width + z;
+          const i = pi * 4;
+          if (hitId) {
+            hitIds[pi] = hitId; hitDepth[pi] = hitX;
+            data[i] = lut[hitId * 3]; data[i + 1] = lut[hitId * 3 + 1]; data[i + 2] = lut[hitId * 3 + 2]; data[i + 3] = 255;
           } else {
             data[i + 3] = 0;
           }
@@ -6074,10 +6465,28 @@ class PreviewView {
       }
     }
     ctx.putImageData(img, 0, 0);
+    this.hitIds = hitIds;
+    this.hitDepth = hitDepth;
+    this.axis = axis;
+    this.palette = palette;
+    this.meta = meta;
     return off;
   }
   lookup(gx, gy) {
-    return null; // 简化：不显示块名（投影后反查代价高）
+    if (!this.off || !this.hitIds || !this.palette) return null;
+    if (gx < 0 || gy < 0 || gx >= this.off.width || gy >= this.off.height) return null;
+    const pi = gy * this.off.width + gx;
+    const id = this.hitIds[pi];
+    if (!id) return null;
+    const depth = this.hitDepth[pi];
+    const m = this.meta || { xOffset: 0, yOffset: 0, zOffset: 0, size: { x: 0, y: 0, z: 0 }, teMap: null };
+    let vx, vy, vz;
+    if (this.axis === 'top') { vx = gx; vy = depth; vz = gy; }
+    else if (this.axis === 'front') { vx = gx; vy = (m.size.y - 1) - gy; vz = depth; }
+    else { vx = depth; vy = (m.size.y - 1) - gy; vz = gx; }
+    const teCmd = m.teMap ? m.teMap.get(`${vx},${vy},${vz}`) : null;
+    const text = formatPreviewBlock(this.palette[id], vx - m.xOffset, vy - m.yOffset, vz - m.zOffset, teCmd);
+    return { key: `${gx},${gy}`, gx, gy, vx, vy, vz, text };
   }
   redraw() {
     const ctx = this.ctx;
@@ -6088,13 +6497,61 @@ class PreviewView {
     ctx.imageSmoothingEnabled = false;
     const dw = this.off.width * this.px, dh = this.off.height * this.px;
     ctx.drawImage(this.off, this.viewX, this.viewY, dw, dh);
+    // 监听辅助线：x=0 链头分界（xOffset）与矿车行走行（z=0 / y=0）
+    if (this.meta && this.meta.xOffset > 0 && (this.axis === 'top' || this.axis === 'front')) {
+      const m = this.meta;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      const hx = this.viewX + m.xOffset * this.px;
+      ctx.strokeStyle = 'rgba(245, 194, 76, 0.55)';
+      ctx.beginPath(); ctx.moveTo(hx, this.viewY); ctx.lineTo(hx, this.viewY + dh); ctx.stroke();
+      const wy = this.axis === 'top'
+        ? this.viewY + (m.zOffset + 0.5) * this.px
+        : this.viewY + (m.size.y - 1 - m.yOffset + 0.5) * this.px;
+      ctx.strokeStyle = 'rgba(78, 205, 196, 0.65)';
+      ctx.beginPath(); ctx.moveTo(this.viewX, wy); ctx.lineTo(this.viewX + dw, wy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.strokeStyle = THEME.axis;
     ctx.lineWidth = 1;
     ctx.strokeRect(this.viewX - 0.5, this.viewY - 0.5, dw + 1, dh + 1);
+    // 2D ↔ 3D 联动选中十字准星
+    if (this.marker && this.meta) {
+      const m = this.meta;
+      let mx, my;
+      if (this.axis === 'top') { mx = this.marker.vx; my = this.marker.vz; }
+      else if (this.axis === 'front') { mx = this.marker.vx; my = (m.size.y - 1) - this.marker.vy; }
+      else { mx = this.marker.vz; my = (m.size.y - 1) - this.marker.vy; }
+      const cx = this.viewX + (mx + 0.5) * this.px;
+      const cy = this.viewY + (my + 0.5) * this.px;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
+      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+      ctx.stroke();
+    }
+    if (this.hoverInfo) {
+      const rx = this.viewX + this.hoverInfo.gx * this.px;
+      const ry = this.viewY + this.hoverInfo.gy * this.px;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, Math.max(2, this.px - 1), Math.max(2, this.px - 1));
+      ctx.font = '11px sans-serif';
+      const tw = ctx.measureText(this.hoverInfo.text).width;
+      const bw = tw + 14, bh = 20;
+      const bx = Math.max(8, W - bw - 8), by = 8;
+      ctx.fillStyle = 'rgba(15, 18, 26, 0.86)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      ctx.fillStyle = '#f3f6fc';
+      ctx.fillText(this.hoverInfo.text, bx + 7, by + 14);
+    }
     ctx.fillStyle = THEME.axisLabel;
     ctx.font = '11px sans-serif';
     const pxStr = this.px >= 1 ? this.px.toFixed(1).replace(/\.0$/, '') : this.px.toFixed(2);
-    ctx.fillText(`${this.off.width}×${this.off.height} 格 · ${pxStr}px/格 · 拖拽平移 / 滚轮缩放 / 双击重置`, 8, H - 8);
+    ctx.fillText(`${this.off.width}×${this.off.height} 格 · ${pxStr}px/格 · 悬停查看方块 · 拖拽平移 / 滚轮缩放 / 双击重置`, 8, H - 8);
   }
   setResult(result) {
     this.syncSize();
@@ -6104,7 +6561,11 @@ class PreviewView {
   // 清空离屏投影图（导入新文件时调用）
   clear() {
     this.off = null;
+    this.hitIds = null;
+    this.hitDepth = null;
+    this.meta = null;
     this.hoverInfo = null;
+    this.marker = null;
     this.viewX = 0; this.viewY = 0;
     this.redraw();
   }
@@ -6117,6 +6578,1191 @@ function hexToRgb(hex) {
   }
   return [255, 255, 255];
 }
+
+/* ===== 11b 3D 投影核心纯函数（Mat4 / buildVoxelMesh / raycastVoxel，可在 Node 端单测） ===== */
+const Mat4 = {
+  identity() {
+    const m = new Float32Array(16);
+    m[0] = m[5] = m[10] = m[15] = 1;
+    return m;
+  },
+  multiply(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+      out[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+      out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+      out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+      out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+    }
+    return out;
+  },
+  perspective(fovyRad, aspect, near, far) {
+    const out = new Float32Array(16);
+    const f = 1 / Math.tan(fovyRad * 0.5);
+    const nf = 1 / (near - far);
+    out[0] = f / Math.max(1e-6, aspect);
+    out[5] = f;
+    out[10] = (far + near) * nf;
+    out[11] = -1;
+    out[14] = 2 * far * near * nf;
+    return out;
+  },
+  lookAt(eye, target, up = [0, 1, 0]) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let zl = Math.hypot(zx, zy, zz);
+    if (zl < 1e-9) { zz = 1; zl = 1; }
+    zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1] * zz - up[2] * zy;
+    let xy = up[2] * zx - up[0] * zz;
+    let xz = up[0] * zy - up[1] * zx;
+    let xl = Math.hypot(xx, xy, xz);
+    if (xl < 1e-9) { xx = 1; xy = 0; xz = 0; xl = 1; }
+    xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+    const m = new Float32Array(16);
+    m[0] = xx; m[1] = yx; m[2] = zx; m[3] = 0;
+    m[4] = xy; m[5] = yy; m[6] = zy; m[7] = 0;
+    m[8] = xz; m[9] = yz; m[10] = zz; m[11] = 0;
+    m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    m[15] = 1;
+    return m;
+  },
+  invert(m) {
+    const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+    const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+    const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+    const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+    const b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+    const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+    const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+    const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+    const b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+    if (Math.abs(det) < 1e-12) return null;
+    det = 1 / det;
+    const out = new Float32Array(16);
+    out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+    out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+    out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+    out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+    out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+    out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+    out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+    out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+    out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+    out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+    out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+    out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+    out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return out;
+  },
+  project(vp, x, y, z) {
+    const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    const iw = Math.abs(w) > 1e-9 ? 1 / w : 1;
+    return [
+      (vp[0] * x + vp[4] * y + vp[8]  * z + vp[12]) * iw,
+      (vp[1] * x + vp[5] * y + vp[9]  * z + vp[13]) * iw,
+      (vp[2] * x + vp[6] * y + vp[10] * z + vp[14]) * iw,
+    ];
+  },
+  unproject(invVP, nx, ny, nz) {
+    return Mat4.project(invVP, nx, ny, nz);
+  },
+};
+
+// 方块 3D 类别编号：0=音符盒 1=红石/中继器 2=命令方块 3=监听组件 4=支撑与底座
+const VOXEL_CAT_NOTE = 0;
+const VOXEL_CAT_REDSTONE = 1;
+const VOXEL_CAT_COMMAND = 2;
+const VOXEL_CAT_LISTENER = 3;
+const VOXEL_CAT_SUPPORT = 4;
+
+function blockCategory3D(state, isListenerPos = false) {
+  if (isListenerPos) return VOXEL_CAT_LISTENER;
+  if (!state) return VOXEL_CAT_SUPPORT;
+  if (state.startsWith('minecraft:note_block')) return VOXEL_CAT_NOTE;
+  if (state.startsWith('minecraft:repeater') || state.startsWith('minecraft:redstone_wire') || state.startsWith('minecraft:redstone_block')) {
+    return VOXEL_CAT_REDSTONE;
+  }
+  if (state.startsWith('minecraft:command_block')) return VOXEL_CAT_COMMAND;
+  if (state.startsWith('minecraft:stone_button')) return VOXEL_CAT_LISTENER;
+  return VOXEL_CAT_SUPPORT;
+}
+
+function blockShapeInfo3D(state) {
+  if (!state || state === 'minecraft:air') return { full: false, boxes: [] };
+  if (state.startsWith('minecraft:redstone_wire')) {
+    return { full: false, boxes: [{ b: [0, 0, 0, 16, 1, 16], tint: null }] };
+  }
+  if (state.startsWith('minecraft:repeater')) {
+    const dm = state.match(/delay=(\d+)/);
+    const delay = dm ? Math.max(1, Math.min(4, parseInt(dm[1], 10))) : 1;
+    const fm = state.match(/facing=([a-z]+)/);
+    const facing = fm ? fm[1] : 'west';
+    // 顶部指示条标示朝向与延迟档位（1..4 颜色由浅红到亮红）
+    const pinTint = delay === 1 ? [242, 92, 92] : delay === 2 ? [246, 134, 68] : delay === 3 ? [250, 178, 58] : [255, 224, 96];
+    const bar = (facing === 'north' || facing === 'south')
+      ? [6, 2, 3, 10, 4, 13]
+      : [3, 2, 6, 13, 4, 10];
+    return { full: false, boxes: [{ b: [0, 0, 0, 16, 2, 16], tint: null }, { b: bar, tint: pinTint }] };
+  }
+  if (state.startsWith('minecraft:stone_button')) {
+    const fm = state.match(/facing=([a-z]+)/);
+    const facing = fm ? fm[1] : 'south';
+    let b = [5, 6, 0, 11, 10, 2]; // facing=south 贴北面 (z=0..2)
+    if (facing === 'north') b = [5, 6, 14, 11, 10, 16];
+    else if (facing === 'east') b = [0, 6, 5, 2, 10, 11];
+    else if (facing === 'west') b = [14, 6, 5, 16, 10, 11];
+    return { full: false, boxes: [{ b, tint: null }] };
+  }
+  return { full: true, boxes: [{ b: [0, 0, 0, 16, 16, 16], tint: null }] };
+}
+
+// 6 面定义：法线 + 4 顶点在盒 8 角中的顺序（CCW 朝外）+ 面亮度系数 + 切向轴（用于顶点 AO）
+const VOXEL_FACES_3D = [
+  // +Y 顶面
+  { n: [0, 1, 0], shade: 1.00, verts: [[0,1,0],[0,1,1],[1,1,1],[1,1,0]], u: [1,0,0], v: [0,0,1] },
+  // -Y 底面
+  { n: [0, -1, 0], shade: 0.50, verts: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], u: [1,0,0], v: [0,0,1] },
+  // +X 东面
+  { n: [1, 0, 0], shade: 0.80, verts: [[1,0,1],[1,0,0],[1,1,0],[1,1,1]], u: [0,1,0], v: [0,0,1] },
+  // -X 西面
+  { n: [-1, 0, 0], shade: 0.80, verts: [[0,0,0],[0,0,1],[0,1,1],[0,1,0]], u: [0,1,0], v: [0,0,1] },
+  // +Z 南面
+  { n: [0, 0, 1], shade: 0.68, verts: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], u: [1,0,0], v: [0,1,0] },
+  // -Z 北面
+  { n: [0, 0, -1], shade: 0.68, verts: [[1,0,0],[0,0,0],[0,1,0],[1,1,0]], u: [1,0,0], v: [0,1,0] },
+];
+const VOXEL_AO_CURVE = [0.58, 0.74, 0.88, 1.0];
+
+// 纯函数：按 32 格 X 区段构建暴露面网格（支持非完整方块、方向光、可选顶点 AO、零 DOM 依赖）
+function buildVoxelMesh(grid, size, palette, opts = {}) {
+  const sx = size.x | 0, sy = size.y | 0, sz = size.z | 0;
+  const chunkSize = Math.max(8, (opts.chunkSize | 0) || 32);
+  const useAo = opts.ao !== false;
+  const xMinOpt = Number.isFinite(opts.xMin) ? Math.max(0, Math.floor(opts.xMin)) : 0;
+  const xMaxOpt = Number.isFinite(opts.xMax) ? Math.min(sx - 1, Math.floor(opts.xMax)) : (sx - 1);
+  const listenerPosSet = opts.listenerPosSet instanceof Set ? opts.listenerPosSet : null;
+  const data = grid.data;
+  const pLen = palette.length;
+  const isFull = new Uint8Array(pLen);
+  const shapes = new Array(pLen);
+  const colorsRgb = new Uint8Array(pLen * 3);
+  const cats = new Uint8Array(pLen);
+  for (let id = 1; id < pLen; id++) {
+    const st = palette[id];
+    const sh = blockShapeInfo3D(st);
+    shapes[id] = sh;
+    isFull[id] = sh.full ? 1 : 0;
+    const [r, g, b] = hexToRgb(colorForState(st));
+    colorsRgb[id * 3] = r; colorsRgb[id * 3 + 1] = g; colorsRgb[id * 3 + 2] = b;
+    cats[id] = blockCategory3D(st, false);
+  }
+  const solidAt = (x, y, z) => {
+    if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) return 0;
+    const id = data[(y * sz + z) * sx + x];
+    return id !== 0 && isFull[id] ? 1 : 0;
+  };
+  const chunks = [];
+  let totalFaces = 0, totalBlocks = 0;
+  let minX = sx, maxX = -1, minY = sy, maxY = -1, minZ = sz, maxZ = -1;
+  const cStart = Math.floor(xMinOpt / chunkSize);
+  const cEnd = xMaxOpt >= xMinOpt ? Math.floor(xMaxOpt / chunkSize) : -1;
+  for (let cx = cStart; cx <= cEnd; cx++) {
+    const x0 = Math.max(xMinOpt, cx * chunkSize);
+    const x1 = Math.min(xMaxOpt + 1, (cx + 1) * chunkSize);
+    const posArr = [];
+    const colArr = [];
+    const idxArr = [];
+    let chunkFaces = 0;
+    for (let y = 0; y < sy; y++) {
+      for (let z = 0; z < sz; z++) {
+        const rowOff = (y * sz + z) * sx;
+        for (let x = x0; x < x1; x++) {
+          const id = data[rowOff + x];
+          if (id === 0) continue;
+          totalBlocks++;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+          if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+          const sh = shapes[id];
+          const baseR = colorsRgb[id * 3], baseG = colorsRgb[id * 3 + 1], baseB = colorsRgb[id * 3 + 2];
+          const cat = (listenerPosSet && listenerPosSet.has(`${x},${y},${z}`)) ? VOXEL_CAT_LISTENER : cats[id];
+          if (sh.full) {
+            for (let fi = 0; fi < 6; fi++) {
+              const f = VOXEL_FACES_3D[fi];
+              const nx = x + f.n[0], ny = y + f.n[1], nz = z + f.n[2];
+              if (solidAt(nx, ny, nz)) continue;
+              const baseVert = posArr.length / 3;
+              const aos = [3, 3, 3, 3];
+              for (let vi = 0; vi < 4; vi++) {
+                const vc = f.verts[vi];
+                posArr.push(x + vc[0], y + vc[1], z + vc[2]);
+                let ao = 3;
+                if (useAo) {
+                  // 沿面内切向求顶点所在象限的 3 个邻格
+                  const su = (f.u[0] ? (vc[0] ? 1 : -1) : 0) + (f.u[1] ? (vc[1] ? 1 : -1) : 0) + (f.u[2] ? (vc[2] ? 1 : -1) : 0);
+                  const sv = (f.v[0] ? (vc[0] ? 1 : -1) : 0) + (f.v[1] ? (vc[1] ? 1 : -1) : 0) + (f.v[2] ? (vc[2] ? 1 : -1) : 0);
+                  const s1 = solidAt(nx + f.u[0] * su, ny + f.u[1] * su, nz + f.u[2] * su);
+                  const s2 = solidAt(nx + f.v[0] * sv, ny + f.v[1] * sv, nz + f.v[2] * sv);
+                  const cr = (s1 && s2) ? 1 : solidAt(nx + f.u[0] * su + f.v[0] * sv, ny + f.u[1] * su + f.v[1] * sv, nz + f.u[2] * su + f.v[2] * sv);
+                  ao = (s1 && s2) ? 0 : (3 - (s1 + s2 + cr));
+                }
+                aos[vi] = ao;
+                const mul = f.shade * VOXEL_AO_CURVE[ao];
+                colArr.push(
+                  Math.min(255, Math.round(baseR * mul)),
+                  Math.min(255, Math.round(baseG * mul)),
+                  Math.min(255, Math.round(baseB * mul)),
+                  cat,
+                );
+              }
+              if (aos[0] + aos[2] < aos[1] + aos[3]) {
+                idxArr.push(baseVert + 1, baseVert + 2, baseVert + 3, baseVert + 1, baseVert + 3, baseVert);
+              } else {
+                idxArr.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
+              }
+              chunkFaces++;
+            }
+          } else {
+            for (let bi = 0; bi < sh.boxes.length; bi++) {
+              const bx = sh.boxes[bi].b;
+              const tint = sh.boxes[bi].tint;
+              const cr = tint ? tint[0] : baseR;
+              const cg = tint ? tint[1] : baseG;
+              const cb = tint ? tint[2] : baseB;
+              const bx0 = x + bx[0] / 16, by0 = y + bx[1] / 16, bz0 = z + bx[2] / 16;
+              const bx1 = x + bx[3] / 16, by1 = y + bx[4] / 16, bz1 = z + bx[5] / 16;
+              for (let fi = 0; fi < 6; fi++) {
+                const f = VOXEL_FACES_3D[fi];
+                const baseVert = posArr.length / 3;
+                const rr = Math.min(255, Math.round(cr * f.shade));
+                const gg = Math.min(255, Math.round(cg * f.shade));
+                const bb = Math.min(255, Math.round(cb * f.shade));
+                for (let vi = 0; vi < 4; vi++) {
+                  const vc = f.verts[vi];
+                  posArr.push(vc[0] ? bx1 : bx0, vc[1] ? by1 : by0, vc[2] ? bz1 : bz0);
+                  colArr.push(rr, gg, bb, cat);
+                }
+                idxArr.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
+                chunkFaces++;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (chunkFaces > 0) {
+      const vertCount = posArr.length / 3;
+      const indices = vertCount <= 65535 ? new Uint16Array(idxArr) : new Uint32Array(idxArr);
+      chunks.push({
+        cx, x0, x1,
+        vertCount,
+        idxCount: indices.length,
+        faceCount: chunkFaces,
+        isUint32: vertCount > 65535,
+        positions: new Float32Array(posArr),
+        colors: new Uint8Array(colArr),
+        indices,
+      });
+      totalFaces += chunkFaces;
+    }
+  }
+  return {
+    chunks,
+    chunkSize,
+    chunkCount: chunks.length,
+    faceCount: totalFaces,
+    blockCount: totalBlocks,
+    bounds: maxX >= minX
+      ? { minX, maxX: maxX + 1, minY, maxY: maxY + 1, minZ, maxZ: maxZ + 1 }
+      : { minX: 0, maxX: sx, minY: 0, maxY: sy, minZ: 0, maxZ: sz },
+  };
+}
+
+// Amanatides-Woo 3D 体素 DDA 拾取（支持从网格内外任意点发射射线 + 可选可见性过滤）
+function raycastVoxel(grid, size, origin, dir, maxDist = 512, filterFn = null) {
+  if (!grid || !grid.data || !size) return null;
+  const sx = size.x | 0, sy = size.y | 0, sz = size.z | 0;
+  if (sx <= 0 || sy <= 0 || sz <= 0) return null;
+  let dx = dir[0], dy = dir[1], dz = dir[2];
+  const dl = Math.hypot(dx, dy, dz);
+  if (dl < 1e-9) return null;
+  dx /= dl; dy /= dl; dz /= dl;
+
+  // 先与包围盒 [0,sx]×[0,sy]×[0,sz] 求交，快速跳过网格外空气段
+  let tMin = 0, tMax = maxDist;
+  let enterFace = [0, 0, 0];
+  const clipAxis = (o, d, hi, axis) => {
+    if (Math.abs(d) < 1e-9) return (o >= 0 && o <= hi);
+    const inv = 1 / d;
+    let t1 = (0 - o) * inv, t2 = (hi - o) * inv;
+    let fSign = -1;
+    if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; fSign = 1; }
+    if (t1 > tMin) { tMin = t1; enterFace = [0, 0, 0]; enterFace[axis] = fSign; }
+    if (t2 < tMax) tMax = t2;
+    return tMin <= tMax;
+  };
+  if (!clipAxis(origin[0], dx, sx, 0) || !clipAxis(origin[1], dy, sy, 1) || !clipAxis(origin[2], dz, sz, 2)) {
+    return null;
+  }
+  const eps = 1e-4;
+  const tStart = tMin > 0 ? tMin + eps : 0;
+  if (tStart > tMax) return null;
+  const px = origin[0] + dx * tStart;
+  const py = origin[1] + dy * tStart;
+  const pz = origin[2] + dz * tStart;
+  let vx = Math.max(0, Math.min(sx - 1, Math.floor(px)));
+  let vy = Math.max(0, Math.min(sy - 1, Math.floor(py)));
+  let vz = Math.max(0, Math.min(sz - 1, Math.floor(pz)));
+  const stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+  const stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+  const stepZ = dz > 0 ? 1 : (dz < 0 ? -1 : 0);
+  const tDeltaX = stepX !== 0 ? Math.abs(1 / dx) : Infinity;
+  const tDeltaY = stepY !== 0 ? Math.abs(1 / dy) : Infinity;
+  const tDeltaZ = stepZ !== 0 ? Math.abs(1 / dz) : Infinity;
+  let tMaxX = stepX > 0 ? tStart + (vx + 1 - px) * tDeltaX : (stepX < 0 ? tStart + (px - vx) * tDeltaX : Infinity);
+  let tMaxY = stepY > 0 ? tStart + (vy + 1 - py) * tDeltaY : (stepY < 0 ? tStart + (py - vy) * tDeltaY : Infinity);
+  let tMaxZ = stepZ > 0 ? tStart + (vz + 1 - pz) * tDeltaZ : (stepZ < 0 ? tStart + (pz - vz) * tDeltaZ : Infinity);
+  const data = grid.data;
+  let tCur = tStart;
+  let face = enterFace;
+  const maxSteps = sx + sy + sz + 8;
+  for (let step = 0; step < maxSteps; step++) {
+    if (vx < 0 || vy < 0 || vz < 0 || vx >= sx || vy >= sy || vz >= sz) break;
+    const id = data[(vy * sz + vz) * sx + vx];
+    if (id !== 0 && (!filterFn || filterFn(vx, vy, vz, id))) {
+      return { x: vx, y: vy, z: vz, id, face, t: tCur };
+    }
+    if (tMaxX <= tMaxY && tMaxX <= tMaxZ) {
+      tCur = tMaxX; if (tCur > tMax) break;
+      vx += stepX; tMaxX += tDeltaX; face = [-stepX, 0, 0];
+    } else if (tMaxY <= tMaxZ) {
+      tCur = tMaxY; if (tCur > tMax) break;
+      vy += stepY; tMaxY += tDeltaY; face = [0, -stepY, 0];
+    } else {
+      tCur = tMaxZ; if (tCur > tMax) break;
+      vz += stepZ; tMaxZ += tDeltaZ; face = [0, 0, -stepZ];
+    }
+  }
+  return null;
+}
+
+/* ===== 11c 3D WebGL 投影渲染器 + 轨道相机 + 跟随播放 ===== */
+const VOXEL_VS_SRC = `
+precision highp float;
+attribute vec3 aPos;
+attribute vec4 aColor;
+uniform mat4 uVP;
+uniform float uActiveX;
+uniform float uActiveStrength;
+varying vec3 vColor;
+varying vec3 vWorldPos;
+varying float vCat;
+varying float vDepth;
+void main() {
+  vec4 clip = uVP * vec4(aPos, 1.0);
+  gl_Position = clip;
+  vWorldPos = aPos;
+  vCat = floor(aColor.a * 255.0 + 0.5);
+  vec3 col = aColor.rgb;
+  if (uActiveStrength > 0.01 && vCat < 0.5) {
+    float dx = abs((aPos.x - 0.5) - uActiveX);
+    if (dx < 1.15) {
+      float k = (1.0 - dx / 1.15) * uActiveStrength;
+      col = mix(col, vec3(1.0, 0.96, 0.72), k * 0.75);
+    }
+  }
+  vColor = col;
+  vDepth = clip.w;
+}`;
+
+const VOXEL_FS_SRC = `
+precision mediump float;
+uniform vec2 uClipX;
+uniform float uClipY;
+uniform vec2 uClipZ;
+uniform float uCatAlpha[5];
+uniform float uPass;
+uniform vec3 uFogColor;
+uniform vec2 uFogRange;
+varying vec3 vColor;
+varying vec3 vWorldPos;
+varying float vCat;
+varying float vDepth;
+void main() {
+  if (vWorldPos.x < uClipX.x || vWorldPos.x > uClipX.y) discard;
+  if (vWorldPos.y > uClipY) discard;
+  if (vWorldPos.z < uClipZ.x || vWorldPos.z > uClipZ.y) discard;
+  int ci = int(vCat + 0.5);
+  float alpha = uCatAlpha[4];
+  if (ci == 0) alpha = uCatAlpha[0];
+  else if (ci == 1) alpha = uCatAlpha[1];
+  else if (ci == 2) alpha = uCatAlpha[2];
+  else if (ci == 3) alpha = uCatAlpha[3];
+  if (alpha < 0.02) discard;
+  if (uPass < 0.5 && alpha < 0.95) discard;
+  if (uPass > 0.5 && alpha >= 0.95) discard;
+  float fog = clamp((vDepth - uFogRange.x) / max(1.0, uFogRange.y - uFogRange.x), 0.0, 0.65);
+  vec3 rgb = mix(vColor, uFogColor, fog);
+  gl_FragColor = vec4(rgb, alpha);
+}`;
+
+const LINE_VS_SRC = `
+precision highp float;
+attribute vec3 aPos;
+uniform mat4 uVP;
+void main() {
+  gl_Position = uVP * vec4(aPos, 1.0);
+}`;
+
+const LINE_FS_SRC = `
+precision mediump float;
+uniform vec4 uColor;
+void main() {
+  gl_FragColor = uColor;
+}`;
+
+function compileGlShader(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(sh) || 'shader compile failed';
+    gl.deleteShader(sh);
+    throw new Error(info);
+  }
+  return sh;
+}
+function createGlProgram(gl, vsSrc, fsSrc) {
+  const vs = compileGlShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileGlShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(prog) || 'program link failed';
+    gl.deleteProgram(prog);
+    throw new Error(info);
+  }
+  return prog;
+}
+
+function makeWireBoxLines(x0, y0, z0, x1, y1, z1) {
+  return new Float32Array([
+    x0,y0,z0, x1,y0,z0,  x1,y0,z0, x1,y0,z1,  x1,y0,z1, x0,y0,z1,  x0,y0,z1, x0,y0,z0,
+    x0,y1,z0, x1,y1,z0,  x1,y1,z0, x1,y1,z1,  x1,y1,z1, x0,y1,z1,  x0,y1,z1, x0,y1,z0,
+    x0,y0,z0, x0,y1,z0,  x1,y0,z0, x1,y1,z0,  x1,y0,z1, x1,y1,z1,  x0,y0,z1, x0,y1,z1,
+  ]);
+}
+
+class Voxel3DView {
+  constructor(canvas, overlayCanvas) {
+    this.canvas = canvas;
+    this.overlay = overlayCanvas;
+    this.gl = null;
+    this.isWebGL2 = false;
+    this.hasUint32 = false;
+    this.supported = false;
+    this.contextLost = false;
+    this.progVoxel = null;
+    this.progLine = null;
+    this.uV = null;
+    this.uL = null;
+    this.gpuChunks = [];
+    this.gridLinesBuf = null;
+    this.gridLinesCount = 0;
+    this.accentLinesBuf = null;
+    this.accentLinesCount = 0;
+    this.railLinesBuf = null;
+    this.railLinesCount = 0;
+    this.boxBuf = null;
+    this.mesh = null;
+    this.data = null; // { grid, size, palette, meta, listenerPosSet }
+    this.hovered = null;
+    this.selected = null;
+    this.cssW = 900;
+    this.cssH = 480;
+    this.dpr = 1;
+    // 相机状态（轨道相机）
+    this.target = [16, 4, 8];
+    this.yaw = -Math.PI * 0.28;
+    this.pitch = 0.48;
+    this.distance = 48;
+    this.lastVP = Mat4.identity();
+    this.lastInvVP = Mat4.identity();
+    this.lastEye = [0, 20, 40];
+    // 过滤与剖切状态（着色器 uniform，无需重建网格）
+    this.clipXMin = 0;
+    this.clipXMax = 99999;
+    this.clipYMax = 99999;
+    this.clipZMin = -1;
+    this.clipZMax = 99999;
+    this.catVisible = [true, true, true, true, true];
+    this.ghostMode = false;
+    this.followPlay = false;
+    this.firstPerson = false;
+    this.activeX = -9999;
+    this.activeStrength = 0;
+    // 交互状态
+    this.pointers = new Map();
+    this.dragMode = null; // 'orbit' | 'pan'
+    this.dragMoved = false;
+    this.lastPtr = null;
+    this.pinchDist = 0;
+    this.rafId = 0;
+    this.followRafId = 0;
+    this.dirty = false;
+    this.lastFrameMs = 0;
+    this.onSelectVoxel = null;
+    this._bindEvents();
+  }
+  initGl() {
+    if (this.gl && !this.contextLost) return true;
+    if (!this.canvas || typeof this.canvas.getContext !== 'function') {
+      this.supported = false;
+      return false;
+    }
+    const opts = { antialias: true, preserveDrawingBuffer: true, alpha: false };
+    let gl = null;
+    try { gl = this.canvas.getContext('webgl2', opts); } catch (e) { gl = null; }
+    if (gl && typeof gl.createProgram === 'function') {
+      this.isWebGL2 = true;
+      this.hasUint32 = true;
+    } else {
+      try { gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts); } catch (e) { gl = null; }
+      if (!gl || typeof gl.createProgram !== 'function') {
+        this.supported = false;
+        return false;
+      }
+      this.isWebGL2 = false;
+      this.hasUint32 = !!(gl.getExtension && gl.getExtension('OES_element_index_uint'));
+    }
+    this.gl = gl;
+    this.supported = true;
+    this.contextLost = false;
+    try {
+      this.progVoxel = createGlProgram(gl, VOXEL_VS_SRC, VOXEL_FS_SRC);
+      this.progLine = createGlProgram(gl, LINE_VS_SRC, LINE_FS_SRC);
+      this.uV = {
+        aPos: gl.getAttribLocation(this.progVoxel, 'aPos'),
+        aColor: gl.getAttribLocation(this.progVoxel, 'aColor'),
+        uVP: gl.getUniformLocation(this.progVoxel, 'uVP'),
+        uActiveX: gl.getUniformLocation(this.progVoxel, 'uActiveX'),
+        uActiveStrength: gl.getUniformLocation(this.progVoxel, 'uActiveStrength'),
+        uClipX: gl.getUniformLocation(this.progVoxel, 'uClipX'),
+        uClipY: gl.getUniformLocation(this.progVoxel, 'uClipY'),
+        uClipZ: gl.getUniformLocation(this.progVoxel, 'uClipZ'),
+        uCatAlpha: gl.getUniformLocation(this.progVoxel, 'uCatAlpha'),
+        uPass: gl.getUniformLocation(this.progVoxel, 'uPass'),
+        uFogColor: gl.getUniformLocation(this.progVoxel, 'uFogColor'),
+        uFogRange: gl.getUniformLocation(this.progVoxel, 'uFogRange'),
+      };
+      this.uL = {
+        aPos: gl.getAttribLocation(this.progLine, 'aPos'),
+        uVP: gl.getUniformLocation(this.progLine, 'uVP'),
+        uColor: gl.getUniformLocation(this.progLine, 'uColor'),
+      };
+      this.boxBuf = gl.createBuffer();
+      if (this.mesh) this._uploadMesh();
+      if (this.data) this._uploadAuxLines();
+      return true;
+    } catch (e) {
+      this.supported = false;
+      this.gl = null;
+      return false;
+    }
+  }
+  disposeGpu() {
+    const gl = this.gl;
+    if (!gl) return;
+    for (const c of this.gpuChunks) {
+      if (c.posBuf) gl.deleteBuffer(c.posBuf);
+      if (c.colBuf) gl.deleteBuffer(c.colBuf);
+      if (c.idxBuf) gl.deleteBuffer(c.idxBuf);
+    }
+    this.gpuChunks = [];
+    for (const k of ['gridLinesBuf', 'accentLinesBuf', 'railLinesBuf']) {
+      if (this[k]) { gl.deleteBuffer(this[k]); this[k] = null; }
+    }
+    this.gridLinesCount = this.accentLinesCount = this.railLinesCount = 0;
+  }
+  sizeTo(w = 900, h = 480) {
+    const parentW = this.canvas && this.canvas.parentElement ? Math.floor(this.canvas.parentElement.clientWidth || 0) : 0;
+    const cw = parentW > 120 ? parentW : w;
+    const ch = (document.fullscreenElement && document.fullscreenElement === $('view3dWrap'))
+      ? Math.max(480, (window.innerHeight || 720) - 96) : h;
+    const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1);
+    this.cssW = cw; this.cssH = ch; this.dpr = dpr;
+    if (this.canvas) {
+      this.canvas.width = Math.round(cw * dpr);
+      this.canvas.height = Math.round(ch * dpr);
+      this.canvas.style.width = cw + 'px';
+      this.canvas.style.height = ch + 'px';
+    }
+    if (this.overlay) {
+      this.overlay.width = Math.round(cw * dpr);
+      this.overlay.height = Math.round(ch * dpr);
+      this.overlay.style.width = cw + 'px';
+      this.overlay.style.height = ch + 'px';
+    }
+    this.requestRender();
+  }
+  setData(result, palette, size, meta) {
+    this.hovered = null;
+    this.selected = null;
+    const listenerPosSet = new Set();
+    const lis = result && result.geometry && result.geometry.listener;
+    if (lis) {
+      for (const p of [lis.start, lis.follow, lis.button]) {
+        if (p && p.placed) listenerPosSet.add(`${p.x},${p.y},${p.z}`);
+      }
+    }
+    this.data = { grid: result.grid, size, palette, meta, listenerPosSet, result };
+    this.clipXMin = 0;
+    this.clipXMax = size.x;
+    this.clipYMax = size.y;
+    this.clipZMin = 0;
+    this.clipZMax = size.z;
+    this.mesh = null;
+    this.disposeGpu();
+  }
+  ensureBuilt() {
+    if (!this.data) return false;
+    if (!this.initGl()) return false;
+    if (!this.mesh) {
+      const { grid, size, palette, listenerPosSet } = this.data;
+      // 超大规模（>100 万非空体素）默认先构建前 512 格窗口并提示用 X 范围浏览
+      let estBlocks = 0;
+      const gd = grid.data;
+      for (let i = 0; i < gd.length; i++) if (gd[i] !== 0) estBlocks++;
+      const xWindowMax = estBlocks > 1000000 ? Math.min(size.x - 1, 511) : (size.x - 1);
+      this.mesh = buildVoxelMesh(grid, size, palette, { chunkSize: 32, ao: true, listenerPosSet, xMin: 0, xMax: xWindowMax });
+      if (xWindowMax < size.x - 1) this.clipXMax = xWindowMax + 1;
+      this._uploadMesh();
+      this._uploadAuxLines();
+      this.setPreset('iso');
+    }
+    return true;
+  }
+  _uploadMesh() {
+    const gl = this.gl;
+    if (!gl || !this.mesh) return;
+    for (const c of this.gpuChunks) {
+      gl.deleteBuffer(c.posBuf); gl.deleteBuffer(c.colBuf); gl.deleteBuffer(c.idxBuf);
+    }
+    this.gpuChunks = [];
+    for (const ch of this.mesh.chunks) {
+      if (ch.isUint32 && !this.hasUint32) continue;
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, ch.positions, gl.STATIC_DRAW);
+      const colBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, ch.colors, gl.STATIC_DRAW);
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ch.indices, gl.STATIC_DRAW);
+      this.gpuChunks.push({
+        x0: ch.x0, x1: ch.x1, idxCount: ch.idxCount, faceCount: ch.faceCount,
+        idxType: ch.isUint32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+        posBuf, colBuf, idxBuf,
+      });
+    }
+  }
+  _uploadAuxLines() {
+    const gl = this.gl;
+    if (!gl || !this.data) return;
+    const { size, meta } = this.data;
+    const gy = (meta.yOffset || 0) - 0.01;
+    const xOff = meta.xOffset || 0;
+    const zOff = meta.zOffset || 0;
+    const gridVerts = [];
+    const accentVerts = [];
+    // 地面 16 格区块网格（与 Minecraft 区块对齐，便于判断 forceload 范围）
+    const xMinG = 0, xMaxG = Math.ceil(size.x / 16) * 16;
+    const zMinG = 0, zMaxG = Math.ceil(size.z / 16) * 16;
+    for (let x = xMinG; x <= xMaxG; x += 16) {
+      gridVerts.push(x, gy, zMinG, x, gy, zMaxG);
+    }
+    for (let z = zMinG; z <= zMaxG; z += 16) {
+      gridVerts.push(xMinG, gy, z, xMaxG, gy, z);
+    }
+    // 链头 x = xOffset 标记线
+    accentVerts.push(xOff, gy + 0.02, 0, xOff, gy + 0.02, size.z);
+    accentVerts.push(xOff, gy + 0.02, 0, xOff, size.y + 1, 0);
+    accentVerts.push(xOff, gy + 0.02, size.z, xOff, size.y + 1, size.z);
+    // 监听矿车行走行 z = zOffset + 0.5, y = yOffset + 0.08 虚线
+    const railVerts = [];
+    const ry = (meta.yOffset || 0) + 0.08;
+    const rz = zOff + 0.5;
+    for (let x = 0; x < size.x; x += 4) {
+      railVerts.push(x, ry, rz, Math.min(size.x, x + 2), ry, rz);
+    }
+    const upload = (arr, bufKey, cntKey) => {
+      if (this[bufKey]) gl.deleteBuffer(this[bufKey]);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      this[bufKey] = buf;
+      this[cntKey] = arr.length / 3;
+    };
+    upload(gridVerts, 'gridLinesBuf', 'gridLinesCount');
+    upload(accentVerts, 'accentLinesBuf', 'accentLinesCount');
+    upload(railVerts, 'railLinesBuf', 'railLinesCount');
+  }
+  setPreset(name) {
+    if (!this.data) return;
+    const { size, meta, result } = this.data;
+    const cx = Math.min(size.x * 0.5, (meta.xOffset || 0) + Math.min(48, Math.max(12, (size.x - (meta.xOffset || 0)) * 0.35)));
+    const cy = size.y * 0.45;
+    const cz = size.z * 0.5;
+    const span = Math.max(18, Math.min(180, Math.hypot(Math.min(size.x, 96), size.y, size.z) * 1.15));
+    this.firstPerson = false;
+    const fpCk = $('v3dFpvCheck');
+    if (fpCk) fpCk.checked = false;
+    if (name === 'top') {
+      this.target = [cx, cy, cz]; this.yaw = -Math.PI * 0.5; this.pitch = 1.52; this.distance = span * 1.15;
+    } else if (name === 'front') {
+      this.target = [cx, cy, cz]; this.yaw = Math.PI * 0.5; this.pitch = 0.06; this.distance = span;
+    } else if (name === 'side') {
+      this.target = [(meta.xOffset || 0) + 4, cy, cz]; this.yaw = Math.PI; this.pitch = 0.14; this.distance = Math.max(20, Math.hypot(size.y, size.z) * 1.6);
+    } else if (name === 'head') {
+      this.target = [(meta.xOffset || 0) + 4, (meta.yOffset || 0) + 1.5, (meta.zOffset || 0) + 1];
+      this.yaw = -Math.PI * 0.72; this.pitch = 0.42; this.distance = 22;
+    } else if (name === 'listener') {
+      const lis = result && result.geometry && result.geometry.listener;
+      if (lis && lis.start && lis.start.placed) {
+        this.target = [lis.start.x + 1, lis.start.y + 0.5, lis.start.z + 0.5];
+      } else {
+        this.target = [2, (meta.yOffset || 0) + 1, (meta.zOffset || 0)];
+      }
+      this.yaw = -Math.PI * 0.78; this.pitch = 0.35; this.distance = 14;
+    } else {
+      // iso 等距
+      this.target = [cx, cy, cz]; this.yaw = -Math.PI * 0.28; this.pitch = 0.48; this.distance = span;
+    }
+    this.requestRender();
+  }
+  focusVoxel(vx, vy, vz, zoomDist = null) {
+    this.target = [vx + 0.5, vy + 0.5, vz + 0.5];
+    if (zoomDist !== null) this.distance = Math.max(6, Math.min(200, zoomDist));
+    this.requestRender();
+  }
+  selectVoxel(vx, vy, vz, from2D = false) {
+    if (!this.data) return;
+    const { grid, size, palette, meta } = this.data;
+    if (vx < 0 || vy < 0 || vz < 0 || vx >= size.x || vy >= size.y || vz >= size.z) {
+      this.selected = null;
+      this._updateSelectedInfo();
+      this.requestRender();
+      return;
+    }
+    const id = grid.data[(vy * size.z + vz) * size.x + vx];
+    if (!id) return;
+    const teCmd = meta.teMap ? meta.teMap.get(`${vx},${vy},${vz}`) : null;
+    const text = formatPreviewBlock(palette[id], vx - meta.xOffset, vy - meta.yOffset, vz - meta.zOffset, teCmd);
+    this.selected = { x: vx, y: vy, z: vz, id, text };
+    this._updateSelectedInfo();
+    if (from2D) {
+      this.focusVoxel(vx, vy, vz, Math.min(this.distance, 28));
+    } else {
+      this.requestRender();
+      if (typeof this.onSelectVoxel === 'function') this.onSelectVoxel(this.selected);
+    }
+  }
+  _updateSelectedInfo() {
+    const el = $('view3dSelected');
+    if (!el) return;
+    el.textContent = this.selected ? `已选中：${this.selected.text}` : '单击方块锁定并联动 2D 视图 · 双击聚焦';
+  }
+  _voxelFilter(x, y, z, id) {
+    if (x < this.clipXMin || x > this.clipXMax || y > this.clipYMax || z < this.clipZMin || z > this.clipZMax) return false;
+    const { palette, listenerPosSet } = this.data;
+    const cat = listenerPosSet.has(`${x},${y},${z}`) ? VOXEL_CAT_LISTENER : blockCategory3D(palette[id], false);
+    return this.catVisible[cat] || this.ghostMode;
+  }
+  _computeCamera() {
+    if (this.firstPerson && this.data) {
+      const m = this.data.meta;
+      const fx = this.activeX > -999 ? this.activeX : this.target[0];
+      const eye = [fx, (m.yOffset || 0) + 1.62, (m.zOffset || 0) + 0.5];
+      const tgt = [fx + 24, (m.yOffset || 0) + 1.45, (m.zOffset || 0) + 0.5];
+      return { eye, target: tgt };
+    }
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const eye = [
+      this.target[0] + this.distance * cp * cy,
+      this.target[1] + this.distance * sp,
+      this.target[2] + this.distance * cp * sy,
+    ];
+    return { eye, target: this.target };
+  }
+  requestRender() {
+    if (this.dirty) return;
+    this.dirty = true;
+    const sched = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+    this.rafId = sched(() => {
+      this.dirty = false;
+      this.render();
+    });
+  }
+  startFollowLoop() {
+    if (this.followRafId) return;
+    const step = () => {
+      if (!this.followPlay || !audioPreview || !audioPreview.playing) {
+        this.followRafId = 0;
+        this.activeStrength = 0;
+        this.requestRender();
+        return;
+      }
+      if (this.data && AppState.song && AppState.song.tempo > 0) {
+        const curTick = audioPreview.currentTime() * AppState.song.tempo;
+        const wx = (this.data.meta.xOffset || 0) + curTick * 2;
+        this.activeX = wx;
+        this.activeStrength = 1.0;
+        this.target[0] = wx;
+      }
+      this.render();
+      if (typeof requestAnimationFrame === 'function') this.followRafId = requestAnimationFrame(step);
+    };
+    if (typeof requestAnimationFrame === 'function') this.followRafId = requestAnimationFrame(step);
+  }
+  render() {
+    const gl = this.gl;
+    if (!gl || !this.supported || this.contextLost || !this.data) return;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const w = this.canvas.width, h = this.canvas.height;
+    gl.viewport(0, 0, w, h);
+    const bgHex = (THEME && (THEME.previewBg || THEME.canvasBg)) || '#12151c';
+    const [bgr, bgg, bgb] = hexToRgb(bgHex);
+    gl.clearColor(bgr / 255, bgg / 255, bgb / 255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+
+    const { eye, target } = this._computeCamera();
+    const aspect = Math.max(0.1, this.cssW / Math.max(1, this.cssH));
+    const maxSpan = Math.max(60, Math.hypot(this.data.size.x, this.data.size.y, this.data.size.z));
+    const far = Math.max(600, this.distance + maxSpan * 1.8);
+    const proj = Mat4.perspective(48 * Math.PI / 180, aspect, 0.25, far);
+    const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    const vp = Mat4.multiply(proj, view);
+    this.lastVP = vp;
+    this.lastInvVP = Mat4.invert(vp) || Mat4.identity();
+    this.lastEye = eye;
+
+    // 1) 地面网格与辅助线
+    gl.useProgram(this.progLine);
+    gl.uniformMatrix4fv(this.uL.uVP, false, vp);
+    gl.enableVertexAttribArray(this.uL.aPos);
+    const drawLines = (buf, cnt, rgba) => {
+      if (!buf || !cnt) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.vertexAttribPointer(this.uL.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform4f(this.uL.uColor, rgba[0], rgba[1], rgba[2], rgba[3]);
+      gl.drawArrays(gl.LINES, 0, cnt);
+    };
+    const isLight = THEME === THEMES.light;
+    drawLines(this.gridLinesBuf, this.gridLinesCount, isLight ? [0.45, 0.50, 0.58, 0.45] : [0.35, 0.42, 0.54, 0.35]);
+    drawLines(this.accentLinesBuf, this.accentLinesCount, [0.96, 0.62, 0.04, 0.85]);
+    drawLines(this.railLinesBuf, this.railLinesCount, [0.22, 0.74, 0.97, 0.90]);
+
+    // 2) 体素区段绘制（不透明遍 + 可选半透明幽灵遍）
+    gl.useProgram(this.progVoxel);
+    gl.uniformMatrix4fv(this.uV.uVP, false, vp);
+    gl.uniform1f(this.uV.uActiveX, this.activeX);
+    gl.uniform1f(this.uV.uActiveStrength, this.activeStrength);
+    gl.uniform2f(this.uV.uClipX, this.clipXMin - 0.001, this.clipXMax + 0.001);
+    gl.uniform1f(this.uV.uClipY, this.clipYMax + 0.001);
+    gl.uniform2f(this.uV.uClipZ, this.clipZMin - 0.001, this.clipZMax + 0.001);
+    const alphas = new Float32Array(5);
+    let hasGhost = false;
+    for (let i = 0; i < 5; i++) {
+      if (this.catVisible[i]) alphas[i] = 1.0;
+      else if (this.ghostMode) { alphas[i] = 0.2; hasGhost = true; }
+      else alphas[i] = 0.0;
+    }
+    gl.uniform1fv(this.uV.uCatAlpha, alphas);
+    gl.uniform3f(this.uV.uFogColor, bgr / 255, bgg / 255, bgb / 255);
+    gl.uniform2f(this.uV.uFogRange, Math.max(80, this.distance * 1.3), Math.max(260, this.distance * 3.8));
+    gl.enableVertexAttribArray(this.uV.aPos);
+    gl.enableVertexAttribArray(this.uV.aColor);
+
+    let drawnFaces = 0;
+    const drawPass = (passVal) => {
+      gl.uniform1f(this.uV.uPass, passVal);
+      for (const c of this.gpuChunks) {
+        if (c.x1 < this.clipXMin || c.x0 > this.clipXMax) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.posBuf);
+        gl.vertexAttribPointer(this.uV.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.colBuf);
+        gl.vertexAttribPointer(this.uV.aColor, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.idxBuf);
+        gl.drawElements(gl.TRIANGLES, c.idxCount, c.idxType, 0);
+        if (passVal < 0.5) drawnFaces += c.faceCount;
+      }
+    };
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    drawPass(0.0);
+    if (hasGhost) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      drawPass(1.0);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    // 3) 悬停与选中线框高亮
+    const drawHighlightBox = (v, rgba) => {
+      if (!v || !this.boxBuf) return;
+      const lines = makeWireBoxLines(v.x - 0.02, v.y - 0.02, v.z - 0.02, v.x + 1.02, v.y + 1.02, v.z + 1.02);
+      gl.useProgram(this.progLine);
+      gl.uniformMatrix4fv(this.uL.uVP, false, vp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.boxBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, lines, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(this.uL.aPos);
+      gl.vertexAttribPointer(this.uL.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform4f(this.uL.uColor, rgba[0], rgba[1], rgba[2], rgba[3]);
+      gl.drawArrays(gl.LINES, 0, 24);
+    };
+    drawHighlightBox(this.hovered, [0.98, 0.75, 0.14, 1.0]);
+    drawHighlightBox(this.selected, [0.22, 0.74, 0.97, 1.0]);
+
+    // 4) 2D 覆盖层（左下角 XYZ 轴指示器 + 右上角悬停提示）
+    this._drawOverlay(view);
+    const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.lastFrameMs = t1 - t0;
+    const stEl = $('view3dStats');
+    if (stEl && this.mesh) {
+      stEl.textContent = `方块 ${this.mesh.blockCount.toLocaleString()} · 可见区段面数 ${drawnFaces.toLocaleString()} · 分块 ${this.mesh.chunkCount} · ${this.lastFrameMs.toFixed(1)} ms${this.isWebGL2 ? ' (WebGL2)' : ' (WebGL1)'}`;
+    }
+  }
+  _drawOverlay(view) {
+    if (!this.overlay) return;
+    const ctx = this.overlay.getContext('2d');
+    if (!ctx) return;
+    const W = this.cssW, H = this.cssH;
+    if (this.dpr > 1 && ctx.setTransform) ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // 左下角 3D 坐标轴指示器（取 view 矩阵左上 3×3 旋转分量）
+    const ox = 46, oy = H - 46, len = 28;
+    const axes = [
+      { v: [view[0], view[1], view[2]], col: '#ef4444', lab: '+X 播放' },
+      { v: [view[4], view[5], view[6]], col: '#22c55e', lab: '+Y' },
+      { v: [view[8], view[9], view[10]], col: '#3b82f6', lab: '+Z' },
+    ];
+    axes.sort((a, b) => a.v[2] - b.v[2]);
+    ctx.lineWidth = 2;
+    ctx.font = '11px ui-monospace, Consolas, monospace';
+    for (const a of axes) {
+      const ex = ox + a.v[0] * len, ey = oy - a.v[1] * len;
+      ctx.strokeStyle = a.col;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = a.col;
+      ctx.fillText(a.lab, ex + (a.v[0] >= 0 ? 3 : -18), ey + 4);
+    }
+    // 右上角悬停方块提示（与 2D 视图一致）
+    if (this.hovered && this.hovered.text) {
+      const txt = this.hovered.text;
+      ctx.font = '12px ui-monospace, Consolas, monospace';
+      const tw = ctx.measureText ? ctx.measureText(txt).width : txt.length * 7;
+      const bw = Math.min(W - 16, tw + 16), bh = 24;
+      const bx = W - bw - 8, by = 8;
+      ctx.fillStyle = THEME === THEMES.light ? 'rgba(255,255,255,0.92)' : 'rgba(15,19,28,0.88)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = THEME === THEMES.light ? 'rgba(15,23,42,0.2)' : 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      ctx.fillStyle = THEME === THEMES.light ? '#1e293b' : '#f1f5f9';
+      ctx.fillText(txt, bx + 8, by + 16);
+    }
+  }
+  _rayFromClient(clientX, clientY) {
+    const r = this.canvas.getBoundingClientRect ? this.canvas.getBoundingClientRect() : { left: 0, top: 0, width: this.cssW, height: this.cssH };
+    const nx = ((clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
+    const ny = 1 - ((clientY - r.top) / Math.max(1, r.height)) * 2;
+    const pNear = Mat4.unproject(this.lastInvVP, nx, ny, -1);
+    const pFar = Mat4.unproject(this.lastInvVP, nx, ny, 1);
+    const dir = [pFar[0] - pNear[0], pFar[1] - pNear[1], pFar[2] - pNear[2]];
+    return { origin: pNear, dir };
+  }
+  pickAt(clientX, clientY) {
+    if (!this.data || !this.supported) return null;
+    const { origin, dir } = this._rayFromClient(clientX, clientY);
+    const hit = raycastVoxel(this.data.grid, this.data.size, origin, dir, Math.max(512, this.distance * 3), (x, y, z, id) => this._voxelFilter(x, y, z, id));
+    if (!hit) return null;
+    const { palette, meta } = this.data;
+    const teCmd = meta.teMap ? meta.teMap.get(`${hit.x},${hit.y},${hit.z}`) : null;
+    hit.text = formatPreviewBlock(palette[hit.id], hit.x - meta.xOffset, hit.y - meta.yOffset, hit.z - meta.zOffset, teCmd);
+    return hit;
+  }
+  _panBy(dxPx, dyPx) {
+    const scale = this.distance * 0.0018;
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    // 相机右向量与上向量
+    const rx = -sy, rz = cy;
+    const ux = -sp * cy, uy = cp, uz = -sp * sy;
+    this.target[0] += (-dxPx * rx + dyPx * ux) * scale;
+    this.target[1] += (dyPx * uy) * scale;
+    this.target[2] += (-dxPx * rz + dyPx * uz) * scale;
+  }
+  _bindEvents() {
+    const c = this.canvas;
+    if (!c || typeof c.addEventListener !== 'function') return;
+    c.addEventListener('contextmenu', (e) => { if (e && e.preventDefault) e.preventDefault(); });
+    c.addEventListener('webglcontextlost', (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      this.contextLost = true;
+    });
+    c.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      this.initGl();
+      this.requestRender();
+    });
+    c.addEventListener('pointerdown', (e) => {
+      if (c.focus) c.focus();
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (c.setPointerCapture) { try { c.setPointerCapture(e.pointerId); } catch (err) {} }
+      if (this.pointers.size === 1) {
+        this.dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+        this.dragMoved = false;
+        this.lastPtr = { x: e.clientX, y: e.clientY };
+      } else if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        this.pinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        this.lastPtr = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+        this.dragMode = 'pinch';
+        this.dragMoved = true;
+      }
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (this.pointers.has(e.pointerId)) {
+        this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.pointers.size === 2) {
+          const pts = [...this.pointers.values()];
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          if (this.pinchDist > 4 && dist > 4) {
+            this.distance = Math.max(4, Math.min(400, this.distance * (this.pinchDist / dist)));
+          }
+          if (this.lastPtr) this._panBy(mid.x - this.lastPtr.x, mid.y - this.lastPtr.y);
+          this.pinchDist = dist;
+          this.lastPtr = mid;
+          this.requestRender();
+          return;
+        }
+        if (this.lastPtr && this.dragMode) {
+          const dx = e.clientX - this.lastPtr.x, dy = e.clientY - this.lastPtr.y;
+          if (Math.hypot(dx, dy) > 2) this.dragMoved = true;
+          if (this.dragMode === 'orbit') {
+            this.yaw += dx * 0.007;
+            this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + dy * 0.007));
+          } else if (this.dragMode === 'pan') {
+            this._panBy(dx, dy);
+          }
+          this.lastPtr = { x: e.clientX, y: e.clientY };
+          this.requestRender();
+          return;
+        }
+      }
+      // 悬停 DDA 拾取
+      if (this.supported && this.data && !this.dragMode) {
+        const hit = this.pickAt(e.clientX, e.clientY);
+        const prevKey = this.hovered ? `${this.hovered.x},${this.hovered.y},${this.hovered.z}` : null;
+        const nextKey = hit ? `${hit.x},${hit.y},${hit.z}` : null;
+        if (prevKey !== nextKey) {
+          this.hovered = hit;
+          this.requestRender();
+        }
+      }
+    });
+    const onPtrEnd = (e) => {
+      const wasClick = this.pointers.size === 1 && !this.dragMoved && e.button === 0;
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size === 0) {
+        this.dragMode = null;
+        this.lastPtr = null;
+      }
+      if (wasClick && this.supported && this.data) {
+        const hit = this.pickAt(e.clientX, e.clientY);
+        if (hit) this.selectVoxel(hit.x, hit.y, hit.z, false);
+      }
+    };
+    c.addEventListener('pointerup', onPtrEnd);
+    c.addEventListener('pointercancel', onPtrEnd);
+    c.addEventListener('pointerleave', () => {
+      if (this.hovered) { this.hovered = null; this.requestRender(); }
+    });
+    c.addEventListener('dblclick', (e) => {
+      if (!this.supported || !this.data) return;
+      const hit = this.pickAt(e.clientX, e.clientY);
+      if (hit) {
+        this.focusVoxel(hit.x, hit.y, hit.z, Math.min(this.distance * 0.7, 24));
+        this.selectVoxel(hit.x, hit.y, hit.z, false);
+      }
+    });
+    c.addEventListener('wheel', (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.14 : 0.88;
+      // 朝鼠标指向处缩放：若命中体素则微向命中点牵引目标
+      if (e.deltaY < 0 && this.supported && this.data) {
+        const hit = this.pickAt(e.clientX, e.clientY);
+        if (hit) {
+          this.target[0] += (hit.x + 0.5 - this.target[0]) * 0.12;
+          this.target[1] += (hit.y + 0.5 - this.target[1]) * 0.12;
+          this.target[2] += (hit.z + 0.5 - this.target[2]) * 0.12;
+        }
+      }
+      this.distance = Math.max(4, Math.min(450, this.distance * factor));
+      this.requestRender();
+    }, { passive: false });
+    c.addEventListener('keydown', (e) => {
+      const k = (e.key || '').toLowerCase();
+      const step = e.shiftKey ? 16 : 4;
+      if (k === 'd' || k === 'arrowright') { this.target[0] += step; e.preventDefault(); this.requestRender(); }
+      else if (k === 'a' || k === 'arrowleft') { this.target[0] -= step; e.preventDefault(); this.requestRender(); }
+      else if (k === 'e' || k === 'arrowup') { this.target[1] += step * 0.5; e.preventDefault(); this.requestRender(); }
+      else if (k === 'q' || k === 'arrowdown') { this.target[1] -= step * 0.5; e.preventDefault(); this.requestRender(); }
+      else if (k === 'r') { this.setPreset('iso'); e.preventDefault(); }
+    });
+  }
+  exportPng() {
+    if (!this.canvas || !this.supported) return;
+    this.render();
+    const out = document.createElement('canvas');
+    out.width = this.canvas.width; out.height = this.canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(this.canvas, 0, 0);
+    if (this.overlay) ctx.drawImage(this.overlay, 0, 0);
+    const url = out.toDataURL('image/png');
+    const a = document.createElement('a');
+    const base = sanitizeFilename((AppState.song && (AppState.song.songName || AppState.song.sourceFileName.replace(/\.nbs$/i, ''))) || 'redstone_music');
+    a.href = url;
+    a.download = `${base}.preview3d.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+}
+let voxel3d = null;
 
 let topPreview = null, frontPreview = null, sidePreview = null;
 let layoutEditor = null;
@@ -6135,6 +7781,75 @@ function renderLayoutEditor() {
   lyricLayoutEditor.refresh();
 }
 
+let previewTab = '2d';
+function syncPreview2dMarker(vx, vy, vz) {
+  const mk = (vx !== null && vy !== null && vz !== null) ? { vx, vy, vz } : null;
+  for (const pv of [topPreview, frontPreview, sidePreview]) {
+    if (pv) { pv.marker = mk; if (pv.off) pv.redraw(); }
+  }
+}
+function syncV3dFilterUi() {
+  if (!voxel3d || !voxel3d.data) return;
+  const { size, result, meta } = voxel3d.data;
+  const xMinEl = $('v3dXMin'), xMaxEl = $('v3dXMax'), yMaxEl = $('v3dYMax');
+  if (xMinEl) { xMinEl.min = '0'; xMinEl.max = String(size.x); xMinEl.value = String(voxel3d.clipXMin); }
+  if (xMaxEl) { xMaxEl.min = '0'; xMaxEl.max = String(size.x); xMaxEl.value = String(voxel3d.clipXMax); }
+  if (yMaxEl) { yMaxEl.min = '1'; yMaxEl.max = String(size.y); yMaxEl.value = String(voxel3d.clipYMax); }
+  if ($('v3dXVal')) $('v3dXVal').textContent = `${voxel3d.clipXMin}..${voxel3d.clipXMax}`;
+  if ($('v3dYVal')) $('v3dYVal').textContent = `≤${voxel3d.clipYMax}`;
+  const laneSel = $('v3dLaneSel');
+  if (laneSel) {
+    laneSel.innerHTML = '';
+    const optAll = document.createElement('option');
+    optAll.value = 'all'; optAll.textContent = '全部轨道';
+    laneSel.appendChild(optAll);
+    const zOff = meta.zOffset || 0;
+    const realChains = (result.chains || []).filter(c => !c.isRefLane);
+    realChains.forEach((c, idx) => {
+      const op = document.createElement('option');
+      const z0 = Math.max(0, c.zc + zOff - 1);
+      const z1 = Math.min(size.z, c.zc + zOff + 2);
+      op.value = `${z0},${z1}`;
+      op.textContent = c.isDefaultRail ? `轨道 0 (z=${c.zc})` : `车道 ${idx} (z=${c.zc})`;
+      laneSel.appendChild(op);
+    });
+    laneSel.value = 'all';
+  }
+}
+function activatePreviewTab(tab) {
+  previewTab = tab === '3d' ? '3d' : '2d';
+  const b2 = $('tabPreview2d'), b3 = $('tabPreview3d');
+  const w2 = $('preview2dWrap'), w3 = $('preview3dWrap');
+  if (b2) { b2.classList.toggle('active', previewTab === '2d'); if (b2.setAttribute) b2.setAttribute('aria-selected', String(previewTab === '2d')); }
+  if (b3) { b3.classList.toggle('active', previewTab === '3d'); if (b3.setAttribute) b3.setAttribute('aria-selected', String(previewTab === '3d')); }
+  if (w2) w2.hidden = previewTab !== '2d';
+  if (w3) w3.hidden = previewTab !== '3d';
+  if (previewTab === '3d') {
+    if (!voxel3d) {
+      voxel3d = new Voxel3DView($('view3dCanvas'), $('view3dOverlay'));
+      voxel3d.onSelectVoxel = (sel) => syncPreview2dMarker(sel.x, sel.y, sel.z);
+    }
+    if (AppState.result && !voxel3d.data) {
+      const { result, palette, size } = AppState.result;
+      const teMap = new Map();
+      for (const te of (result.tileEntities || [])) teMap.set(`${te.x},${te.y},${te.z}`, te.Command || '');
+      const g = result.geometry || {};
+      voxel3d.setData(result, palette, size, { xOffset: g.xOffset || 0, yOffset: g.yOffset || 0, zOffset: g.zOffset || 0, size, teMap });
+      syncV3dFilterUi();
+    }
+    const ok = voxel3d.ensureBuilt();
+    const fb = $('view3dFallback');
+    const cv = $('view3dCanvas'), ov = $('view3dOverlay');
+    if (fb) fb.hidden = ok;
+    if (cv) cv.hidden = !ok;
+    if (ov) ov.hidden = !ok;
+    if (ok) {
+      voxel3d.sizeTo(900, 480);
+      if (voxel3d.followPlay && audioPreview && audioPreview.playing) voxel3d.startFollowLoop();
+    }
+  }
+}
+
 function renderPreviews() {
   const { result, palette, size } = AppState.result;
   const grid = result.grid;
@@ -6142,16 +7857,36 @@ function renderPreviews() {
     topPreview = new PreviewView($('topView'));
     frontPreview = new PreviewView($('frontView'));
     sidePreview = new PreviewView($('sideView'));
+    const on2dPick = (hit) => {
+      syncPreview2dMarker(hit.vx, hit.vy, hit.vz);
+      if (voxel3d && voxel3d.data) voxel3d.selectVoxel(hit.vx, hit.vy, hit.vz, true);
+    };
+    topPreview.onPickVoxel = on2dPick;
+    frontPreview.onPickVoxel = on2dPick;
+    sidePreview.onPickVoxel = on2dPick;
   }
   $('previewPanel').hidden = false;
   topPreview.sizeTo(900, 220); frontPreview.sizeTo(900, 150); sidePreview.sizeTo(900, 220);
+  const teMap = new Map();
+  for (const te of (result.tileEntities || [])) teMap.set(`${te.x},${te.y},${te.z}`, te.Command || '');
+  const g = result.geometry || {};
+  const meta = { xOffset: g.xOffset || 0, yOffset: g.yOffset || 0, zOffset: g.zOffset || 0, size, teMap };
   // 重新创建离屏（布局可能变化）
-  topPreview.off = topPreview.buildProjection(grid, palette, size, 'top');
-  frontPreview.off = frontPreview.buildProjection(grid, palette, size, 'front');
-  sidePreview.off = sidePreview.buildProjection(grid, palette, size, 'side');
+  topPreview.off = topPreview.buildProjection(grid, palette, size, 'top', meta);
+  frontPreview.off = frontPreview.buildProjection(grid, palette, size, 'front', meta);
+  sidePreview.off = sidePreview.buildProjection(grid, palette, size, 'side', meta);
+  topPreview.marker = frontPreview.marker = sidePreview.marker = null;
   topPreview.setResult(result);
   frontPreview.setResult(result);
   sidePreview.setResult(result);
+  // 3D 视图懒加载：先挂数据并同步滑块范围，仅当当前已处于 3D 标签页时才立即构建与渲染
+  if (!voxel3d) {
+    voxel3d = new Voxel3DView($('view3dCanvas'), $('view3dOverlay'));
+    voxel3d.onSelectVoxel = (sel) => syncPreview2dMarker(sel.x, sel.y, sel.z);
+  }
+  voxel3d.setData(result, palette, size, meta);
+  syncV3dFilterUi();
+  if (previewTab === '3d') activatePreviewTab('3d');
   // 图例
   const used = new Set();
   for (const s of palette) {
@@ -6181,7 +7916,7 @@ class NbtReader {
   i64() { const v = this.view.getBigInt64(this.off, false); this.off += 8; return v; }
   str() {
     const len = this.i16();
-    const s = new TextDecoder('utf-8').decode(this.buf.subarray(this.off, this.off + len));
+    const s = UTF8_DEC.decode(this.buf.subarray(this.off, this.off + len));
     this.off += len;
     return s;
   }
@@ -6248,7 +7983,7 @@ function decodePacked(longs, bits, count) {
     lo[k] = Number(L & 0xFFFFFFFFn);
     hi[k] = Number((L >> 32n) & 0xFFFFFFFFn);
   }
-  const out = new Array(count);
+  const out = new Uint16Array(count);
   for (let i = 0; i < count; i++) {
     const start = i * bits;
     const s = start & 63;
@@ -6382,7 +8117,15 @@ window.__NBS2SCHEMATIC = {
   SFX_CONNECT_DEFAULTS, SFX_CONNECT_POINT_GAP, SFX_CONNECT_MIN_LEN, SFX_CONNECT_NEAR_DT, normConnectParams, sfxNum, sfxConnectCmd, sfxChordPairs,
   SFX_CONNECT_STYLES, sfxArcCmd, sfxArcLen, sfxConnectPacing,
   sfxNormSoundId, sfxPlaysoundCmd,
-  LISTENER_TAG, buildListenerFunctions,
+  LISTENER_TAG, LISTENER_BUTTON_STATE, buildListenerFunctions,
+  escHtml, RP_PACKFORMAT, rpPackFormat, INVISIBLE_MINECART_PNG_B64, buildMinecartRpMcmeta, buildMinecartRpZip,
+  buildAudioPreviewEvents, get audioPreview() { return audioPreview; }, formatPreviewBlock,
+  buildMaterialList, buildMaterialCsv,
+  Mat4, blockCategory3D, buildVoxelMesh, raycastVoxel, get voxel3d() { return voxel3d; }, activatePreviewTab,
+  get MIAU_PRIMARY_ORIGIN() { return MIAU_PRIMARY_ORIGIN; },
+  get MIAU_BACKUP_ORIGIN() { return MIAU_BACKUP_ORIGIN; },
+  get MIAU_ORIGINS() { return MIAU_ORIGINS; },
+  buildMiauEmbedUrl, get miauEmbed() { return miauEmbed; },
   LYRIC_DEFAULTS, normLyricSettings, lyricParse, lyricCheck,
   LyricFont, lyricFontFamily, lyricFontReady, lyricFontEnsureLoad, lyricFontUpload,
   LYRIC_FONT_CDN, LYRIC_FONT_FAMILY_LXGW, LYRIC_FONT_FAMILY_SYSTEM, LYRIC_FONT_FAMILY_UPLOAD,
@@ -6421,11 +8164,12 @@ async function generate() {
   const genBar = $('genProgress'), genFill = $('genProgressFill'), genBtn = $('generateBtn');
   // 本次生成的歌词警告节点（失败/重试时整体移除，避免 #warnings 跨次累积）
   const lyricWarnDivs = [];
-  let lastPct = -1;
+  let lastPct = -1, lastLabel = '';
   const setStage = (label, lo, hi, frac = 1) => {
     const p = Math.max(0, Math.min(100, Math.round(lo + (hi - lo) * Math.max(0, Math.min(1, frac)))));
-    genBar.hidden = false;
-    $('genStatus').textContent = label;
+    if (p === lastPct && label === lastLabel) return;
+    if (genBar.hidden) genBar.hidden = false;
+    if (label !== lastLabel) { lastLabel = label; $('genStatus').textContent = label; }
     if (p !== lastPct) { lastPct = p; genFill.style.width = p + '%'; }
   };
   // 失败出口统一复位：隐藏下载/数据包/调试按钮（不亮旧产物）、清歌词警告与统计面板（不亮旧卡片）、
@@ -6437,6 +8181,7 @@ async function generate() {
     while (lyricWarnDivs.length) lyricWarnDivs.pop().remove();
     $('statsPanel').innerHTML = '';
     $('statsPanel').hidden = true;
+    if ($('bomPanel')) $('bomPanel').hidden = true;
     lastPct = -1;
     genFill.style.width = '0';
     genBar.hidden = true;
@@ -6470,7 +8215,7 @@ async function generate() {
     // 余量来源：+10 = X 向安全余量（buildLayout 的 xMax = ticks×2 恰为链尾）；
     //   +3 = 与 buildLayout 的 sy = maxYb + yOffset + 3 一致（顶层赭黄蛙灯导轨在 yb+2）；
     //   +5 = Z 向安全余量（buildLayout 的 sz = zMax + zOffset + 2，zOffset ≥ 1）
-    const estX = delays * 2 + 10;
+    const estX = delays * 2 + 10 + (listenerOn ? 16 : 0);
     // 2026-09-07 参考车道虚拟化：参考车道不生成任何物理结构 → 体积只由真实链（轨道 0 + 普通车道）决定；
     // 负起点时网格整体平移（yOffset/zOffset，见 buildLayout），实际跨度 = max − min（min 可为负），
     // 故按 max−min 预估才能与 buildLayout 的真实包围盒一致（起点为负时跨度更大，只估 max 会绕过 40M 上限）
@@ -6483,8 +8228,8 @@ async function generate() {
       const hi = l.start.dz < 0 ? Math.min(l.start.dz + 15, -1) : l.start.dz + 15;
       return [Math.min(lo, l.start.dz - 1), Math.max(hi, l.start.dz + 1)];
     });
-    const estY = Math.max(...ys, AppState.lane0.start.dy) - Math.min(...ys, AppState.lane0.start.dy, 0) + 3;
-    const estZ = Math.max(...zsExt, AppState.lane0.start.dz) - Math.min(...zsExt, AppState.lane0.start.dz, 0) + 5;
+    const estY = Math.max(...ys, AppState.lane0.start.dy, listenerOn ? 0 : -Infinity) - Math.min(...ys, AppState.lane0.start.dy, 0) + 3;
+    const estZ = Math.max(...zsExt, AppState.lane0.start.dz, listenerOn ? 0 : -Infinity) - Math.min(...zsExt, AppState.lane0.start.dz, 0) + 5;
     // 4000 万格：Uint16Array 2 字节/格 ≈ 80MB 网格 + 调色板/位打包/产物 NBT 开销，防止浏览器内存打爆
     if (estX * estY * estZ > 40_000_000) {
       showError(`预估体素 ${estX}×${estY}×${estZ} = ${((estX * estY * estZ) / 1e6).toFixed(0)}M 格，超过 4000 万格上限，请减少音轨或缩短歌曲`);
@@ -6570,7 +8315,6 @@ async function generate() {
     // 2026-09-29 playsound 改命令方块直写后，zip 只承载粒子 function 行；
     // 2026-10-06 歌词随包导出：纯歌词歌（无参考声道）也产 zip（pack.mcmeta + 歌词 function + PNG）
     setStage('数据包打包中…', 90, 100, 0);
-    const listenerOn = !!(AppState.settings.listener && AppState.settings.listener.enabled);
     if (AppState.refLayers.size > 0 || lyricPng.lyricPngs.size > 0 || listenerOn) {
       const { bytes } = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion, result.sfxTickList, lyricPng.lyricPngs.size > 0 ? lyricPng.lyricPngs : null, listenerOn, result.geometry.listener ? result.geometry.listener.geom : null);
       AppState.sfxZipBytes = bytes;
@@ -6591,6 +8335,61 @@ async function generate() {
   } finally {
     genBtn.disabled = false; // 失败复位已由 failReset 覆盖；成功路径保持 100%
   }
+}
+
+function buildMaterialList(grid, palette) {
+  if (!grid || !grid.data || !Array.isArray(palette)) return { total: 0, items: [] };
+  const byId = new Uint32Array(palette.length);
+  const data = grid.data;
+  for (let i = 0; i < data.length; i++) {
+    const id = data[i];
+    if (id !== 0 && id < palette.length) byId[id]++;
+  }
+  const byBase = new Map();
+  let total = 0;
+  for (let id = 1; id < palette.length; id++) {
+    const cnt = byId[id];
+    if (!cnt) continue;
+    const base = String(palette[id] || '').replace(/\[.*\]$/, '');
+    byBase.set(base, (byBase.get(base) || 0) + cnt);
+    total += cnt;
+  }
+  const items = [...byBase.entries()]
+    .map(([id, count]) => ({
+      id,
+      label: BLOCK_LABEL_CN[id] || id.replace(/^minecraft:/, ''),
+      count,
+      stacks: Math.floor(count / 64),
+      rem: count % 64,
+    }))
+    .sort((a, b) => (b.count - a.count) || (a.id < b.id ? -1 : 1));
+  return { total, items };
+}
+function buildMaterialCsv(bom) {
+  const esc = (v) => {
+    const s = String(v == null ? '' : v);
+    return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replaceAll('"', '""') + '"' : s;
+  };
+  const lines = ['方块名称,方块ID,数量,整组(64),零头'];
+  for (const it of (bom && Array.isArray(bom.items) ? bom.items : [])) {
+    lines.push([esc(it.label), esc(it.id), it.count, it.stacks, it.rem].join(','));
+  }
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+function downloadBomCsv() {
+  if (!AppState.result || !AppState.result.result) return;
+  const bom = buildMaterialList(AppState.result.result.grid, AppState.result.palette);
+  const csv = buildMaterialCsv(bom);
+  const base = sanitizeFilename((AppState.song && (AppState.song.songName || AppState.song.sourceFileName.replace(/\.nbs$/i, ''))) || 'redstone_music');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${base}.materials.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 function renderStats() {
@@ -6619,6 +8418,22 @@ function renderStats() {
   $('statsPanel').innerHTML = cards.map(([k, v]) =>
     `<div class="stat-card"><div class="k">${k}</div><div class="v${String(v).length > 20 ? ' long' : ''}">${v}</div></div>`).join('');
   $('statsPanel').hidden = false;
+  // 材料清单（BOM）
+  const bomPanel = $('bomPanel');
+  if (bomPanel) {
+    const bom = buildMaterialList(AppState.result.result.grid, AppState.result.palette);
+    const sumEl = $('bomSummary');
+    if (sumEl) sumEl.textContent = `🧱 材料清单（${bom.items.length} 种方块 · 共 ${bom.total.toLocaleString()} 个）`;
+    const wrap = $('bomTableWrap');
+    if (wrap) {
+      wrap.innerHTML = `<table class="bom-table"><thead><tr><th>方块名称</th><th class="num">数量</th><th class="num">组数 (64)</th><th>方块 ID</th></tr></thead><tbody>`
+        + bom.items.map(it => {
+          const stk = it.stacks > 0 ? (it.rem > 0 ? `${it.stacks} 组 + ${it.rem}` : `${it.stacks} 组`) : `${it.rem}`;
+          return `<tr><td>${escHtml(it.label)}</td><td class="num">${it.count.toLocaleString()}</td><td class="num">${stk}</td><td>${escHtml(it.id)}</td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+    bomPanel.hidden = bom.items.length === 0;
+  }
 
   const warns = [];
   const errs = [];
@@ -6649,6 +8464,501 @@ function downloadLitematic() {
   // 5s 后释放 blob URL：a.click() 触发下载后延迟释放，兼容浏览器异步读取流
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+function downloadMinecartRp() {
+  const mc = (AppState.settings && AppState.settings.targetVersion) || DEFAULT_TARGET_MC;
+  const { bytes } = buildMinecartRpZip(mc);
+  const blob = new Blob([bytes], { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nbs2schematic_invisible_minecart_rp_${mc}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ===== 浏览器端简易 Web Audio 试听（零依赖） ===== */
+function audioWaveForInst(instId) {
+  if (instId === 2 || instId === 3 || instId === 4) return 'noise';   // 大鼓/小军鼓/踩镲
+  if (instId === 13 || instId === 14) return 'square';                 // 方波/班卓
+  if (instId === 6 || instId === 7 || instId === 8 || instId === 9 || instId === 10) return 'sine';
+  return 'triangle';                                                   // 竖琴/贝斯/吉他/其他
+}
+// 纯函数事件表构造（供浏览器播放与单测）：key=48 = A4 = 440Hz
+function buildAudioPreviewEvents(song, opts = {}) {
+  if (!song || !song.layers || !(song.tempo > 0)) return { events: [], durationSec: 0 };
+  const selected = opts.selectedLayers instanceof Set && opts.selectedLayers.size > 0
+    ? opts.selectedLayers : null;
+  const lanes = Array.isArray(opts.lanes) ? opts.lanes : [];
+  const useSpatial = opts.useSpatial !== false;
+  const layerLane = new Map();
+  for (const l of lanes) {
+    if (!l || !Array.isArray(l.tracks)) continue;
+    for (const li of l.tracks) if (!layerLane.has(li)) layerLane.set(li, l);
+  }
+  const events = [];
+  let maxSec = (song.songLength || 0) / song.tempo;
+  song.layers.forEach((layer, li) => {
+    if (selected && !selected.has(li)) return;
+    const lane = layerLane.get(li);
+    const lVol = Number.isFinite(layer.volume) ? Math.max(0, Math.min(100, layer.volume)) / 100 : 1;
+    const lPan = Number.isFinite(layer.stereo) ? (layer.stereo - 100) / 100 : 0;
+    for (const [tick, n] of layer.notes) {
+      if (tick < 0 || !n) continue;
+      const vel = (n.velocity !== undefined ? n.velocity : 100) / 100;
+      if (vel <= 0) continue;
+      const tSec = tick / song.tempo;
+      if (tSec > maxSec) maxSec = tSec;
+      const freq = 440 * Math.pow(2, (n.key - 48) / 12);
+      let gain = vel * lVol;
+      let pan = Number.isFinite(n.panning) ? ((n.panning - 100) / 100 + lPan) * 0.5 : lPan;
+      if (useSpatial && lane && lane.start) {
+        const g0 = volRestoreGain(lane.start.dz, lane.start.dy);
+        gain = lane.volRestore ? g0 * vel : g0;
+        pan = Math.max(-1, Math.min(1, lane.start.dz / 24));
+      }
+      if (gain <= 0.001) continue;
+      events.push({
+        tSec, freq, gain: Math.min(1, gain),
+        pan: Math.max(-1, Math.min(1, pan)),
+        wave: audioWaveForInst(n.instrument),
+        inst: n.instrument,
+      });
+    }
+  });
+  events.sort((a, b) => a.tSec - b.tSec);
+  return { events, durationSec: Math.max(0.1, maxSec) };
+}
+
+class AudioPreviewPlayer {
+  constructor() {
+    this.ctx = null;
+    this.noiseBuf = null;
+    this.playing = false;
+    this.events = [];
+    this.durationSec = 0;
+    this.offsetSec = 0;
+    this.startCtxTime = 0;
+    this.cursor = 0;
+    this.timer = null;
+  }
+  fmtSec(s) {
+    const v = Math.max(0, Math.floor(s || 0));
+    return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
+  }
+  ensureCtx() {
+    if (this.ctx) return this.ctx;
+    const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return null;
+    this.ctx = new AC();
+    const sr = this.ctx.sampleRate || 44100;
+    const buf = this.ctx.createBuffer(1, Math.floor(sr * 0.08), sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.025));
+    this.noiseBuf = buf;
+    return this.ctx;
+  }
+  refreshUI() {
+    const bar = $('audioPreviewBar');
+    if (bar) bar.hidden = !AppState.song;
+    const btn = $('audioPlayBtn');
+    if (btn) btn.textContent = this.playing ? '⏸ 暂停' : '▶ 试听';
+    const cur = this.currentTime();
+    const dur = this.durationSec || (AppState.song && AppState.song.tempo > 0 ? AppState.song.songLength / AppState.song.tempo : 0);
+    const tEl = $('audioTime');
+    if (tEl) tEl.textContent = `${this.fmtSec(cur)} / ${this.fmtSec(dur)}`;
+    const sk = $('audioSeek');
+    if (sk && dur > 0) sk.value = String(Math.min(1000, Math.round((cur / dur) * 1000)));
+  }
+  currentTime() {
+    if (!this.playing || !this.ctx) return this.offsetSec;
+    return Math.min(this.durationSec, this.offsetSec + Math.max(0, this.ctx.currentTime - this.startCtxTime));
+  }
+  rebuildEvents() {
+    const sp = $('audioSpatialCheck');
+    const built = buildAudioPreviewEvents(AppState.song, {
+      selectedLayers: AppState.selectedLayers,
+      lanes: AppState.lanes,
+      useSpatial: sp ? !!sp.checked : true,
+    });
+    this.events = built.events;
+    this.durationSec = built.durationSec;
+  }
+  scheduleNote(ev, when) {
+    const ctx = this.ctx;
+    const g = ctx.createGain();
+    const peak = Math.min(0.22, ev.gain * 0.16);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(peak, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + (ev.wave === 'noise' ? 0.09 : 0.34));
+    let dest = ctx.destination;
+    if (typeof ctx.createStereoPanner === 'function') {
+      const p = ctx.createStereoPanner();
+      p.pan.setValueAtTime(ev.pan, when);
+      p.connect(ctx.destination);
+      dest = p;
+    }
+    g.connect(dest);
+    if (ev.wave === 'noise' && this.noiseBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.playbackRate.setValueAtTime(ev.inst === 2 ? 0.45 : (ev.inst === 4 ? 1.8 : 1.0), when);
+      src.connect(g);
+      src.start(when);
+    } else {
+      const osc = ctx.createOscillator();
+      osc.type = ev.wave;
+      osc.frequency.setValueAtTime(Math.max(40, Math.min(8000, ev.freq)), when);
+      osc.connect(g);
+      osc.start(when);
+      osc.stop(when + 0.36);
+    }
+  }
+  tick() {
+    if (!this.playing || !this.ctx) return;
+    const nowSong = this.currentTime();
+    const horizon = nowSong + 0.14;
+    while (this.cursor < this.events.length && this.events[this.cursor].tSec <= horizon) {
+      const ev = this.events[this.cursor++];
+      const when = this.startCtxTime + (ev.tSec - this.offsetSec);
+      if (when >= this.ctx.currentTime - 0.02) this.scheduleNote(ev, Math.max(this.ctx.currentTime, when));
+    }
+    this.refreshUI();
+    if (nowSong >= this.durationSec) this.stop();
+  }
+  toggle() {
+    if (!AppState.song) return;
+    if (this.playing) { this.pause(); return; }
+    const ctx = this.ensureCtx();
+    if (!ctx) { showError('当前浏览器不支持 Web Audio API 试听'); return; }
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
+    this.rebuildEvents();
+    if (this.offsetSec >= this.durationSec - 0.05) this.offsetSec = 0;
+    this.cursor = 0;
+    while (this.cursor < this.events.length && this.events[this.cursor].tSec < this.offsetSec) this.cursor++;
+    this.startCtxTime = ctx.currentTime;
+    this.playing = true;
+    this.tick();
+    this.timer = setInterval(() => this.tick(), 50);
+  }
+  pause() {
+    if (!this.playing) return;
+    this.offsetSec = this.currentTime();
+    this.playing = false;
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    this.refreshUI();
+  }
+  stop() {
+    this.playing = false;
+    this.offsetSec = 0;
+    this.cursor = 0;
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    this.refreshUI();
+  }
+  seek(ratio) {
+    const dur = this.durationSec || (AppState.song && AppState.song.tempo > 0 ? AppState.song.songLength / AppState.song.tempo : 0);
+    const wasPlaying = this.playing;
+    if (wasPlaying) this.pause();
+    this.offsetSec = Math.max(0, Math.min(dur, dur * Math.max(0, Math.min(1, ratio))));
+    if (wasPlaying) this.toggle();
+    else this.refreshUI();
+  }
+}
+const audioPreview = new AudioPreviewPlayer();
+
+/* ===== MiauNoteBlock 官方 iframe 嵌入桥接（OmniNBS / webnbs.com，postMessage 零上传） =====
+ * 仅按需加载（未点击「MiauNoteBlock 预览/编辑」时不发起任何外链请求，保持纯离线 file:// 体验）。
+ * 协议对齐 omninbs/MiauNoteBlock 41-embed.js：
+ *   - 主站 webnbs.com 6 秒未返回 nbs:ready 时自动回退备用站 nbs.kemya.net；
+ *   - 收到 nbs:ready → 锁来源、发 nbs:hello、用 ArrayBuffer 副本发 nbs:load（不转移原 fileBytes）；
+ *   - HTTP/HTTPS 宿主在编辑模式支持 nbs:save → parseNBS → 无损同步回本工具并回传 nbs:saved；
+ *   - file:// 宿主下浏览器 origin 为 "null"，41-embed.js 无法回传，故自动走 fallback=download 提示。 */
+const MIAU_PRIMARY_ORIGIN = 'https://webnbs.com';
+const MIAU_BACKUP_ORIGIN = 'https://nbs.kemya.net';
+const MIAU_ORIGINS = [MIAU_PRIMARY_ORIGIN, MIAU_BACKUP_ORIGIN];
+const MIAU_FAILOVER_MS = 6000;
+const MIAU_MAX_BYTES = 8 * 1024 * 1024;
+
+function buildMiauEmbedUrl(origin, mode, opts = {}) {
+  const base = MIAU_ORIGINS.includes(origin) ? origin : MIAU_PRIMARY_ORIGIN;
+  const m = mode === 'edit' ? 'edit' : 'preview';
+  const fallback = m === 'edit' ? 'download' : 'readonly';
+  let url = `${base}/?embed=1&mode=${m}&fallback=${fallback}`;
+  const po = opts && typeof opts.parentOrigin === 'string' ? opts.parentOrigin : '';
+  if (/^https?:\/\/[^/\s]+$/i.test(po)) url += `&parentOrigin=${encodeURIComponent(po)}`;
+  return url;
+}
+
+class MiauEmbedBridge {
+  constructor() {
+    this.isOpen = false;
+    this.ready = false;
+    this.mode = 'preview';
+    this.targetOrigin = MIAU_PRIMARY_ORIGIN;
+    this.activeOrigin = null;
+    this.revision = 0;
+    this.dirty = false;
+    this.expanded = false;
+    this.failoverTimer = null;
+    this._suppressNextPush = false;
+  }
+  isHttpHost() {
+    try {
+      return typeof location !== 'undefined'
+        && (location.protocol === 'http:' || location.protocol === 'https:')
+        && typeof location.origin === 'string' && /^https?:\/\//i.test(location.origin);
+    } catch (e) { return false; }
+  }
+  setStatus(text, kind = '') {
+    const el = $('miauStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'miau-status' + (kind ? ' ' + kind : '');
+  }
+  syncButtons() {
+    const modeSel = $('miauModeSel');
+    const hostSel = $('miauHostSel');
+    const saveBtn = $('miauSaveBackBtn');
+    const expBtn = $('miauExpandBtn');
+    const extLink = $('miauExtLink');
+    const openBtn = $('miauOpenBtn');
+    const hintEl = $('miauOriginHint');
+    if (modeSel) modeSel.value = this.mode;
+    if (hostSel) hostSel.value = this.activeOrigin || this.targetOrigin;
+    if (extLink) extLink.href = this.activeOrigin || this.targetOrigin;
+    if (saveBtn) {
+      const canSyncBack = this.mode === 'edit' && this.isHttpHost();
+      saveBtn.hidden = !canSyncBack;
+      saveBtn.textContent = this.dirty ? '💾 保存并同步回本工具 ●' : '💾 保存并同步回本工具';
+    }
+    if (hintEl) {
+      hintEl.textContent = this.isHttpHost()
+        ? 'HTTP(S) 模式：支持编辑后一键回传同步'
+        : 'file:// 模式：仅单向预览/下载导出（双向编辑请通过 HTTP(S) 打开）';
+    }
+    if (expBtn) expBtn.textContent = this.expanded ? '⤡ 恢复高度' : '⤢ 展开高度';
+    if (openBtn) openBtn.textContent = this.isOpen ? '🎹 收起 MiauNoteBlock' : '🎹 MiauNoteBlock 预览/编辑';
+  }
+  clearFailover() {
+    if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
+  }
+  loadHost(origin, mode) {
+    this.clearFailover();
+    this.targetOrigin = MIAU_ORIGINS.includes(origin) ? origin : MIAU_PRIMARY_ORIGIN;
+    this.activeOrigin = null;
+    this.ready = false;
+    this.dirty = false;
+    if (mode === 'edit' || mode === 'preview') this.mode = mode;
+    const frame = $('miauEmbedFrame');
+    if (!frame) return;
+    const parentOrigin = this.isHttpHost() ? location.origin : '';
+    frame.src = buildMiauEmbedUrl(this.targetOrigin, this.mode, { parentOrigin });
+    const hostLabel = this.targetOrigin.replace(/^https?:\/\//, '');
+    this.setStatus(`正在连接 ${hostLabel}…`);
+    this.syncButtons();
+    if (this.targetOrigin === MIAU_PRIMARY_ORIGIN) {
+      this.failoverTimer = setTimeout(() => {
+        if (this.ready || !this.isOpen) return;
+        this.setStatus('主站超时，正在切换备用站 nbs.kemya.net…');
+        this.loadHost(MIAU_BACKUP_ORIGIN, this.mode);
+      }, MIAU_FAILOVER_MS);
+    }
+  }
+  open(mode) {
+    if (!AppState.song || !AppState.fileBytes) { showError('请先载入 .nbs 文件'); return; }
+    if (audioPreview && audioPreview.playing) audioPreview.pause();
+    const panel = $('miauEmbedPanel');
+    if (panel) panel.hidden = false;
+    const wasOpen = this.isOpen;
+    this.isOpen = true;
+    if (mode === 'edit' || mode === 'preview') this.mode = mode;
+    if (!wasOpen) {
+      this.loadHost(this.targetOrigin, this.mode);
+    } else {
+      this.syncButtons();
+    }
+  }
+  close() {
+    this.clearFailover();
+    this.isOpen = false;
+    this.ready = false;
+    this.activeOrigin = null;
+    this.dirty = false;
+    const panel = $('miauEmbedPanel');
+    if (panel) panel.hidden = true;
+    const frame = $('miauEmbedFrame');
+    if (frame) frame.src = 'about:blank';
+    this.setStatus('未连接');
+    this.syncButtons();
+  }
+  toggle() {
+    if (this.isOpen) this.close();
+    else this.open();
+  }
+  toggleExpand() {
+    this.expanded = !this.expanded;
+    const panel = $('miauEmbedPanel');
+    if (panel && panel.classList) panel.classList.toggle('expanded', this.expanded);
+    this.syncButtons();
+  }
+  post(msg, transfer = []) {
+    const frame = $('miauEmbedFrame');
+    const origin = this.activeOrigin || this.targetOrigin;
+    if (!frame || !frame.contentWindow || !MIAU_ORIGINS.includes(origin)) return false;
+    try {
+      frame.contentWindow.postMessage(msg, origin, transfer);
+      return true;
+    } catch (e) {
+      this.setStatus('通信失败：' + (e && e.message ? e.message : e), 'err');
+      return false;
+    }
+  }
+  sendHello() {
+    const canSave = this.mode === 'edit' && this.isHttpHost();
+    return this.post({
+      type: 'nbs:hello',
+      mode: this.mode,
+      canSaveInPlace: canSave,
+      fallback: this.mode === 'edit' ? 'download' : 'readonly',
+    });
+  }
+  setMode(mode) {
+    const m = mode === 'edit' ? 'edit' : 'preview';
+    this.mode = m;
+    this.dirty = false;
+    if (this.ready && this.activeOrigin) {
+      this.sendHello();
+      this.post({ type: 'nbs:set-mode', mode: m });
+      if (m === 'edit' && !this.isHttpHost()) {
+        this.setStatus('file:// 模式：编辑保存将下载 .nbs（本地 HTTP 打开支持一键回传）');
+      } else {
+        this.setStatus(m === 'edit' ? '已切换至内嵌编辑模式' : '已切换至只读预览模式', 'ok');
+      }
+      this.syncButtons();
+    } else if (this.isOpen) {
+      this.loadHost(this.targetOrigin, m);
+    } else {
+      this.syncButtons();
+    }
+  }
+  pushCurrentSong(type = 'nbs:load') {
+    if (!AppState.fileBytes || !AppState.song) return false;
+    // 复制独立 ArrayBuffer，避免 transfer 导致 AppState.fileBytes 被置空
+    const copy = AppState.fileBytes.slice();
+    const buf = copy.buffer;
+    const filename = AppState.song.sourceFileName || ((AppState.song.songName || 'song') + '.nbs');
+    this.revision += 1;
+    const ok = this.post({ type, data: buf, filename, revision: this.revision }, [buf]);
+    if (ok) this.setStatus(`已推送 ${filename}（rev ${this.revision}）…`);
+    return ok;
+  }
+  sendCommand(action) {
+    if (!this.ready) return false;
+    if (action === 'play' && audioPreview && audioPreview.playing) audioPreview.pause();
+    return this.post({ type: 'nbs:command', action });
+  }
+  requestSaveBack() {
+    if (!this.ready) return false;
+    this.setStatus('正在请求 MiauNoteBlock 导出编辑结果…');
+    return this.sendCommand('save');
+  }
+  handleMessage(e) {
+    if (!e || !e.data || typeof e.data !== 'object') return;
+    const frame = $('miauEmbedFrame');
+    if (!frame || !frame.contentWindow || e.source !== frame.contentWindow) return;
+    if (!MIAU_ORIGINS.includes(e.origin)) return;
+    const msg = e.data;
+    switch (msg.type) {
+      case 'nbs:ready': {
+        this.clearFailover();
+        this.ready = true;
+        this.activeOrigin = e.origin;
+        this.syncButtons();
+        this.sendHello();
+        this.pushCurrentSong('nbs:load');
+        break;
+      }
+      case 'nbs:loaded': {
+        const meta = msg.meta || {};
+        const hostLabel = e.origin.replace(/^https?:\/\//, '');
+        const info = Number.isFinite(meta.notes) ? ` · ${meta.notes} 音符 / ${meta.layers || 0} 轨` : '';
+        const fileHint = (this.mode === 'edit' && !this.isHttpHost()) ? '（file:// 仅下载导出）' : '';
+        this.setStatus(`✓ 已连接 ${hostLabel}${info}${fileHint}`, 'ok');
+        break;
+      }
+      case 'nbs:dirty': {
+        this.dirty = !!msg.dirty;
+        this.syncButtons();
+        break;
+      }
+      case 'nbs:save': {
+        const raw = msg.data;
+        let bytes = null;
+        if (ArrayBuffer.isView(raw)) {
+          bytes = new Uint8Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+        } else if (raw && (raw instanceof ArrayBuffer || Object.prototype.toString.call(raw) === '[object ArrayBuffer]')) {
+          bytes = new Uint8Array(raw.slice(0));
+        }
+        if (!bytes || bytes.length === 0) {
+          this.post({ type: 'nbs:save-error', revision: msg.revision, code: 'empty-data', message: '未收到有效的 NBS 字节数据' });
+          this.setStatus('同步失败：数据为空', 'err');
+          return;
+        }
+        if (bytes.byteLength > MIAU_MAX_BYTES) {
+          this.post({ type: 'nbs:save-error', revision: msg.revision, code: 'too-large', message: '文件超过 8MB 安全上限' });
+          this.setStatus('同步失败：超过 8MB 安全上限', 'err');
+          return;
+        }
+        try {
+          const newSong = parseNBS(bytes);
+          newSong.sourceFileName = (typeof msg.filename === 'string' && msg.filename.trim())
+            ? msg.filename.trim()
+            : ((AppState.song && AppState.song.sourceFileName) || 'edited.nbs');
+          // 尽量保留原有设置与车道布局；若音轨数变化导致旧布局越界，仍保留 settings 与歌词并自动重分车道
+          let preserved = null;
+          if (AppState.song) {
+            const snap = buildStatePayload();
+            if (validateStatePayload(snap, newSong)) preserved = snap;
+          }
+          const savedSettings = AppState.settings ? { ...AppState.settings } : null;
+          const savedLyrics = Array.isArray(AppState.lyrics) ? AppState.lyrics.map(x => ({ ...x })) : null;
+          this._suppressNextPush = true;
+          try {
+            onSongLoaded(newSong, bytes, preserved, `已从 MiauNoteBlock 同步编辑（${new Date().toLocaleTimeString()}）`);
+            if (!preserved && savedSettings) {
+              AppState.settings = savedSettings;
+              if (savedLyrics) AppState.lyrics = savedLyrics;
+              renderSettings();
+              renderLyricSection();
+              scheduleStateSave();
+            }
+          } finally {
+            this._suppressNextPush = false;
+          }
+          this.dirty = false;
+          this.syncButtons();
+          this.post({ type: 'nbs:saved', revision: msg.revision });
+          const totalNotes = newSong.layers.reduce((a, l) => a + l.notes.size, 0);
+          this.setStatus(`✓ 已同步编辑回本工具（${totalNotes} 音符 / ${newSong.layers.length} 轨）`, 'ok');
+        } catch (err) {
+          const message = err && err.message ? err.message : String(err);
+          this.post({ type: 'nbs:save-error', revision: msg.revision, code: 'parse-failed', message });
+          this.setStatus('同步解析失败：' + message, 'err');
+        }
+        break;
+      }
+      case 'nbs:error': {
+        this.setStatus('MiauNoteBlock 错误：' + (msg.message || '未知错误'), 'err');
+        break;
+      }
+      default:
+        break;
+    }
+  }
+}
+const miauEmbed = new MiauEmbedBridge();
 
 function downloadSfxDatapack() {
   if (!AppState.sfxZipBytes) return;
@@ -7111,11 +9421,132 @@ $('sfxPitchStep').addEventListener('change', (e) => {
   AppState.settings.sfxPitchStep = v;
   scheduleStateSave();
 });
-// 矿车监听系统开关（2026-10-07）：改 settings.listener.enabled + 防抖落盘；生成时读取
+// 矿车监听系统开关（2026-10-07 / 2026-12）：改 settings.listener + 防抖落盘；生成时读取
 $('listenerEnabled').addEventListener('change', (e) => {
-  AppState.settings.listener = { enabled: !!e.target.checked };
+  const on = !!e.target.checked;
+  const cur = AppState.settings.listener || {};
+  AppState.settings.listener = { enabled: on, bossbar: !!cur.bossbar, loop: !!cur.loop };
+  const sub = $('listenerSubOpts');
+  if (sub) sub.hidden = !on;
+  const rpBtn = $('minecartRpBtn');
+  if (rpBtn) rpBtn.hidden = !on;
   scheduleStateSave();
 });
+$('listenerBossbar').addEventListener('change', (e) => {
+  const cur = AppState.settings.listener || {};
+  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!e.target.checked, loop: !!cur.loop };
+  scheduleStateSave();
+});
+$('listenerLoop').addEventListener('change', (e) => {
+  const cur = AppState.settings.listener || {};
+  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!cur.bossbar, loop: !!e.target.checked };
+  scheduleStateSave();
+});
+$('minecartRpBtn').addEventListener('click', downloadMinecartRp);
+$('bomCsvBtn').addEventListener('click', downloadBomCsv);
+$('audioPlayBtn').addEventListener('click', () => {
+  if (!audioPreview.playing && miauEmbed && miauEmbed.isOpen && miauEmbed.ready) miauEmbed.sendCommand('stop');
+  audioPreview.toggle();
+  if (audioPreview.playing && voxel3d && voxel3d.followPlay && previewTab === '3d') voxel3d.startFollowLoop();
+});
+$('tabPreview2d').addEventListener('click', () => activatePreviewTab('2d'));
+$('tabPreview3d').addEventListener('click', () => activatePreviewTab('3d'));
+$('v3dPresetIso').addEventListener('click', () => voxel3d && voxel3d.setPreset('iso'));
+$('v3dPresetTop').addEventListener('click', () => voxel3d && voxel3d.setPreset('top'));
+$('v3dPresetFront').addEventListener('click', () => voxel3d && voxel3d.setPreset('front'));
+$('v3dPresetSide').addEventListener('click', () => voxel3d && voxel3d.setPreset('side'));
+$('v3dPresetHead').addEventListener('click', () => voxel3d && voxel3d.setPreset('head'));
+$('v3dPresetListener').addEventListener('click', () => voxel3d && voxel3d.setPreset('listener'));
+$('v3dResetBtn').addEventListener('click', () => {
+  if (!voxel3d || !voxel3d.data) return;
+  const s = voxel3d.data.size;
+  voxel3d.clipXMin = 0; voxel3d.clipXMax = s.x; voxel3d.clipYMax = s.y;
+  voxel3d.clipZMin = 0; voxel3d.clipZMax = s.z;
+  voxel3d.catVisible = [true, true, true, true, true];
+  voxel3d.ghostMode = false;
+  for (let i = 0; i < 5; i++) { const ck = $('v3dCat' + i); if (ck) ck.checked = true; }
+  if ($('v3dGhostCheck')) $('v3dGhostCheck').checked = false;
+  syncV3dFilterUi();
+  voxel3d.setPreset('iso');
+});
+$('v3dShotBtn').addEventListener('click', () => voxel3d && voxel3d.exportPng());
+$('v3dFullBtn').addEventListener('click', () => {
+  const wrap = $('view3dWrap');
+  if (!wrap) return;
+  try {
+    if (document.fullscreenElement === wrap && document.exitFullscreen) document.exitFullscreen();
+    else if (wrap.requestFullscreen) wrap.requestFullscreen();
+  } catch (e) {}
+});
+$('v3dFollowCheck').addEventListener('change', (e) => {
+  if (!voxel3d) return;
+  voxel3d.followPlay = !!e.target.checked;
+  if (voxel3d.followPlay && audioPreview && audioPreview.playing) voxel3d.startFollowLoop();
+  else { voxel3d.activeStrength = 0; voxel3d.requestRender(); }
+});
+$('v3dFpvCheck').addEventListener('change', (e) => {
+  if (!voxel3d) return;
+  voxel3d.firstPerson = !!e.target.checked;
+  voxel3d.requestRender();
+});
+for (let ci = 0; ci < 5; ci++) {
+  const el = $('v3dCat' + ci);
+  if (el) el.addEventListener('change', (e) => {
+    if (!voxel3d) return;
+    voxel3d.catVisible[ci] = !!e.target.checked;
+    voxel3d.requestRender();
+  });
+}
+$('v3dGhostCheck').addEventListener('change', (e) => {
+  if (!voxel3d) return;
+  voxel3d.ghostMode = !!e.target.checked;
+  voxel3d.requestRender();
+});
+$('v3dLaneSel').addEventListener('change', (e) => {
+  if (!voxel3d || !voxel3d.data) return;
+  const v = e.target.value;
+  if (v === 'all') { voxel3d.clipZMin = 0; voxel3d.clipZMax = voxel3d.data.size.z; }
+  else {
+    const [z0, z1] = v.split(',').map(Number);
+    voxel3d.clipZMin = Number.isFinite(z0) ? z0 : 0;
+    voxel3d.clipZMax = Number.isFinite(z1) ? z1 : voxel3d.data.size.z;
+  }
+  voxel3d.requestRender();
+});
+const onV3dRange = () => {
+  if (!voxel3d || !voxel3d.data) return;
+  const a = parseInt($('v3dXMin').value, 10) || 0;
+  const b = parseInt($('v3dXMax').value, 10) || 0;
+  voxel3d.clipXMin = Math.min(a, b);
+  voxel3d.clipXMax = Math.max(a, b);
+  voxel3d.clipYMax = Math.max(1, parseInt($('v3dYMax').value, 10) || voxel3d.data.size.y);
+  if ($('v3dXVal')) $('v3dXVal').textContent = `${voxel3d.clipXMin}..${voxel3d.clipXMax}`;
+  if ($('v3dYVal')) $('v3dYVal').textContent = `≤${voxel3d.clipYMax}`;
+  voxel3d.requestRender();
+};
+$('v3dXMin').addEventListener('input', onV3dRange);
+$('v3dXMax').addEventListener('input', onV3dRange);
+$('v3dYMax').addEventListener('input', onV3dRange);
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('fullscreenchange', () => { if (voxel3d && previewTab === '3d') voxel3d.sizeTo(900, 480); });
+}
+$('audioStopBtn').addEventListener('click', () => audioPreview.stop());
+$('audioSeek').addEventListener('input', (e) => audioPreview.seek((parseInt(e.target.value, 10) || 0) / 1000));
+$('audioSpatialCheck').addEventListener('change', () => {
+  if (audioPreview.playing) { const cur = audioPreview.currentTime(); audioPreview.pause(); audioPreview.offsetSec = cur; audioPreview.toggle(); }
+});
+$('miauOpenBtn').addEventListener('click', () => miauEmbed.toggle());
+$('miauCloseBtn').addEventListener('click', () => miauEmbed.close());
+$('miauPlayBtn').addEventListener('click', () => miauEmbed.sendCommand('play'));
+$('miauStopBtn').addEventListener('click', () => miauEmbed.sendCommand('stop'));
+$('miauModeSel').addEventListener('change', (e) => miauEmbed.setMode(e.target.value));
+$('miauHostSel').addEventListener('change', (e) => miauEmbed.loadHost(e.target.value, miauEmbed.mode));
+$('miauSyncBtn').addEventListener('click', () => miauEmbed.pushCurrentSong('nbs:update'));
+$('miauSaveBackBtn').addEventListener('click', () => miauEmbed.requestSaveBack());
+$('miauExpandBtn').addEventListener('click', () => miauEmbed.toggleExpand());
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('message', (e) => miauEmbed.handleMessage(e));
+}
 
 $('generateBtn').addEventListener('click', generate);
 $('downloadBtn').addEventListener('click', downloadLitematic);
@@ -7504,6 +9935,7 @@ try {
       if (btn) btn.textContent = name === 'light' ? '☀ 浅色' : '☾ 深色';
       for (const ed of [layoutEditor, refLayoutEditor, lyricLayoutEditor]) { try { if (ed) ed.draw(); } catch (e) { /* 重绘失败不影响切换 */ } }
       for (const pv of [topPreview, frontPreview, sidePreview]) { try { if (pv) pv.redraw(); } catch (e) { /* 同上 */ } }
+      try { if (voxel3d && voxel3d.supported && previewTab === '3d') voxel3d.requestRender(); } catch (e) {}
       if (persist) patchUi((ui) => { ui.theme = name; });
     }
     applyTheme(readUi().theme === 'light' ? 'light' : 'dark', false);

@@ -73,7 +73,7 @@ function makeEl(tag) {
       }
       return null;
     },
-    getContext() { return makeCtx(); },
+    getContext(type) { return (!type || type === '2d') ? makeCtx() : null; },
     // 歌词渲染裁剪路径 out.toDataURL（生产代码仅 index.html renderLyricLine 调用；
     // 固定 base64 解码 = PNG 魔数 6 字节，8l 只断言条目存在/CRC，不验像素）
     toDataURL() { return 'data:image/png;base64,iVBORw0K'; },
@@ -86,13 +86,16 @@ const documentStub = {
   createElement(tag) { return makeEl(tag); },
   body: Object.assign(makeEl('body')),
 };
+const winListeners = {};
 const context = {
   document: documentStub, console,
   TextDecoder, TextEncoder, Uint8Array, Uint16Array, Uint8ClampedArray,
   Int8Array, DataView, BigInt64Array, Map, Set, Array, Object, Math, JSON, String, Number,
   BigInt, parseInt, isNaN, isFinite, alert() {}, confirm() { return true; },
   requestAnimationFrame() {}, setTimeout, clearTimeout,
-  addEventListener() {}, removeEventListener() {},
+  addEventListener(type, fn) { (winListeners[type] = winListeners[type] || []).push(fn); },
+  removeEventListener(type, fn) { if (winListeners[type]) winListeners[type] = winListeners[type].filter(f => f !== fn); },
+  dispatchWindow(type, evt) { (winListeners[type] || []).forEach(fn => fn(evt)); },
   FileReader: class {}, Blob: class {}, URL: { createObjectURL() { return ''; }, revokeObjectURL() {} },
   CompressionStream: globalThis.CompressionStream,
   DecompressionStream: globalThis.DecompressionStream,
@@ -1867,14 +1870,18 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   const hasStart = cbs.some(te => te.Command === 'function nbs2sfx:listener_start' && te.auto === false);
   const hasFollow = cbs.some(te => te.Command === 'function nbs2sfx:listener_follow' && te.auto === true);
   check(hasStart && hasFollow, 'L 启动 CB auto=false / 跟随 CB auto=true');
-  check(!!r0.geometry.listener && r0.geometry.listener.start.placed === true && r0.geometry.listener.follow.placed === true,
-    'L geometry.listener 两 CB placed=true');
+  check(!!r0.geometry.listener && r0.geometry.xOffset === 16
+    && r0.geometry.listener.start.placed === true && r0.geometry.listener.follow.placed === true
+    && !!r0.geometry.listener.button && r0.geometry.listener.button.placed === true,
+    'L geometry.listener 两 CB + 按钮 placed=true 且 xOffset=16');
+  check(r0.geometry.listener && r0.geometry.listener.geom && r0.geometry.listener.geom.targets.length >= 1,
+    'L geometry.listener.geom.targets 非空');
   // 取消勾选 → 零回归（0 监听 CB、listener=null）
   cb.checked = false; cb.dispatch('change', { target: cb });
   await context.generate();
   const r1 = st.result.result;
   const cbs2 = r1.tileEntities.filter(te => te.Command && te.Command.startsWith('function nbs2sfx:listener_'));
-  check(cbs2.length === 0 && r1.geometry.listener === null, 'L 取消勾选 → 0 监听 CB / listener=null（零回归）');
+  check(cbs2.length === 0 && r1.geometry.listener === null && r1.geometry.xOffset === 0, 'L 取消勾选 → 0 监听 CB / listener=null / xOffset=0（零回归）');
 }
 
 // ---------- M 音量还原模式（2026-10-09）：每轨 opt-in，依赖矿车监听 ----------
@@ -1909,6 +1916,8 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   await context.generate();
   const r = st.result && st.result.result;
   check(!!r, 'M 启用监听后生成成功');
+  check(r && r.geometry.xOffset === 16 && r.geometry.listener && r.geometry.listener.button.placed === true && r.geometry.listener.geom.targets.length === 2,
+    'M 监听启用后 xOffset=16、按钮放置且多轨 targets=2');
   const vr = r && r.geometry.volRestore;
   check(Array.isArray(vr) && vr.length === 1, `M geometry.volRestore 单条记录（实际 ${vr ? vr.length : vr}）`);
   if (vr && vr[0]) {
@@ -2072,6 +2081,253 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   themeBtn.dispatch('click', {});
   const ui2 = JSON.parse(context.localStorage.getItem('nbs2schematic:ui') || '{}');
   check(ui2.theme === 'dark' && themeBtn.textContent.includes('深色'), 'Z16e 再次点击切回深色并持久化');
+}
+
+// ---------- Z17（P0–P2 UI：XSS 转义 / 速度建议算术 / 隐形矿车资源包按钮 / 预览 lookup / 试听栏） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const origBytes = new Uint8Array(readFileSync(path.join(__dirname, 'demo_song.nbs')));
+  // Z17a：歌名/轨名含 HTML 注入字符时不落裸标签
+  const xssSong = parseNBS(origBytes);
+  xssSong.sourceFileName = 'xss.nbs';
+  xssSong.songName = '<img src=x onerror=alert(1)>';
+  xssSong.layers[0].name = '<script>boom()</script>';
+  context.onSongLoaded(xssSong, origBytes);
+  const infoHtml = elements.get('songInfo').innerHTML;
+  const layerHtml = elements.get('layerList').innerHTML;
+  check(infoHtml.includes('&lt;img') && !infoHtml.includes('<img')
+    && layerHtml.includes('&lt;script&gt;') && !layerHtml.includes('<script>'),
+    'Z17a 歌名与音轨名经 escHtml 转义，无原始 HTML 注入');
+
+  // Z17b：renderTempoAdvice 算术修正（1 格/游戏刻；tempo=20 → 0.5 倍速；tempo=5 → 2 倍速）
+  xssSong.tempo = 20;
+  context.renderTempoAdvice();
+  const adv20 = elements.get('tempoAdvice').innerHTML;
+  xssSong.tempo = 5;
+  context.renderTempoAdvice();
+  const adv5 = elements.get('tempoAdvice').innerHTML;
+  check(adv20.includes('0.5 倍速') && adv20.includes('<b>1</b> 格')
+    && adv5.includes('2 倍速') && adv5.includes('矿车监听系统'),
+    'Z17b 播放速度分析：1 格/游戏刻、tempo=20→0.5 倍速、tempo=5→2 倍速且指引内置矿车监听');
+
+  // Z17c：隐形矿车资源包下载按钮随矿车监听开关显隐
+  const cbL = elements.get('listenerEnabled');
+  const rpBtn = elements.get('minecartRpBtn');
+  cbL.checked = false; cbL.dispatch('change', { target: cbL });
+  const hiddenWhenOff = rpBtn.hidden === true;
+  cbL.checked = true; cbL.dispatch('change', { target: cbL });
+  const shownWhenOn = rpBtn.hidden === false;
+  cbL.checked = false; cbL.dispatch('change', { target: cbL });
+  check(hiddenWhenOff && shownWhenOn, 'Z17c 隐形矿车资源包按钮随矿车监听开关正确显隐');
+
+  // Z17d：PreviewView.lookup 悬停查询（先恢复正常 demo_song 并生成）
+  const cleanSong = parseNBS(origBytes);
+  cleanSong.sourceFileName = 'demo_song.nbs';
+  context.onSongLoaded(cleanSong, origBytes);
+  await context.generate();
+  const topPv = api.topPreview;
+  let foundHit = null, foundAir = false;
+  for (let gy = 0; gy < topPv.off.height && !foundHit; gy++) {
+    for (let gx = 0; gx < topPv.off.width; gx++) {
+      const hit = topPv.lookup(gx, gy);
+      if (hit) { foundHit = hit; break; }
+      else foundAir = true;
+    }
+  }
+  check(foundHit && foundHit.text && foundHit.text.includes('(') && foundAir,
+    `Z17d 俯视图 PreviewView.lookup 命中非空气格返回坐标与方块名（${foundHit && foundHit.text}），空气格返回 null`);
+
+  // Z17e：试听控制栏载歌后可见且显示正确时长
+  const audioBar = elements.get('audioPreviewBar');
+  const audioTime = elements.get('audioTime');
+  check(audioBar.hidden === false && audioTime.textContent.startsWith('0:00 / '),
+    `Z17e 试听控制栏载歌后可见（${audioTime.textContent}）`);
+}
+
+// ---------- Z18（M1–M8：MiauNoteBlock 官方 iframe + postMessage 嵌入桥接） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const bridge = api.miauEmbed;
+  const panel = documentStub.getElementById('miauEmbedPanel');
+  const frame = documentStub.getElementById('miauEmbedFrame');
+  const openBtn = documentStub.getElementById('miauOpenBtn');
+  const closeBtn = documentStub.getElementById('miauCloseBtn');
+  const playBtn = documentStub.getElementById('miauPlayBtn');
+  const stopBtn = documentStub.getElementById('miauStopBtn');
+  const modeSel = documentStub.getElementById('miauModeSel');
+  const saveBackBtn = documentStub.getElementById('miauSaveBackBtn');
+
+  // Z18a：默认不加载 iframe（保持离线零外链）
+  check(!bridge.isOpen && !frame.src, 'Z18a MiauNoteBlock 默认关闭且不加载外链 iframe');
+
+  // 挂载模拟 iframe contentWindow 与捕获定时器
+  const posted = [];
+  const fakeWin = { postMessage(msg, origin, transfer) { posted.push({ msg, origin, transfer }); } };
+  frame.contentWindow = fakeWin;
+  const timers = [];
+  const origSetTO = context.setTimeout, origClrTO = context.clearTimeout;
+  context.setTimeout = (fn, ms) => { const id = timers.length + 1; timers.push({ id, fn, ms, cleared: false }); return id; };
+  context.clearTimeout = (id) => { const t = timers.find(x => x.id === id); if (t) t.cleared = true; };
+  // 模拟 HTTP 宿主环境以测试完整双向编辑回传
+  const origLoc = context.location;
+  context.location = { protocol: 'http:', origin: 'http://127.0.0.1:8080' };
+
+  try {
+    // Z18b：点击打开加载主站 preview URL
+    openBtn.dispatch('click', {});
+    check(panel.hidden === false && frame.src.startsWith('https://webnbs.com/?embed=1&mode=preview&fallback=readonly&parentOrigin='),
+      `Z18b 点击打开 MiauNoteBlock 加载主站嵌入 URL（${frame.src}）`);
+
+    // Z18c：主站 6 秒超时自动回退备用站 nbs.kemya.net
+    const foTimer = timers.find(t => t.ms === 6000 && !t.cleared);
+    check(!!foTimer, 'Z18c1 已注册 6 秒主站超时回退定时器');
+    if (foTimer) foTimer.fn();
+    check(frame.src.startsWith('https://nbs.kemya.net/?embed=1&mode=preview'),
+      `Z18c2 超时触发后自动切换备用站（${frame.src}）`);
+
+    // Z18d：收到合法来源 nbs:ready → 发 nbs:hello + nbs:load（不转移/置空原 fileBytes）
+    const origLen = api.state.fileBytes.byteLength;
+    posted.length = 0;
+    context.dispatchWindow('message', {
+      origin: 'https://nbs.kemya.net',
+      source: fakeWin,
+      data: { type: 'nbs:ready', embed: { mode: 'preview', fallback: 'readonly' } },
+    });
+    const helloMsg = posted.find(p => p.msg.type === 'nbs:hello');
+    const loadMsg = posted.find(p => p.msg.type === 'nbs:load');
+    check(!!helloMsg && !!loadMsg && loadMsg.origin === 'https://nbs.kemya.net'
+      && loadMsg.msg.data instanceof ArrayBuffer && loadMsg.msg.data.byteLength === origLen
+      && api.state.fileBytes.byteLength === origLen,
+      'Z18d 收到 nbs:ready 后发送 nbs:hello + nbs:load（副本传递，原 fileBytes 完好）');
+
+    // Z18e：外部播放/停止按钮发送 nbs:command
+    posted.length = 0;
+    playBtn.dispatch('click', {});
+    stopBtn.dispatch('click', {});
+    check(posted.some(p => p.msg.type === 'nbs:command' && p.msg.action === 'play')
+      && posted.some(p => p.msg.type === 'nbs:command' && p.msg.action === 'stop'),
+      'Z18e 宿主侧播放/停止按钮发送 nbs:command(play/stop)');
+
+    // Z18f：非法来源或伪造 source 消息被严格忽略
+    posted.length = 0;
+    context.dispatchWindow('message', { origin: 'https://evil.example', source: fakeWin, data: { type: 'nbs:ready' } });
+    context.dispatchWindow('message', { origin: 'https://webnbs.com', source: {}, data: { type: 'nbs:ready' } });
+    check(posted.length === 0, 'Z18f 非法 origin 与伪造 source 的消息均被忽略');
+
+    // Z18g：切换编辑模式 + nbs:save 双向回传（用 new_file.nbs 验证真实重新解析并回复 nbs:saved，不回声 nbs:update）
+    modeSel.value = 'edit';
+    modeSel.dispatch('change', { target: modeSel });
+    check(saveBackBtn.hidden === false, 'Z18g1 HTTP 宿主编辑模式下显示「保存并同步回本工具」按钮');
+    const editedBytes = new Uint8Array(readFileSync(path.join(__dirname, 'new_file.nbs')));
+    const savedTargetVer = '1.20.4';
+    api.state.settings.targetVersion = savedTargetVer;
+    posted.length = 0;
+    context.dispatchWindow('message', {
+      origin: 'https://nbs.kemya.net',
+      source: fakeWin,
+      data: { type: 'nbs:save', data: editedBytes.slice().buffer, filename: 'edited_from_miau.nbs', revision: 7 },
+    });
+    const savedReply = posted.find(p => p.msg.type === 'nbs:saved' && p.msg.revision === 7);
+    const echoUpdate = posted.find(p => p.msg.type === 'nbs:update');
+    check(!!savedReply && !echoUpdate
+      && api.state.song.sourceFileName === 'edited_from_miau.nbs'
+      && api.state.song.songLength === 8
+      && api.state.settings.targetVersion === savedTargetVer,
+      'Z18g2 nbs:save 成功重新解析更新曲目、保留目标版本设置、回复 nbs:saved 且无回声 update');
+
+    // Z18h：超过 8MB 的 nbs:save 被拒绝并回复 nbs:save-error(too-large)
+    posted.length = 0;
+    const hugeBuf = new ArrayBuffer(8 * 1024 * 1024 + 16);
+    context.dispatchWindow('message', {
+      origin: 'https://nbs.kemya.net',
+      source: fakeWin,
+      data: { type: 'nbs:save', data: hugeBuf, filename: 'huge.nbs', revision: 8 },
+    });
+    const errReply = posted.find(p => p.msg.type === 'nbs:save-error' && p.msg.code === 'too-large');
+    check(!!errReply, 'Z18h 超过 8MB 的 nbs:save 被拒绝并返回 too-large 错误');
+
+    // Z18i：打开态换歌自动推送 nbs:update；关闭面板卸载 iframe
+    posted.length = 0;
+    const demoBytes2 = new Uint8Array(readFileSync(path.join(__dirname, 'demo_song.nbs')));
+    const demoSong2 = parseNBS(demoBytes2);
+    demoSong2.sourceFileName = 'demo_song.nbs';
+    context.onSongLoaded(demoSong2, demoBytes2);
+    const updMsg = posted.find(p => p.msg.type === 'nbs:update');
+    closeBtn.dispatch('click', {});
+    check(!!updMsg && panel.hidden === true && frame.src === 'about:blank' && !bridge.isOpen,
+      'Z18i 打开态换歌自动推送 nbs:update；关闭面板后卸载 iframe 释放资源');
+  } finally {
+    context.setTimeout = origSetTO;
+    context.clearTimeout = origClrTO;
+    context.location = origLoc;
+  }
+}
+
+// ---------- Z19（A3 BossBar + A6 循环 + B7 材料清单 BOM） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const cbL = documentStub.getElementById('listenerEnabled');
+  const cbB = documentStub.getElementById('listenerBossbar');
+  const cbLp = documentStub.getElementById('listenerLoop');
+  cbL.checked = true; cbL.dispatch('change', { target: cbL });
+  cbB.checked = true; cbB.dispatch('change', { target: cbB });
+  cbLp.checked = true; cbLp.dispatch('change', { target: cbLp });
+  const pl = api.buildStatePayload();
+  check(pl.settings.listener.enabled && pl.settings.listener.bossbar && pl.settings.listener.loop,
+    'Z19a 矿车监听 BossBar 与循环播放选项写入持久化载荷');
+  await context.generate();
+  const sfxZip = api.state.sfxZipBytes;
+  const zipMap = sfxZip ? api.readZip(sfxZip) : new Map();
+  const hasLoopFn = [...zipMap.keys()].some(k => k.endsWith('listener_loop.mcfunction'));
+  const startKey = [...zipMap.keys()].find(k => k.endsWith('listener_start.mcfunction'));
+  const startTxt = startKey ? new TextDecoder().decode(zipMap.get(startKey)) : '';
+  check(hasLoopFn && startTxt.includes('bossbar add nbs2sfx:progress'),
+    'Z19b 生成的数据包 zip 含 BossBar 指令与 listener_loop.mcfunction');
+  const bomPanel = documentStub.getElementById('bomPanel');
+  const bomWrap = documentStub.getElementById('bomTableWrap');
+  check(bomPanel.hidden === false && bomWrap.innerHTML.includes('音符盒') && bomWrap.innerHTML.includes('中继器'),
+    'Z19c 生成后材料清单（BOM）折叠表可见并列出音符盒与中继器');
+  // 复位监听子选项
+  cbB.checked = false; cbB.dispatch('change', { target: cbB });
+  cbLp.checked = false; cbLp.dispatch('change', { target: cbLp });
+  cbL.checked = false; cbL.dispatch('change', { target: cbL });
+}
+
+// ---------- Z20（3D 预览标签页懒加载 / 无 WebGL 降级 / 滑块与类别控件联动） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const tab2 = documentStub.getElementById('tabPreview2d');
+  const tab3 = documentStub.getElementById('tabPreview3d');
+  const w2 = documentStub.getElementById('preview2dWrap');
+  const w3 = documentStub.getElementById('preview3dWrap');
+  const fb = documentStub.getElementById('view3dFallback');
+  const cv3 = documentStub.getElementById('view3dCanvas');
+  check(api.voxel3d && api.voxel3d.mesh === null,
+    'Z20a 默认处于 2D 视图时 3D 网格懒加载未构建（mesh=null）');
+
+  // 切换到 3D 标签页：无头桩 getContext('webgl2'/'webgl') 返回 null → 平滑降级显示提示且不抛错
+  let threw = false;
+  try { tab3.dispatch('click', {}); } catch (e) { threw = true; }
+  check(!threw && w2.hidden === true && w3.hidden === false && fb.hidden === false && cv3.hidden === true && !api.voxel3d.supported,
+    'Z20b 无 WebGL 环境切到 3D 标签页平滑降级显示提示且不抛异常');
+
+  // 滑块与过滤开关同步到 voxel3d 状态
+  const xMin = documentStub.getElementById('v3dXMin');
+  const xMax = documentStub.getElementById('v3dXMax');
+  const yMax = documentStub.getElementById('v3dYMax');
+  const cat0 = documentStub.getElementById('v3dCat0');
+  const ghost = documentStub.getElementById('v3dGhostCheck');
+  xMin.value = '10'; xMax.value = '80'; yMax.value = '3';
+  xMin.dispatch('input', { target: xMin });
+  cat0.checked = false; cat0.dispatch('change', { target: cat0 });
+  ghost.checked = true; ghost.dispatch('change', { target: ghost });
+  check(api.voxel3d.clipXMin === 10 && api.voxel3d.clipXMax === 80 && api.voxel3d.clipYMax === 3
+    && api.voxel3d.catVisible[0] === false && api.voxel3d.ghostMode === true,
+    'Z20c 3D 工具栏 X 范围 / Y 剖切 / 类别显隐 / 幽灵模式状态同步准确');
+
+  // 切回 2D 视图
+  tab2.dispatch('click', {});
+  check(w2.hidden === false && w3.hidden === true, 'Z20d 切回 2D 投影标签页恢复三视图显示');
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);

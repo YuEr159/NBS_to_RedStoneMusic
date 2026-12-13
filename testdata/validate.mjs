@@ -176,7 +176,7 @@ function runE2E(nbsFile, { autoGroup = true, groups = null, groupStarts = null, 
   })();
   const starts = groupStarts || groups2.map((g, i) => ({ dz: i * 3 + 3, dy: 0 }));
   const s = {
-    buttonType: 'minecraft:oak_button', customInstrumentMap: new Map(),
+    customInstrumentMap: new Map(),
     ...(settings || {}),
   };
   // refLanes 与 UI 同构（{tracks, type, start, effects?, sfxParams?}）；缺省 type=independent；
@@ -2886,7 +2886,7 @@ try {
   } else console.log('PASS P5 交叉乘平手（均值相等）按 k 升定序（k1 先占 (24,0)、k0 占 (−24,0)）');
   // buildLayout 第 10 参 progress：产物与不传一致 + fraction 单调递增且末值 1
   const delays = computeDelays(20, 5);
-  const sP = { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map() };
+  const sP = { customInstrumentMap: new Map() };
   const base = buildLayout(mkSong(), [{ layers: [0] }], [{ dz: 3, dy: 0 }], delays, sP, { dz: 0, dy: 0 }, null, null, null);
   const fracs = [];
   const withP = buildLayout(mkSong(), [{ layers: [0] }], [{ dz: 3, dy: 0 }], delays, sP, { dz: 0, dy: 0 }, null, null, null,
@@ -2935,38 +2935,53 @@ try {
   } else console.log('PASS P10 ringPreset 非零 c0 偏移：圆心平移到 (5,−3)');
 }
 
-// ---------- L 矿车监听系统（2026-10-07，v3 让位设计） ----------
-// L1 buildListenerFunctions 纯函数（缺省 geom）：2 个 mcfunction、命令文本逐条、Java 语法要点（mount / execute as·at·run / distance=..N / ~ ~ ~）
-// L2 e2e：settings.listener.enabled → 2 CB（链头上方 yb+3/yb+4）位置/Command/auto + geometry.listener（含 geom 偏移自洽）
-//   + 让位几何（链 +Z 平移：行走行布局 z=0 恒空气、主链最低盒位列 z≥1）+ 主链结构位置
-// L3 零回归：未启用时 0 监听 CB、listener=null、网格尺寸不变（sy/sz 差 2 = 让位 + CB 两层）
-// L4 数据包 zip：listenerEnabled → 2 个 mcfunction 条目（1.21.11 function/ 与 1.19.4 functions/ 双目录名）+ 按布局 geom 的内容
-// L5 轨道 0 非原点（2026-10-08 可拖）：lane0=(0,4) 时监听让位仍保行走行空气、CB/geom 随 zc 平移；未监听无让位
-// 激活格 = 方案 A（用户定）：setblock 红石块于链头输入侧 (−1, yb+1, zc) = t=−1 区域（网格外）；CB 格占用守卫（cellFree）由只写空气格逻辑保证
+// ---------- L 矿车监听系统（2026-10-07 起；2026-12 升级按钮 + 多轨同步激活 + 16 格助跑 + 自动清理） ----------
+// L1 buildListenerFunctions 纯函数（缺省 geom）：5 个 mcfunction、命令文本逐条、Java 语法要点
+//   (scoreboard / execute positioned / forceload / Tags NBT / ride mount limit=1,sort=nearest / effect give / tp ~1 ~ ~ / setblock 多轨)
+// L2 e2e：settings.listener.enabled → 启动 CB (0,1+yOff,zOff-1) + 跟随 CB (0,2+yOff,zOff-1) + 石质按钮 (0,1+yOff,zOff)
+//   + geometry.xOffset=16 + geom 偏移与 targets 自洽 + 让位几何（行走行布局 y=0,z=0 恒空气）+ 主链起始于 x=16
+// L3 零回归：未启用时 0 监听 CB、listener=null、xOffset=0、网格尺寸无扩展（sx 差 16、sz 差 2）
+// L4 数据包 zip：listenerEnabled → 5 个 mcfunction 条目（1.21.11 function/ 与 1.19.4 functions/ 双目录名）+ 按布局 geom 的内容
+// L5 轨道 0 非原点 (0,4)：零平移（zc=0）、CB 固定 (-16,1..2,-1) 网格 (0,1..2,0)、按钮 (0,1,1)、targets dy=3/dz=1 自洽
+// L6 多轨同步触发 + 全负布局边界：3 条真实链均产 setblock 目标且对准各链 (xOff,yb+1,zc) 中继器；全负 (-5,-10) 仍包住按钮与 CB
 {
   const api = context.window.__NBS2SCHEMATIC;
-  const { buildListenerFunctions, LISTENER_TAG, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
-  // L1 纯函数断言（缺省 geom：按默认布局 yb=0/zc=2/zOffset=1 → 启动 CB 网格 (0,3,3) 推导）
+  const { buildListenerFunctions, LISTENER_TAG, LISTENER_BUTTON_STATE, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
+  // L1 纯函数断言（缺省 geom：5 个 function）
   const fns = buildListenerFunctions();
   const expStart = [
-    'summon minecraft:minecart ~-3 ~-3',
-    `tag @e[type=minecraft:minecart,distance=..8] add ${LISTENER_TAG}`,
-    `execute as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~ ~ ~ -90 0`,
-    `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
-    'effect @p minecraft:slow_falling 999999 0 true',
-    'setblock ~-1 ~-2 ~ minecraft:redstone_block',
+    'scoreboard objectives add nbs2sfx_tick dummy',
+    'scoreboard players set #t nbs2sfx_tick 0',
+    'forceload add ~ ~ ~15 ~3',
+    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
+    `summon minecraft:minecart ~ ~-1.5 ~1 {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
+    `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
+    'effect give @p minecraft:slow_falling 999999 0 true',
   ];
   const expFollow = [
-    `execute as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ^1 ^0 ^0`,
+    `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
+    `execute if score #t nbs2sfx_tick matches 15 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 1..35 as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
+    `execute if score #t nbs2sfx_tick matches 36.. run function ${SFX_NAMESPACE}:listener_stop`,
   ];
-  const nameStart = `data/${SFX_NAMESPACE}/function/listener_start.mcfunction`;
-  const nameFollow = `data/${SFX_NAMESPACE}/function/listener_follow.mcfunction`;
-  const l1ok = fns.length === 2
-    && fns[0].name === nameStart && JSON.stringify(fns[0].lines) === JSON.stringify(expStart)
-    && fns[1].name === nameFollow && JSON.stringify(fns[1].lines) === JSON.stringify(expFollow);
+  const expTrigger = ['setblock ~15 ~-1 ~3 minecraft:redstone_block'];
+  const expClear = ['setblock ~15 ~-1 ~3 minecraft:air'];
+  const expStop = [
+    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `function ${SFX_NAMESPACE}:listener_clear`,
+    'scoreboard players reset #t nbs2sfx_tick',
+    'effect clear @p minecraft:slow_falling',
+    'effect give @p minecraft:slow_falling 10 0 true',
+    'forceload remove ~ ~ ~15 ~3',
+  ];
+  const fnNames = ['listener_start', 'listener_follow', 'listener_trigger', 'listener_clear', 'listener_stop']
+    .map(k => `data/${SFX_NAMESPACE}/function/${k}.mcfunction`);
+  const expAll = [expStart, expFollow, expTrigger, expClear, expStop];
+  const l1ok = fns.length === 5 && fns.every((f, i) => f.name === fnNames[i] && JSON.stringify(f.lines) === JSON.stringify(expAll[i]));
   if (!l1ok) {
     console.log('FAIL L1 buildListenerFunctions：' + JSON.stringify(fns)); ok = false;
-  } else console.log('PASS L1 buildListenerFunctions 纯函数：2 文件 7 命令逐条一致（ride mount / execute as·at·run / distance=..N / setblock 输入侧激活（t=−1 区域））');
+  } else console.log('PASS L1 buildListenerFunctions 纯函数：5 文件 20 命令逐条一致（按钮触发 / 助跑 15t 触发 / tp ~1 ~ ~ / 曲终停止清理）');
 
   // L2/L3 e2e：同一 NBS，listener 开/关
   const nbs = makeNbs({ tempoTps: 20, songLength: 10, noteSpecs: [
@@ -2976,18 +2991,17 @@ try {
   ]});
   const tmpFile = 'synth_l.nbs';
   writeFileSync(path.join(__dirname, tmpFile), nbs);
-  const sOff = { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map() };
+  const sOff = { customInstrumentMap: new Map() };
   const sOn = { ...sOff, listener: { enabled: true } };
   const rOff = runE2E(tmpFile, { lane0: { dz: 0, dy: 0 }, settings: sOff });
   const rOn = runE2E(tmpFile, { lane0: { dz: 0, dy: 0 }, settings: sOn });
   try {
-    // L2 启用：2 CB（启动 impulse auto=false + 跟随 repeating auto=true），位置 = 轨道 0 链头中继器
-    //   上方 2 格 (0, yb+3, zc) 与正上方 1 格（避开顶层导轨 yb+2）；Command = function nbs2sfx:listener_start / listener_follow；
-    //   geometry.listener 齐备；让位几何：行走行（网格 z=zOffset，布局原点行）沿 +X 恒空气、主链最低盒位列 z≥1；
-    //   geom 偏移与网格坐标自洽（summon 目标 = 网格 (0,yOffset,zOffset) = 布局原点，setblock 目标 = 链头输入侧）
+    // L2 启用：2 CB（(-16,1,-1)/(-16,2,-1) → 网格 (0,yOff+1,zOff-1)/(0,yOff+2,zOff-1)）+ 石质按钮 (0,yOff+1,zOff)
     const rail = rOn.result.chains.find(c => c.isDefaultRail);
     const gOff = rOn.result.geometry;
-    const startExp = { x: 0, y: rail.yb + 3 + gOff.yOffset, z: rail.zc + gOff.zOffset };
+    const startExp = { x: 0, y: 1 + gOff.yOffset, z: gOff.zOffset - 1 };
+    const followExp = { x: 0, y: 2 + gOff.yOffset, z: gOff.zOffset - 1 };
+    const btnExp = { x: 0, y: 1 + gOff.yOffset, z: gOff.zOffset };
     const tEs = rOn.result.tileEntities.filter(te => te.id === 'minecraft:command_block');
     const teStart = tEs.find(te => te.Command === `function ${SFX_NAMESPACE}:listener_start`);
     const teFollow = tEs.find(te => te.Command === `function ${SFX_NAMESPACE}:listener_follow`);
@@ -2995,75 +3009,78 @@ try {
     if (!teStart || !teFollow) {
       console.log(`FAIL L2 未找到监听 CB：${JSON.stringify(tEs)}`); ok = false;
     } else {
-      const posOk = teStart.x === startExp.x && teStart.y === startExp.y && teStart.z === startExp.z
-        && teFollow.x === teStart.x && teFollow.y === teStart.y + 1 && teFollow.z === teStart.z;
+      const posOk = gOff.xOffset === 16
+        && teStart.x === startExp.x && teStart.y === startExp.y && teStart.z === startExp.z
+        && teFollow.x === followExp.x && teFollow.y === followExp.y && teFollow.z === followExp.z;
       const autoOk = teStart.auto === false && teFollow.auto === true;
       const stateOk = teStart.state === SFX_CB_STATE && teFollow.state === SFX_CB_STATE;
-      // 网格内 CB 所在格方块 = 命令方块状态
-      const cellAt = (te) => rOn.result.grid.data[(te.y * rOn.result.grid.sz + te.z) * rOn.result.grid.sx + te.x];
-      const cbId = rOn.result.grid.stateIds.get(SFX_CB_STATE);
-      const cellOk = cbId === cellAt(teStart) && cbId === cellAt(teFollow);
-      const geoOk = geo && geo.start.x === teStart.x && geo.start.y === teStart.y && geo.start.z === teStart.z
-        && geo.follow.y === teFollow.y && geo.start.placed === true && geo.follow.placed === true;
-      // geom 偏移自洽：summon = 启动 CB + (0,yOffset,zOffset) = 网格 (0,yOffset,zOffset)（布局原点）；
-      //   setblock y = 链头中继器层 yb+1（红石块强充能输入端）
-      const geomOk = geo && geo.geom
-        && geo.geom.summonDy + teStart.y === gOff.yOffset
-        && geo.geom.summonDz + teStart.z === gOff.zOffset
-        && geo.geom.setblockDy + teStart.y === rail.yb + 1 + gOff.yOffset;
-      // 让位几何（方案 A，2026-10-07 用户定：主链让位、矿车在布局原点行走）：
-      //   ① 行走行（网格 z=zOffset，布局原点行 z=0）沿 +X 恒空气（矿车沿 +X 不碰撞）；
-      //   ② 主链最低盒位列（第 3 位 zc−1）网格 z ≥ zOffset+1（平移 shift = max(0, 2−minZc)）；
-      //   ③ 主链结构位置正确：底座雪块/链头中继器在 (0, yb, yb+1, zc+zOffset)、顶层导轨雪块在 (1, yb+2, zc+zOffset)
       const gr = rOn.result.grid;
-      const mainZ = rail.zc + gOff.zOffset;              // 主位（底座/信号/导轨同列）
-      const minBoxZ = rail.zc - 1 + gOff.zOffset;        // 第 3 盒位（主链最低 z）
+      const cellAt = (p) => gr.data[(p.y * gr.sz + p.z) * gr.sx + p.x];
+      const cbId = gr.stateIds.get(SFX_CB_STATE);
+      const btnId = gr.stateIds.get(LISTENER_BUTTON_STATE);
+      const cellOk = cbId === cellAt(teStart) && cbId === cellAt(teFollow) && btnId !== undefined && btnId === cellAt(btnExp);
+      const geoOk = geo && geo.start.x === teStart.x && geo.start.y === teStart.y && geo.start.z === teStart.z
+        && geo.follow.x === teFollow.x && geo.follow.y === teFollow.y && geo.follow.z === teFollow.z
+        && geo.button && geo.button.x === btnExp.x && geo.button.y === btnExp.y && geo.button.z === btnExp.z
+        && geo.start.placed === true && geo.follow.placed === true && geo.button.placed === true;
+      const realChainsL2 = rOn.result.chains.filter(c => !c.isRefLane);
+      const geomOk = geo && geo.geom
+        && geo.geom.summonDx === 0 && geo.geom.summonDy === -1.5 && geo.geom.summonDz === 1
+        && geo.geom.endTick === gOff.xMax + 35
+        && geo.geom.targets.length === realChainsL2.length
+        && realChainsL2.every((c, idx) => {
+          const tg = geo.geom.targets[idx];
+          return tg.dx + teFollow.x === gOff.xOffset - 1
+            && tg.dy + teFollow.y === c.yb + 1 + gOff.yOffset
+            && tg.dz + teFollow.z === c.zc + gOff.zOffset;
+        });
+      const mainZ = rail.zc + gOff.zOffset;
+      const minBoxZ = rail.zc - 1 + gOff.zOffset;
       const baseY = rail.yb + gOff.yOffset, sigY = rail.yb + 1 + gOff.yOffset, railY = rail.yb + 2 + gOff.yOffset;
       let walkOk = true;
       if (minBoxZ < gOff.zOffset + 1) {
         console.log(`FAIL L2 让位：主链最低盒位列 z=${minBoxZ} < ${gOff.zOffset + 1}（应 +Z 平移让位）`); ok = false; walkOk = false;
       }
       for (let x = 0; x < gr.sx; x++) {
-        if (gr.data[gr.idx(x, 0, gOff.zOffset)] !== 0) { console.log(`FAIL L2 行走行：x=${x} z=${gOff.zOffset}（布局 z=0）非空气（矿车将碰撞）`); ok = false; walkOk = false; break; }
+        if (gr.data[gr.idx(x, gOff.yOffset, gOff.zOffset)] !== 0) { console.log(`FAIL L2 行走行：x=${x} z=${gOff.zOffset}（布局 z=0）非空气（矿车将碰撞）`); ok = false; walkOk = false; break; }
       }
-      const mainOk = gr.data[gr.idx(0, baseY, mainZ)] !== 0   // t=0 雪块底座
-        && gr.data[gr.idx(0, sigY, mainZ)] !== 0              // 链头中继器
-        && gr.data[gr.idx(1, railY, mainZ)] !== 0;            // 顶层导轨雪块（x=1，避开 x%32 蛙灯相位）
+      const mainOk = gr.data[gr.idx(gOff.xOffset, baseY, mainZ)] !== 0
+        && gr.data[gr.idx(gOff.xOffset, sigY, mainZ)] !== 0
+        && gr.data[gr.idx(gOff.xOffset + 1, railY, mainZ)] !== 0;
       if (!(posOk && autoOk && stateOk && cellOk && geoOk && geomOk && walkOk && mainOk)) {
-        console.log(`FAIL L2 监听 CB：pos=${posOk} auto=${autoOk} state=${stateOk} cell=${cellOk} geo=${geoOk} geom=${geomOk} walk=${walkOk} main=${mainOk}；start=${JSON.stringify(teStart)} follow=${JSON.stringify(teFollow)} geo=${JSON.stringify(geo)}`); ok = false;
-      } else console.log('PASS L2 listener 启用：2 CB（链头上方 yb+3/yb+4）、Command/auto/state/所在格/geometry 全对；geom 偏移自洽；行走行（布局 z=0）恒空气、主链最低盒位列 z≥1（矿车不碰撞）');
+        console.log(`FAIL L2 监听 CB/按钮：pos=${posOk} auto=${autoOk} state=${stateOk} cell=${cellOk} geo=${geoOk} geom=${geomOk} walk=${walkOk} main=${mainOk}；start=${JSON.stringify(teStart)} follow=${JSON.stringify(teFollow)} geo=${JSON.stringify(geo)}`); ok = false;
+      } else console.log('PASS L2 listener 启用：2 CB（(-16,1/-16,2,-1)）+ 石质按钮（(-16,1,0)）/Command/auto/所在格/geometry 全对；geom 偏移自洽；行走行（y=0,z=0）恒空气、主链起始于 x=16');
     }
-    // L3 零回归：未启用 → 0 命令方块、listener=null、网格尺寸比启用时 y/z 向各小 2（+Z 让位平移 2 行 + CB 两层）
+    // L3 零回归：未启用 → 0 命令方块、listener=null、xOffset=0、网格 sx 差 16（助跑区）、sy 不变、sz 差 2（+Z 让位）
     if (rOff.result.tileEntities.length !== 0) {
       console.log(`FAIL L3 零回归：未启用时 TE=${rOff.result.tileEntities.length} ≠ 0`); ok = false;
-    } else if (rOn.result.grid.sx !== rOff.result.grid.sx || rOn.result.grid.sy !== rOff.result.grid.sy + 2
+    } else if (rOff.result.geometry.xOffset !== 0
+      || rOn.result.grid.sx !== rOff.result.grid.sx + 16
+      || rOn.result.grid.sy !== rOff.result.grid.sy
       || rOn.result.grid.sz !== rOff.result.grid.sz + 2) {
-      console.log(`FAIL L3 网格尺寸：on sy=${rOn.result.grid.sy}/sz=${rOn.result.grid.sz} off sy=${rOff.result.grid.sy}/sz=${rOff.result.grid.sz}（期望 on = off + 2：链 +Z 让位 + CB 两层）`); ok = false;
+      console.log(`FAIL L3 网格尺寸：on=(${rOn.result.grid.sx},${rOn.result.grid.sy},${rOn.result.grid.sz}) off=(${rOff.result.grid.sx},${rOff.result.grid.sy},${rOff.result.grid.sz}) xOff=${rOn.result.geometry.xOffset}`); ok = false;
     } else if (!(rOff.result.geometry.listener === null && rOn.result.geometry.listener !== null)) {
       console.log('FAIL L3 geometry.listener：off 应为 null，on 应非 null'); ok = false;
     } else if (rOn.result.stats.commandBlocks !== 2 || rOff.result.stats.commandBlocks !== 0) {
       console.log(`FAIL L3 stats.commandBlocks：on=${rOn.result.stats.commandBlocks} off=${rOff.result.stats.commandBlocks}（期望 2/0）`); ok = false;
-    } else console.log('PASS L3 零回归护栏：未启用 0 CB/0 TE/listener=null、无 +Z 让位（sy/sz 差 2）');
-    // L4 数据包：listenerEnabled → 2 个 mcfunction 条目（目录名随目标版本），文件内容 = 按 geometry.listener.geom
-    //   生成的 listener_start 逐字（summon/setblock 偏移随布局：本场景 geom = {summonDy:−3, summonDz:−2, setblockDy:−2}）
+    } else console.log('PASS L3 零回归护栏：未启用 0 CB/0 TE/listener=null/xOffset=0、无助跑无让位（sx 差 16 / sy 不变 / sz 差 2）');
+    // L4 数据包：listenerEnabled → 5 个 mcfunction 条目（1 mcmeta + 5 listener = 6），目录名随版本、内容与 geom 逐字一致
     const zipOn = buildSfxDatapackZip(rOn.song, new Map(), '1.21.11', rOn.result.sfxTickList, null, true, rOn.result.geometry.listener.geom);
-    if (zipOn.fileCount !== 3) {
-      console.log(`FAIL L4 zip 条目 ${zipOn.fileCount} ≠ 3（1 mcmeta + 2 listener function）`); ok = false;
+    if (zipOn.fileCount !== 6) {
+      console.log(`FAIL L4 zip 条目 ${zipOn.fileCount} ≠ 6（1 mcmeta + 5 listener function）`); ok = false;
     } else {
       const txt = new TextDecoder().decode(zipOn.bytes);
-      const geomStart = buildListenerFunctions('function', rOn.result.geometry.listener.geom)[0].lines;
-      const startTxt = geomStart.join('\n') + '\n';
-      const followTxt = expFollow.join('\n') + '\n';
-      const hasBoth = txt.includes('function/listener_start.mcfunction') && txt.includes('function/listener_follow.mcfunction');
-      const contentOk = txt.includes(startTxt) && txt.includes(followTxt);
+      const geomFns = buildListenerFunctions('function', rOn.result.geometry.listener.geom);
+      const hasAll = geomFns.every(f => txt.includes(f.name) && txt.includes(f.lines.join('\n') + '\n'));
       // 1.19.4 旧目录名 functions/
       const zipOld = buildSfxDatapackZip(rOn.song, new Map(), '1.19.4', rOn.result.sfxTickList, null, true, rOn.result.geometry.listener.geom);
       const txtOld = new TextDecoder().decode(zipOld.bytes);
-      const oldDirOk = txtOld.includes(`data/${SFX_NAMESPACE}/functions/listener_start.mcfunction`)
-        && !txtOld.includes(`data/${SFX_NAMESPACE}/function/listener_start.mcfunction`);
-      if (!(hasBoth && contentOk && zipOld.fileCount === 3 && oldDirOk)) {
-        console.log(`FAIL L4 zip：hasBoth=${hasBoth} contentOk=${contentOk} oldDir=${oldDirOk}；start=${JSON.stringify(geomStart)}`); ok = false;
-      } else console.log('PASS L4 数据包 zip：listener 启用 → 2 mcfunction（1.21.11 function/ 与 1.19.4 functions/ 双目录名），内容与按布局 geom 生成逐字一致');
+      const oldDirOk = buildListenerFunctions('functions', rOn.result.geometry.listener.geom)
+        .every(f => txtOld.includes(f.name))
+        && !txtOld.includes(`data/${SFX_NAMESPACE}/function/listener_`);
+      if (!(hasAll && zipOld.fileCount === 6 && oldDirOk)) {
+        console.log(`FAIL L4 zip：hasAll=${hasAll} oldFiles=${zipOld.fileCount} oldDir=${oldDirOk}`); ok = false;
+      } else console.log('PASS L4 数据包 zip：listener 启用 → 5 mcfunction（1.21.11 function/ 与 1.19.4 functions/ 双目录名），内容与按布局 geom 生成逐字一致');
       // L4b 未启用 → 无 listener 条目
       const zipOff = buildSfxDatapackZip(rOn.song, new Map(), '1.21.11', rOn.result.sfxTickList, null, false);
       const txtOff = new TextDecoder().decode(zipOff.bytes);
@@ -3071,30 +3088,87 @@ try {
         console.log(`FAIL L4b 未启用 zip：条目=${zipOff.fileCount} 含listener=${txtOff.includes('listener_')}`); ok = false;
       } else console.log('PASS L4b 未启用零回归：zip 仅 pack.mcmeta、无 listener 条目');
     }
-    // L5 轨道 0 非原点（2026-10-08 可拖；2026-11-08 三维判定后期望更新）：lane0=(dz=0, dy=4)
-    //   → 行走行是布局 (x,0,0) 一条线，链方块在 y=4…6（CB 在 y=7/8）→ **不占用行走行 → 零平移**（zc 保持 0）；
-    //   CB 随 yb 抬高至 (0,7,1)（z=zc+zOffset=0+1）；geom 按实际布局算出（summonDy=−7、summonDz=0、setblockDy=−2）；
-    //   行走行（布局 y=0、z=0 → 网格 y=0、z=zOffset）恒空气
+    // L5 轨道 0 非原点（lane0=(dz=0, dy=4)）：抬高不占行走行 → 零平移（zc=0）、CB 在 (-16,1..2,-1) 网格 (0,1..2,0)、
+    //   按钮网格 (0,1,1)、targets[0]=(15,3,1) 精确对准 (-1, yb+1=5, zc=0)→网格 (15,5,1)、行走行 (x,0,1) 恒空气
     const rOn2 = runE2E(tmpFile, { lane0: { dz: 0, dy: 4 }, settings: sOn });
     const rOff2 = runE2E(tmpFile, { lane0: { dz: 0, dy: 4 }, settings: sOff });
     const rail2 = rOn2.result.chains.find(c => c.isDefaultRail);
     const g2 = rOn2.result.geometry, gr2 = rOn2.result.grid;
     const teStart2 = rOn2.result.tileEntities.find(te => te.Command === `function ${SFX_NAMESPACE}:listener_start`);
+    const teFollow2 = rOn2.result.tileEntities.find(te => te.Command === `function ${SFX_NAMESPACE}:listener_follow`);
+    const btn2 = g2.listener && g2.listener.button;
     const geom2 = g2.listener && g2.listener.geom;
+    const t20 = geom2 && geom2.targets && geom2.targets[0];
     const walk2Ok = rail2.zc === 0 && rail2.yb === 4
-      && teStart2 && teStart2.x === 0 && teStart2.y === 7 && teStart2.z === 1   // 抬高 4、零平移：CB 网格 (0,7,1)
-      && geom2 && geom2.summonDy === -7 && geom2.summonDz === 0 && geom2.setblockDy === -2
-      && geom2.summonDy + teStart2.y === g2.yOffset
-      && geom2.summonDz + teStart2.z === g2.zOffset
-      && geom2.setblockDy + teStart2.y === rail2.yb + 1 + g2.yOffset
+      && g2.xOffset === 16
+      && teStart2 && teStart2.x === 0 && teStart2.y === 1 && teStart2.z === 0
+      && teFollow2 && teFollow2.x === 0 && teFollow2.y === 2 && teFollow2.z === 0
+      && btn2 && btn2.placed && btn2.x === 0 && btn2.y === 1 && btn2.z === 1
+      && gr2.data[gr2.idx(0, 1, 1)] === gr2.stateIds.get(LISTENER_BUTTON_STATE)
+      && geom2 && geom2.summonDx === 0 && geom2.summonDy === -1.5 && geom2.summonDz === 1
+      && t20 && t20.dx === 15 && t20.dy === 3 && t20.dz === 1
+      && t20.dx + teFollow2.x === 15 && t20.dy + teFollow2.y === rail2.yb + 1 + g2.yOffset && t20.dz + teFollow2.z === rail2.zc + g2.zOffset
       && rOff2.result.geometry.listener === null && rOff2.result.chains.find(c => c.isDefaultRail).zc === 0;
     let walkRow2Ok = true;
     for (let x = 0; x < gr2.sx; x++) {
-      if (gr2.data[gr2.idx(x, 0, g2.zOffset)] !== 0) { console.log(`FAIL L5 行走行：x=${x} z=${g2.zOffset}（布局 z=0）非空气`); ok = false; walkRow2Ok = false; break; }
+      if (gr2.data[gr2.idx(x, g2.yOffset, g2.zOffset)] !== 0) { console.log(`FAIL L5 行走行：x=${x} z=${g2.zOffset}（布局 z=0）非空气`); ok = false; walkRow2Ok = false; break; }
     }
     if (!(walk2Ok && walkRow2Ok)) {
       console.log(`FAIL L5 轨道 0 非原点 (0,4)+监听：zc=${rail2 && rail2.zc} yb=${rail2 && rail2.yb} cb=${JSON.stringify(teStart2)} geom=${JSON.stringify(geom2)}`); ok = false;
-    } else console.log('PASS L5 轨道 0 非原点 (0,4)：抬高不占行走行 → 零平移（zc=0）、CB 网格 (0,7,1)、geom 自洽（−7/0/−2）、行走行恒空气；未监听时零让位（zc=0、listener=null）');
+    } else console.log('PASS L5 轨道 0 非原点 (0,4)：抬高不占行走行 → 零平移（zc=0）、CB 网格 (0,1..2,0)、按钮 (0,1,1)、target=(15,3,1)、行走行恒空气');
+
+    // L6 多轨同步触发 + 全负布局边界：
+    //   ① 3 条真实链（轨道 0 + 两普通车道含负起点）→ trigger/clear 各含 3 条 setblock，精确对准每条链 (xOff-1, yb+1+yOff, zc+zOff)
+    const nbsM = makeNbs({ tempoTps: 20, songLength: 4, layers: 2, noteSpecs: [
+      { tick: 0, layer: 0, instrument: 0, key: 45 },
+      { tick: 0, layer: 1, instrument: 1, key: 50 },
+    ]});
+    const tmpM = 'synth_l6.nbs';
+    writeFileSync(path.join(__dirname, tmpM), nbsM);
+    try {
+      const rM = runE2E(tmpM, { lane0: { dz: 0, dy: 0 }, groups: [{ layers: [0] }, { layers: [1] }], groupStarts: [{ dz: 4, dy: 2 }, { dz: -6, dy: -2 }], settings: sOn });
+      const gM = rM.result.geometry, grM = rM.result.grid;
+      const realM = rM.result.chains.filter(c => !c.isRefLane);
+      const followM = gM.listener.follow;
+      const fnsM = buildListenerFunctions('function', gM.listener.geom);
+      const startLinesM = fnsM.find(f => f.name.endsWith('listener_start.mcfunction')).lines;
+      const stopLinesM = fnsM.find(f => f.name.endsWith('listener_stop.mcfunction')).lines;
+      const trigLines = fnsM.find(f => f.name.endsWith('listener_trigger.mcfunction')).lines;
+      const clearLines = fnsM.find(f => f.name.endsWith('listener_clear.mcfunction')).lines;
+      const minDzM = Math.min(0, ...gM.listener.geom.targets.map(t => t.dz));
+      const maxDzM = Math.max(0, ...gM.listener.geom.targets.map(t => t.dz));
+      const maxDxM = Math.max(0, ...gM.listener.geom.targets.map(t => t.dx));
+      const relStr = (n) => (n === 0 ? '~' : `~${n}`);
+      const expFlRangeM = `${relStr(0)} ${relStr(minDzM)} ${relStr(maxDxM)} ${relStr(maxDzM)}`;
+      const flRangeOk = startLinesM.includes(`forceload add ${expFlRangeM}`)
+        && stopLinesM.includes(`forceload remove ${expFlRangeM}`)
+        && startLinesM.indexOf(`forceload add ${expFlRangeM}`) < startLinesM.findIndex(l => l.includes('listener_clear'));
+      const targetsMatchAllChains = realM.length === 3
+        && flRangeOk
+        && gM.listener.geom.targets.length === 3
+        && trigLines.length === 3 && clearLines.length === 3
+        && trigLines.every(l => l.endsWith(' minecraft:redstone_block'))
+        && clearLines.every(l => l.endsWith(' minecraft:air'))
+        && realM.every((c, idx) => {
+          const tg = gM.listener.geom.targets[idx];
+          const gx = tg.dx + followM.x, gy = tg.dy + followM.y, gz = tg.dz + followM.z;
+          const headId = grM.data[grM.idx(gM.xOffset, c.yb + 1 + gM.yOffset, c.zc + gM.zOffset)];
+          const headSt = [...grM.stateIds.entries()].find(([, v]) => v === headId)[0];
+          return gx === gM.xOffset - 1 && gy === c.yb + 1 + gM.yOffset && gz === c.zc + gM.zOffset
+            && headSt.startsWith('minecraft:repeater[facing=west');
+        });
+      // ② 全负边界：仅轨道 0 (-10, -5)（不命中行走行）→ sz 仍覆盖 zOff（按钮）、sy 仍覆盖 yOff+2（跟随 CB）
+      const rNeg = runE2E(tmpFile, { lane0: { dz: -10, dy: -5 }, settings: sOn });
+      const gN = rNeg.result.geometry, lN = gN.listener;
+      const negOk = gN.yOffset === 5 && gN.zOffset === 11
+        && lN && lN.start.placed && lN.follow.placed && lN.button.placed
+        && lN.follow.y < rNeg.result.grid.sy && lN.button.z < rNeg.result.grid.sz;
+      if (!(targetsMatchAllChains && negOk)) {
+        console.log(`FAIL L6 多轨/全负：multi=${targetsMatchAllChains} neg=${negOk} targets=${JSON.stringify(gM.listener.geom.targets)} negL=${JSON.stringify(lN)}`); ok = false;
+      } else console.log('PASS L6 多轨同步与全负边界：3 条链均生成独立 setblock 靶点并严格贴合各链头中继器输入端；全负 (-10,-5) 按钮与 CB 均在网格内');
+    } finally {
+      try { rmSync(path.join(__dirname, tmpM)); } catch {}
+    }
   } finally {
     try { rmSync(path.join(__dirname, tmpFile)); } catch {}
   }
@@ -3185,7 +3259,7 @@ try {
   ]});
   const tmpFile = 'synth_v.nbs';
   writeFileSync(path.join(__dirname, tmpFile), nbs);
-  const sV = { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map(), listener: { enabled: true } };
+  const sV = { customInstrumentMap: new Map(), listener: { enabled: true } };
   const l0V = { dz: 0, dy: 0 };
   const rV = runE2E(tmpFile, { lane0: l0V, groups: [{ layers: [0], volRestore: true }], groupStarts: [{ dz: 6, dy: 0 }], settings: sV });
   try {
@@ -3194,6 +3268,7 @@ try {
     const entry = gV.volRestore && gV.volRestore[0];
     const g0A = volRestoreGain(8, 0); // 锚点 8（全局让位 shift=2：车道 dz=6 → 8）→ g0 = 1−√65/48
     // zLine=12 → 正侧分支可达 [max(12−15,1)=1, 27] → zLo=1 → zExtra=0、zOffset=1；zHi=27 → sz=29；主位网格 13
+    const xoV = gV.xOffset;
     const mainZ = entry && entry.zLine + gV.zOffset;
     const idWire = grV.stateIds.get('minecraft:redstone_wire');
     const stOf = (x, y, z) => { const id = grV.data[grV.idx(x, y, z)]; return id === 0 ? null : [...grV.stateIds.entries()].find(([, v]) => v === id)[0]; };
@@ -3206,19 +3281,19 @@ try {
     if (!v2coreOk) {
       console.log(`FAIL V2 主链重定位：entry=${JSON.stringify(entry)} chV.zc=${chV && chV.zc} zOff=${gV.zOffset} sz=${grV.sz}`); ok = false;
     } else console.log('PASS V2 主链重定位：锚点 zc=8 → zLine=12（中位数 12.014 取整，span 8.0≤30）、g0=1−√65/48、zOffset=1、sz=29、geometry.volRestore 齐备');
-    // t0 v=100 → dz=−4 末端 z=8（网格 9）：主位粉 (1,1,13) + 分支粉 z=11..9 网格 12..10 + 末端盒 (1,*,9)
-    const t0ok = grV.data[grV.idx(1, 1, mainZ)] === idWire
-      && [10, 11, 12].every(z => grV.data[grV.idx(1, 1, z)] === idWire)
-      && boxAt(1, 9) && stOf(1, 0, 9) === 'minecraft:snow_block'
-      && grV.data[grV.idx(1, 1, 8)] === 0;
+    // t0 v=100 → dz=−4 末端 z=8（网格 9）：主位粉 + 分支粉 z=11..9 网格 12..10 + 末端盒
+    const t0ok = grV.data[grV.idx(1 + xoV, 1, mainZ)] === idWire
+      && [10, 11, 12].every(z => grV.data[grV.idx(1 + xoV, 1, z)] === idWire)
+      && boxAt(1 + xoV, 9) && stOf(1 + xoV, 0, 9) === 'minecraft:snow_block'
+      && grV.data[grV.idx(1 + xoV, 1, 8)] === 0;
     // t1/t3 v=90 → dz=0 盒在主位（网格 13）：note=key−33=8 / 10
-    const t1ok = stOf(3, 1, mainZ) === 'minecraft:note_block[instrument=harp,note=8,powered=false]' && stOf(3, 0, mainZ) === 'minecraft:snow_block';
-    const t3ok = stOf(7, 1, mainZ) === 'minecraft:note_block[instrument=harp,note=10,powered=false]';
-    // t2 v=80 → dz=+4 末端 z=16（网格 17）：主位粉 (5,1,13) + 分支粉 z=13..15 网格 14..16 + 末端盒 (5,*,17)
-    const t2ok = grV.data[grV.idx(5, 1, mainZ)] === idWire
-      && [14, 15, 16].every(z => grV.data[grV.idx(5, 1, z)] === idWire)
-      && boxAt(5, 17) && stOf(5, 0, 17) === 'minecraft:snow_block'
-      && grV.data[grV.idx(5, 1, 18)] === 0;
+    const t1ok = stOf(3 + xoV, 1, mainZ) === 'minecraft:note_block[instrument=harp,note=8,powered=false]' && stOf(3 + xoV, 0, mainZ) === 'minecraft:snow_block';
+    const t3ok = stOf(7 + xoV, 1, mainZ) === 'minecraft:note_block[instrument=harp,note=10,powered=false]';
+    // t2 v=80 → dz=+4 末端 z=16（网格 17）：主位粉 + 分支粉 z=13..15 网格 14..16 + 末端盒
+    const t2ok = grV.data[grV.idx(5 + xoV, 1, mainZ)] === idWire
+      && [14, 15, 16].every(z => grV.data[grV.idx(5 + xoV, 1, z)] === idWire)
+      && boxAt(5 + xoV, 17) && stOf(5 + xoV, 0, 17) === 'minecraft:snow_block'
+      && grV.data[grV.idx(5 + xoV, 1, 18)] === 0;
     if (!(t0ok && t1ok && t2ok && t3ok)) {
       console.log(`FAIL V2 放置：t0=${t0ok} t1=${t1ok} t2=${t2ok} t3=${t3ok} mainZ=${mainZ}`); ok = false;
     } else console.log('PASS V2 放置：v=100 → 分支粉 z=11..9 + 末端盒 z=8；v=90 → 盒在主位（dz=0）；v=80 → 分支粉 z=13..15 + 末端盒 z=16');
@@ -3304,19 +3379,20 @@ try {
     });
     try {
       const gr4 = rV4.result.grid; // zOff=1 → A 主位网格 19、B 三槽盒网格 14/15/16
+      const xo4 = rV4.result.geometry.xOffset;
       const st4 = rV4.result.stats;
       const e4 = rV4.result.geometry.volRestore[0];
       const stOf4 = (x, y, z) => { const id = gr4.data[gr4.idx(x, y, z)]; return id === 0 ? null : [...gr4.stateIds.entries()].find(([, v]) => v === id)[0]; };
       const a4drop = e4.zLine === 18 && e4.clampedTo100 === false
         && st4.discardedDetails.filter(d => d.includes('音量还原分支格') && d.includes('被占用，丢弃')).length === 1
         && st4.discardedDetails.some(d => d.includes('z=8') && d.includes('被占用'));
-      // A t0 分支整体未放置：末端盒位 (1,1,8) 网格 9 为空、分支格 (1,1,16) 网格 17 为空（B 盒在网格 15）
-      const aDropOk = stOf4(1, 1, 9) === null && stOf4(1, 1, 17) === null;
-      // A t1 v=50 → 分支 z=19..27 网格 20..28 + 末端盒 (3,1,28) 网格 29（note=key41−33=8）
-      const aT1ok = stOf4(3, 1, 29) === 'minecraft:note_block[instrument=harp,note=8,powered=false]'
-        && [20, 21, 22, 23, 24, 25, 26, 27, 28].every(z => gr4.data[gr4.idx(3, 1, z)] === gr4.stateIds.get('minecraft:redstone_wire'));
+      // A t0 分支整体未放置：末端盒位 (1+xo4,1,8) 网格 9 为空、分支格 (1+xo4,1,16) 网格 17 为空（B 盒在网格 15）
+      const aDropOk = stOf4(1 + xo4, 1, 9) === null && stOf4(1 + xo4, 1, 17) === null;
+      // A t1 v=50 → 分支 z=19..27 网格 20..28 + 末端盒 (3+xo4,1,28) 网格 29（note=key41−33=8）
+      const aT1ok = stOf4(3 + xo4, 1, 29) === 'minecraft:note_block[instrument=harp,note=8,powered=false]'
+        && [20, 21, 22, 23, 24, 25, 26, 27, 28].every(z => gr4.data[gr4.idx(3 + xo4, 1, z)] === gr4.stateIds.get('minecraft:redstone_wire'));
       // B 三槽盒未被覆盖：网格 14/15/16 均 note_block（slot2 z=13→14、主位 z=14→15、slot1 z=15→16）
-      const bSlots = [14, 15, 16].map(z => stOf4(1, 1, z) || '');
+      const bSlots = [14, 15, 16].map(z => stOf4(1 + xo4, 1, z) || '');
       const bCok = bSlots.every(s => s.startsWith('minecraft:note_block'))
         && st4.noteBlocks === 4 && st4.volRestoreNotes === 1 && st4.notesDiscarded === 1; // A 1 盒 + B 3 盒
       const v4ok = a4drop && aDropOk && aT1ok && bCok;
@@ -3522,7 +3598,7 @@ try {
   const tmpW = 'synth_w.nbs';
   writeFileSync(path.join(__dirname, tmpW), nbsW);
   try {
-    const sW = { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map(), listener: { enabled: true } };
+    const sW = { customInstrumentMap: new Map(), listener: { enabled: true } };
     const rW = runE2E(tmpW, { lane0: { dz: 6, dy: 0 }, groups: [{ layers: [0], volRestore: true }], groupStarts: [{ dz: 8, dy: 0 }], settings: sW });
     const grW = rW.result.grid, zoW = rW.result.geometry.zOffset;
     const idWireW = grW.stateIds.get('minecraft:redstone_wire');
@@ -3563,6 +3639,249 @@ try {
   const x2Ok = !bdX2.warn && bdX2.text.includes('无冲突');
   if (!x2Ok) { console.log(`FAIL X2 无冲突徽章："${bdX2.text}"`); ok = false; }
   else console.log(`PASS X2 无冲突徽章："${bdX2.text}"`);
+}
+
+// ---------- Y：P0-P2 优化 + MiauNoteBlock 嵌入协议单测 ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const {
+    packBlockStates, decodePacked, escHtml,
+    buildMinecartRpMcmeta, buildMinecartRpZip, readZip,
+    formatPreviewBlock, buildAudioPreviewEvents,
+    buildMiauEmbedUrl, MIAU_PRIMARY_ORIGIN, MIAU_BACKUP_ORIGIN,
+  } = api;
+
+  // Y1：packBlockStates 32位累加版与 BigInt 参考实现逐位等价（覆盖 2/3/5/7/9/13 bit 跨 64-bit 边界）+ decodePacked 返回 Uint16Array
+  function refPackBigInt(ids, paletteSize) {
+    const bits = Math.max(2, Math.ceil(Math.log2(Math.max(2, paletteSize))));
+    const totalBits = ids.length * bits;
+    const longCount = Math.ceil(totalBits / 64);
+    const longs = new BigInt64Array(longCount);
+    const mask = (1n << BigInt(bits)) - 1n;
+    for (let i = 0; i < ids.length; i++) {
+      const bitPos = i * bits;
+      const word = bitPos >> 6;
+      const off = BigInt(bitPos & 63);
+      const val = BigInt(ids[i]) & mask;
+      longs[word] = BigInt.asIntN(64, BigInt.asUintN(64, longs[word]) | (val << off));
+      const spill = Number(off) + bits - 64;
+      if (spill > 0) {
+        longs[word + 1] = BigInt.asIntN(64, BigInt.asUintN(64, longs[word + 1]) | (val >> (64n - off)));
+      }
+    }
+    return { bits, longs };
+  }
+  let y1Ok = true;
+  let y1Detail = '';
+  for (const paletteSize of [2, 4, 8, 17, 65, 257, 4097]) {
+    const n = 137;
+    const ids = new Uint16Array(n);
+    for (let i = 0; i < n; i++) ids[i] = (i * 37 + 13) % paletteSize;
+    const got = packBlockStates(ids, paletteSize);
+    const ref = refPackBigInt(ids, paletteSize);
+    if (got.bits !== ref.bits || got.longs.length !== ref.longs.length) {
+      y1Ok = false; y1Detail = `p=${paletteSize} shape mismatch`; break;
+    }
+    for (let w = 0; w < ref.longs.length; w++) {
+      if (got.longs[w] !== ref.longs[w]) {
+        y1Ok = false; y1Detail = `p=${paletteSize} word=${w} got=${got.longs[w]} ref=${ref.longs[w]}`; break;
+      }
+    }
+    if (!y1Ok) break;
+    const dec = decodePacked(got.longs, got.bits, n);
+    if (!(dec instanceof Uint16Array) || dec.length !== n || !dec.every((v, i) => v === ids[i])) {
+      y1Ok = false; y1Detail = `p=${paletteSize} decodePacked mismatch or not Uint16Array`; break;
+    }
+  }
+  if (!y1Ok) { console.log(`FAIL Y1 packBlockStates/decodePacked：${y1Detail}`); ok = false; }
+  else console.log('PASS Y1 packBlockStates 32位优化与 BigInt 参考逐位一致（2..13 bit），decodePacked 返回 Uint16Array 无损往返');
+
+  // Y2：escHtml XSS 转义
+  const escOut = escHtml(`<img src="x" onerror='a&b'>`);
+  const y2Ok = escOut === '&lt;img src=&quot;x&quot; onerror=&#39;a&amp;b&#39;&gt;' && escHtml(null) === '' && escHtml(undefined) === '';
+  if (!y2Ok) { console.log(`FAIL Y2 escHtml：${escOut}`); ok = false; }
+  else console.log('PASS Y2 escHtml 完整转义 <&>"\' 且空值安全');
+
+  // Y3：隐形矿车资源包 zip（1.21.11 min_format=75 / 1.21.8 pack_format=64 / 1.19.4 pack_format=13 + 64x32 合法 PNG）
+  const rp12111 = JSON.parse(buildMinecartRpMcmeta('1.21.11'));
+  const rp1218 = JSON.parse(buildMinecartRpMcmeta('1.21.8'));
+  const rp1194 = JSON.parse(buildMinecartRpMcmeta('1.19.4'));
+  const rpZip = buildMinecartRpZip('1.21.11');
+  const rpMap = readZip(rpZip.bytes);
+  const pngBytes = rpMap.get('assets/minecraft/textures/entity/minecart.png');
+  const pngSigOk = pngBytes && pngBytes.length >= 24
+    && pngBytes[0] === 0x89 && pngBytes[1] === 0x50 && pngBytes[2] === 0x4E && pngBytes[3] === 0x47;
+  const pngW = pngSigOk ? ((pngBytes[16] << 24) | (pngBytes[17] << 16) | (pngBytes[18] << 8) | pngBytes[19]) >>> 0 : 0;
+  const pngH = pngSigOk ? ((pngBytes[20] << 24) | (pngBytes[21] << 16) | (pngBytes[22] << 8) | pngBytes[23]) >>> 0 : 0;
+  const y3Ok = rp12111.pack.min_format === 75 && rp12111.pack.max_format === 75
+    && rp1218.pack.pack_format === 64 && rp1194.pack.pack_format === 13
+    && rpMap.has('pack.mcmeta') && pngSigOk && pngW === 64 && pngH === 32;
+  if (!y3Ok) { console.log(`FAIL Y3 隐形矿车资源包：12111=${JSON.stringify(rp12111)} png=${pngW}x${pngH}`); ok = false; }
+  else console.log('PASS Y3 隐形矿车资源包：多版本 pack_format/min_format 正确 + zip 含 64×32 全透明 minecart.png');
+
+  // Y4：formatPreviewBlock 悬停方块中文可读化
+  const bNote = formatPreviewBlock('minecraft:note_block[instrument=harp,note=15,powered=false]', 5, 1, 2, null);
+  const bCb = formatPreviewBlock('minecraft:command_block[facing=up]', 0, 1, 0, 'function nbs2sfx:listener_start');
+  const bBtn = formatPreviewBlock('minecraft:stone_button[face=wall,facing=south]', 0, 1, 1, null);
+  const y4Ok = bNote.includes('(5, 1, 2)') && bNote.includes('音符盒') && bNote.includes('A4')
+    && bCb.includes('命令方块') && bCb.includes('listener_start')
+    && bBtn.includes('石质按钮');
+  if (!y4Ok) { console.log(`FAIL Y4 formatPreviewBlock：note="${bNote}" cb="${bCb}" btn="${bBtn}"`); ok = false; }
+  else console.log(`PASS Y4 formatPreviewBlock：音符盒("${bNote}") / 命令方块 / 石质按钮均准确格式化`);
+
+  // Y5：buildAudioPreviewEvents 频率/空间衰减/声像/volRestore
+  const songAud = {
+    tempo: 10,
+    songLength: 10,
+    layers: [
+      { volume: 100, stereo: 100, notes: new Map([[0, { key: 48, instrument: 0, velocity: 100 }], [2, { key: 33, instrument: 1, velocity: 100 }]]) },
+      { volume: 100, stereo: 100, notes: new Map([[1, { key: 48, instrument: 0, velocity: 50 }]]) },
+    ],
+  };
+  const resPlain = buildAudioPreviewEvents(songAud, { useSpatial: false, lanes: [] });
+  const resSpat = buildAudioPreviewEvents(songAud, {
+    useSpatial: true,
+    lanes: [{ tracks: [0], start: { dz: 24, dy: 0 }, volRestore: false }, { tracks: [1], start: { dz: -12, dy: 0 }, volRestore: true }],
+  });
+  const a4 = resPlain.events.find(e => Math.abs(e.tSec - 0) < 1e-6);
+  const f3 = resPlain.events.find(e => Math.abs(e.tSec - 0.2) < 1e-6);
+  const spRight = resSpat.events.find(e => Math.abs(e.tSec - 0) < 1e-6);
+  const spLeft = resSpat.events.find(e => Math.abs(e.tSec - 0.1) < 1e-6);
+  const y5Ok = resPlain.events.length === 3 && Math.abs(resPlain.durationSec - 1) < 1e-6
+    && Math.abs(a4.freq - 440) < 0.01 && Math.abs(f3.freq - 184.997) < 0.1
+    && spRight && spRight.pan > 0 && spRight.gain < a4.gain
+    && spLeft && spLeft.pan < 0 && spLeft.gain > 0 && spLeft.gain < spRight.gain;
+  if (!y5Ok) { console.log(`FAIL Y5 buildAudioPreviewEvents：plain=${JSON.stringify(resPlain)} spat=${JSON.stringify(resSpat)}`); ok = false; }
+  else console.log(`PASS Y5 buildAudioPreviewEvents：A4=440Hz、F#3=185Hz、空间距离衰减与左右声像（pan=${spRight.pan.toFixed(2)}/${spLeft.pan.toFixed(2)}）准确`);
+
+  // Y6：buildMiauEmbedUrl 嵌入 URL 构造与来源白名单
+  const u1 = buildMiauEmbedUrl(MIAU_PRIMARY_ORIGIN, 'preview');
+  const u2 = buildMiauEmbedUrl(MIAU_BACKUP_ORIGIN, 'edit', { parentOrigin: 'http://127.0.0.1:8080' });
+  const u3 = buildMiauEmbedUrl('https://evil.example', 'edit', { parentOrigin: 'file://' });
+  const y6Ok = u1 === 'https://webnbs.com/?embed=1&mode=preview&fallback=readonly'
+    && u2 === 'https://nbs.kemya.net/?embed=1&mode=edit&fallback=download&parentOrigin=http%3A%2F%2F127.0.0.1%3A8080'
+    && u3 === 'https://webnbs.com/?embed=1&mode=edit&fallback=download';
+  if (!y6Ok) { console.log(`FAIL Y6 buildMiauEmbedUrl：u1=${u1} u2=${u2} u3=${u3}`); ok = false; }
+  else console.log('PASS Y6 buildMiauEmbedUrl：主/备站切换、未知源回退主站、仅 HTTP(S) 透传 parentOrigin');
+
+  // Y7：A3 BossBar + A6 循环播放 listener mcfunction
+  const { buildListenerFunctions, buildMaterialList, buildMaterialCsv, Mat4, buildVoxelMesh, raycastVoxel, VoxelGrid, buildPalette } = api;
+  const fnsBossLoop = buildListenerFunctions('function', { bossbar: true, loop: true, title: 'Canon in D', endTick: 120 });
+  const fStartB = fnsBossLoop.find(f => f.name.endsWith('listener_start.mcfunction'));
+  const fFollowB = fnsBossLoop.find(f => f.name.endsWith('listener_follow.mcfunction'));
+  const fStopB = fnsBossLoop.find(f => f.name.endsWith('listener_stop.mcfunction'));
+  const fLoopB = fnsBossLoop.find(f => f.name.endsWith('listener_loop.mcfunction'));
+  const y7Ok = fnsBossLoop.length === 6 && !!fLoopB
+    && fStartB.lines.some(l => l.includes('bossbar add nbs2sfx:progress') && l.includes('Canon in D'))
+    && fFollowB.lines.some(l => l.includes('store result bossbar nbs2sfx:progress value'))
+    && fFollowB.lines.some(l => l.includes('matches 120.. run function nbs2sfx:listener_loop'))
+    && fStopB.lines.includes('bossbar remove nbs2sfx:progress')
+    && fLoopB.lines.includes('scoreboard players set #t nbs2sfx_tick 0')
+    && fLoopB.lines.some(l => l.includes('tp @e[type=minecraft:minecart,tag=nbs2sfx_listener] ~ ~-2.5 ~1'))
+    && fLoopB.lines.includes('bossbar set nbs2sfx:progress value 0');
+  if (!y7Ok) { console.log('FAIL Y7 BossBar/循环播放：' + JSON.stringify(fnsBossLoop)); ok = false; }
+  else console.log('PASS Y7 矿车监听 BossBar + 循环播放：6 个 mcfunction、进度更新/清理与回传起跑点准确');
+
+  // Y8：B7 材料清单（BOM）与 CSV 导出
+  const gBom = new VoxelGrid(4, 2, 2);
+  gBom.set(0, 0, 0, 'minecraft:snow_block');
+  gBom.set(1, 0, 0, 'minecraft:snow_block');
+  gBom.set(0, 1, 0, 'minecraft:note_block[instrument=harp,note=0,powered=false]');
+  gBom.set(1, 1, 0, 'minecraft:note_block[instrument=bass,note=5,powered=false]');
+  gBom.set(2, 1, 0, 'minecraft:note_block[instrument=harp,note=12,powered=false]');
+  const bom = buildMaterialList(gBom, buildPalette(gBom));
+  const csv = buildMaterialCsv(bom);
+  const y8Ok = bom.total === 5 && bom.items.length === 2
+    && bom.items[0].id === 'minecraft:note_block' && bom.items[0].count === 3 && bom.items[0].stacks === 0 && bom.items[0].rem === 3
+    && bom.items[1].id === 'minecraft:snow_block' && bom.items[1].count === 2
+    && csv.startsWith('\uFEFF方块名称,方块ID,数量,整组(64),零头') && csv.includes('minecraft:note_block,3,0,3');
+  if (!y8Ok) { console.log('FAIL Y8 BOM/CSV：' + JSON.stringify(bom)); ok = false; }
+  else console.log('PASS Y8 材料清单（BOM）与 CSV 导出：按方块 ID 合并去状态属性、降序统计与 UTF-8 BOM 准确');
+
+  // Y9：Mat4 矩阵求逆与投影/反投影往返
+  const proj = Mat4.perspective(Math.PI / 3, 16 / 9, 0.5, 500);
+  const view = Mat4.lookAt([25, 18, 30], [5, 2, 4], [0, 1, 0]);
+  const vp = Mat4.multiply(proj, view);
+  const invVP = Mat4.invert(vp);
+  const prod = Mat4.multiply(invVP, vp);
+  let maxIdErr = 0;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const exp = r === c ? 1 : 0;
+    const err = Math.abs(prod[c * 4 + r] - exp);
+    if (err > maxIdErr) maxIdErr = err;
+  }
+  const ndc = Mat4.project(vp, 7.5, 3.25, 6.5);
+  const back = Mat4.unproject(invVP, ndc[0], ndc[1], ndc[2]);
+  const unprojErr = Math.hypot(back[0] - 7.5, back[1] - 3.25, back[2] - 6.5);
+  const y9Ok = !!invVP && maxIdErr < 1e-4 && unprojErr < 1e-3;
+  if (!y9Ok) { console.log(`FAIL Y9 Mat4：maxIdErr=${maxIdErr} unprojErr=${unprojErr}`); ok = false; }
+  else console.log(`PASS Y9 Mat4：invert(vp)×vp≈I（误差 ${maxIdErr.toExponential(1)}）、unproject(project(p))≈p（误差 ${unprojErr.toExponential(1)}）`);
+
+  // Y10：buildVoxelMesh 暴露面剔除（单块=6 / 双邻=10 / 3×3×3=54 / 全空=0）+ 非完整方块缩盒
+  const mkSolidMesh = (coords) => {
+    const g = new VoxelGrid(5, 5, 5);
+    for (const [x, y, z] of coords) g.set(x, y, z, 'minecraft:snow_block');
+    return buildVoxelMesh(g, { x: 5, y: 5, z: 5 }, buildPalette(g));
+  };
+  const m1 = mkSolidMesh([[1, 1, 1]]);
+  const m2 = mkSolidMesh([[1, 1, 1], [2, 1, 1]]);
+  const c3 = [];
+  for (let x = 1; x <= 3; x++) for (let y = 1; y <= 3; y++) for (let z = 1; z <= 3; z++) c3.push([x, y, z]);
+  const m3 = mkSolidMesh(c3);
+  const m0 = mkSolidMesh([]);
+  const gNonFull = new VoxelGrid(4, 2, 2);
+  gNonFull.set(0, 0, 0, 'minecraft:redstone_wire');
+  gNonFull.set(2, 0, 0, 'minecraft:repeater[facing=west,delay=2]');
+  const mNF = buildVoxelMesh(gNonFull, { x: 4, y: 2, z: 2 }, buildPalette(gNonFull));
+  let wireMaxY = 0, repMaxY = 0;
+  for (const ch of mNF.chunks) {
+    for (let i = 0; i < ch.positions.length; i += 3) {
+      const px = ch.positions[i], py = ch.positions[i + 1];
+      if (px <= 1.0001 && py > wireMaxY) wireMaxY = py;
+      if (px >= 1.9999 && px <= 3.0001 && py > repMaxY) repMaxY = py;
+    }
+  }
+  const y10Ok = m1.faceCount === 6 && m2.faceCount === 10 && m3.faceCount === 54
+    && m0.faceCount === 0 && m0.chunkCount === 0
+    && wireMaxY > 0 && wireMaxY <= 1 / 16 + 1e-5
+    && repMaxY > 2 / 16 && repMaxY <= 4 / 16 + 1e-5;
+  if (!y10Ok) { console.log(`FAIL Y10 buildVoxelMesh：f1=${m1.faceCount} f2=${m2.faceCount} f3=${m3.faceCount} f0=${m0.faceCount} wireY=${wireMaxY} repY=${repMaxY}`); ok = false; }
+  else console.log('PASS Y10 buildVoxelMesh：单块=6面 / 双邻=10面 / 3×3×3=54面 / 全空=0面，红石线(1/16)与中继器(4/16)缩盒正确');
+
+  // Y11：raycastVoxel DDA（轴向 / 斜向 / 未命中 / 格内出发 / 过滤穿透）
+  const gRay = new VoxelGrid(6, 6, 6);
+  gRay.set(2, 2, 2, 'minecraft:snow_block');
+  gRay.set(4, 2, 2, 'minecraft:gold_block');
+  const rSize = { x: 6, y: 6, z: 6 };
+  const hAxis = raycastVoxel(gRay, rSize, [-2, 2.5, 2.5], [1, 0, 0]);
+  const hDiag = raycastVoxel(gRay, rSize, [0.5, 0.5, 0.5], [1, 1, 1]);
+  const hMiss = raycastVoxel(gRay, rSize, [-2, 5.5, 5.5], [1, 0, 0]);
+  const hInside = raycastVoxel(gRay, rSize, [2.5, 2.5, 2.5], [1, 0, 0]);
+  const hFilt = raycastVoxel(gRay, rSize, [-2, 2.5, 2.5], [1, 0, 0], 64, (x) => x > 2);
+  const y11Ok = hAxis && hAxis.x === 2 && hAxis.y === 2 && hAxis.z === 2 && hAxis.face[0] === -1
+    && hDiag && hDiag.x === 2 && hDiag.y === 2 && hDiag.z === 2
+    && hMiss === null
+    && hInside && hInside.x === 2 && hInside.y === 2 && hInside.z === 2
+    && hFilt && hFilt.x === 4 && hFilt.y === 2 && hFilt.z === 2;
+  if (!y11Ok) { console.log(`FAIL Y11 raycastVoxel：axis=${JSON.stringify(hAxis)} diag=${JSON.stringify(hDiag)} miss=${hMiss} inside=${JSON.stringify(hInside)} filt=${JSON.stringify(hFilt)}`); ok = false; }
+  else console.log('PASS Y11 raycastVoxel DDA：轴向命中(+法线)/斜向命中/未命中null/格内出发/过滤穿透全通过');
+
+  // Y12：真实 demo_song.nbs E2E 网格构建（面数>0 + 全部顶点位于 [0,size] 边界内）
+  const demoE2E = runE2E('demo_song.nbs');
+  const demoSize = { x: demoE2E.result.grid.sx, y: demoE2E.result.grid.sy, z: demoE2E.result.grid.sz };
+  const demoMesh = buildVoxelMesh(demoE2E.result.grid, demoSize, demoE2E.palette);
+  let vertsInBounds = demoMesh.faceCount > 0 && demoMesh.chunkCount > 0;
+  for (const ch of demoMesh.chunks) {
+    const p = ch.positions;
+    for (let i = 0; i < p.length; i += 3) {
+      if (p[i] < -1e-4 || p[i] > demoSize.x + 1e-4 || p[i + 1] < -1e-4 || p[i + 1] > demoSize.y + 1e-4 || p[i + 2] < -1e-4 || p[i + 2] > demoSize.z + 1e-4) {
+        vertsInBounds = false; break;
+      }
+    }
+    if (!vertsInBounds) break;
+  }
+  if (!vertsInBounds) { console.log(`FAIL Y12 demo_song 3D 网格：faces=${demoMesh.faceCount} chunks=${demoMesh.chunkCount}`); ok = false; }
+  else console.log(`PASS Y12 demo_song.nbs 3D 网格：${demoMesh.blockCount} 方块 → ${demoMesh.faceCount} 暴露面（${demoMesh.chunkCount} 区段），全部顶点在包围盒内`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

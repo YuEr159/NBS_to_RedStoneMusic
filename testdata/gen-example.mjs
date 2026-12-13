@@ -53,7 +53,7 @@ async function generateExample(nbsFile, outName, { gridStarts = null, groups = n
   })();
   // 默认轨道 0 恒生成（顶层雪块导轨 + 每 32 格赭黄蛙灯，命令方块预留）；音轨车道起点与轨道 0 让位
   const starts = gridStarts || groups2.map((g, i) => ({ dz: i * 3 + 3, dy: 0 }));
-  const settings =  { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map() };
+  const settings = { customInstrumentMap: new Map() };
   const result = buildLayout(song, groups2, starts, delays, settings, lane0);
   const palette = buildPalette(result.grid);
   const packed = packBlockStates(result.grid.data, palette.length);

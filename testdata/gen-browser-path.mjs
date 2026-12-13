@@ -40,7 +40,7 @@ song.layers.forEach((l, i) => { if (l.notes.size > 0) usedLayers.push(i); });
 const groups = [];
 for (let i = 0; i < usedLayers.length; i += 3) groups.push({ layers: usedLayers.slice(i, i + 3) });
 const starts = groups.map((g, i) => ({ dz: i * 3 + 3, dy: 0 }));
-const settings =  { buttonType: 'minecraft:oak_button', customInstrumentMap: new Map() };
+const settings = { customInstrumentMap: new Map() };
 const result = buildLayout(song, groups, starts, delays, settings, { dz: 0, dy: 0 }); // 默认轨道 0
 const palette = buildPalette(result.grid);
 const packed = packBlockStates(result.grid.data, palette.length);
