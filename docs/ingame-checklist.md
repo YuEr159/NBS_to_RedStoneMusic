@@ -14,7 +14,7 @@
 
 ## 粒子参考与自定义乐器
 
-- [ ] 粒子数据包已解压至 `.minecraft/datapacks/` 且 `/reload` 无报错；链推进时参考 tick 处粒子与演奏同刻触发。
+- [ ] 已安装 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（`particleex` 模组，多人游戏需服务端与客户端两端均安装），粒子数据包已解压至 `.minecraft/datapacks/` 且 `/reload` 无报错；链推进时参考 tick 处粒子与演奏同刻触发。
 - [ ] 勾选「发声」的参考音轨在普通车道有真实音符盒发声；未勾选「发声」的参考音轨无音符盒且仍产生粒子。
 - [ ] 触发型：默认 `end_rod` 小圆环（20 粒子扫一圈并衰减振荡）正常出现且无残留。
 - [ ] 连接型：独立式真空间斜线与弧线（抛物线拱 + 轻阻力）笔尖恰好在下一 tick 抵达终点；绑定式沿链 +X 连线正常。

@@ -2,7 +2,7 @@
 
 将 LRC 时间轴歌词或纯文本渲染为整行 PNG 字图，并通过 `particleex image` 指令随演奏逐句显示。
 
-**适用场景**：希望在红石音乐播放过程中同步展示空中粒子歌词（需要安装 `particleex` 模组）。
+**适用场景**：希望在红石音乐播放过程中同步展示空中粒子歌词（需要安装 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock) 提供的 `particleex` 模组，多人游戏需服务端与客户端两端同时安装）。
 
 ## 开启方法
 

@@ -1,8 +1,8 @@
 # 参考车道、粒子特效与自定义乐器
 
-将指定音轨转为节奏参考，按节拍生成 `particleex` 粒子特效数据包，或为 NBS 自定义乐器直写 `playsound` 命令方块。
+将指定音轨转为节奏参考，按节拍生成基于 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（`particleex` 分支维护版）的粒子特效数据包，或为 NBS 自定义乐器直写 `playsound` 命令方块。
 
-**适用场景**：在红石演奏的同时触发同步粒子演出，或通过自备资源包播放原版音符盒以外的音色。
+**适用场景**：在红石演奏的同时触发同步粒子演出（需安装 AnotherColorBlock，支持 Fabric / NeoForge 1.14.4 至 26.3，多人游戏需服务端与客户端两端同时安装），或通过自备资源包播放原版音符盒以外的音色。
 
 ## 开启方法
 

@@ -26,7 +26,7 @@
 - 多车道编排：拖拽分配音轨，实时提供冲突分析、合并建议与无冲突打包。
 - 可视化布局：在 Y-Z 截面拖拽起点并支持负坐标，内置单行、网格、放射与声像四种预置排布。
 - 矿车监听系统：一键同步启动全部车道，乘坐隐形矿车沿 +X 同速跟随，支持 BossBar 与循环播放。
-- 粒子特效与歌词：配合 `particleex` 模组导出完整数据包，支持触发、连接、背景、消失四类特效与粒子歌词。
+- 粒子特效与歌词：配合 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（`particleex`）模组导出完整数据包，支持四类特效与粒子歌词。
 - 自定义乐器：`playsound` 命令方块直写，配合自备资源包播放原版音色以外的声音。
 - 音量还原：利用 48 格线性衰减，按距离近似还原 NBS 音符力度。
 - 预览、试听与备料：提供 2D 三视图、3D WebGL 交互预览、材料清单 CSV、浏览器试听与 MiauNoteBlock 嵌入面板。
@@ -97,7 +97,7 @@
 <details>
 <summary>粒子特效或粒子歌词在游戏内不显示？</summary>
 
-请先确认已安装 `particleex` 模组，并把数据包 zip 解压到 `.minecraft/datapacks/` 后执行 `/reload`。
+请先确认已安装 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（`particleex` 分支维护版，支持 Fabric 与 NeoForge，多人游戏需服务端与客户端两端均安装），并把数据包 zip 解压到 `.minecraft/datapacks/` 后执行 `/reload`。
 若使用了粒子歌词，还需把数据包内 `data/nbs2sfx/lyric/` 目录复制到 `.minecraft/particleImages/lyric/`。
 
 </details>
@@ -123,7 +123,7 @@
 - 目标版本下拉覆盖 1.19.4 至 1.21.11 共 10 个分支，其他小版本可尝试选接近的较低版本。
 - `/tick rate` 会同时改变世界内实体、玩家与昼夜速率，重新进图后需再次执行。
 - 默认方块转换不表达 NBS 的力度、声像与微音移调；需按需启用「声像」预置或「音量还原」。
-- 粒子特效与粒子歌词依赖第三方 `particleex` 模组，未安装时命令方块静默失败但不影响红石演奏。
+- 粒子特效与粒子歌词依赖 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（`particleex`）模组，未安装时命令方块静默失败但不影响红石演奏。
 - NBS 自定义乐器默认映射到竖琴，可在「设置」中修改内置音色或配置 `playsound` 声音 ID。
 - NBS v6 新增的 4 个小号音色（ID 16 至 19）在当前目标版本中暂无对应音符盒，会自动回退为竖琴。
 - 当 X 跨度超过 300 格时需留意模拟距离，超过 2000 格时界面会直接提示风险。
@@ -143,7 +143,7 @@ node testdata/run-all.mjs
 - [MiauNoteBlock](https://github.com/omninbs/MiauNoteBlock)（omninbs，AGPL-3.0）：以 `iframe` 方式按需调用的外部在线编辑器，本项目未包含其代码。
 - LXGW WenKai Lite（SIL OFL-1.1）：通过 CDN 按需加载的歌词与界面字体，离线时自动回退系统楷体。
 - [minecraft.wiki](https://minecraft.wiki/)：红石机制、音符盒与方块属性参考资料。
-- `particleex` 模组：游戏内粒子特效与粒子图片指令支持。
+- [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)（YuEr159 维护的 `particleex` 分支版本，GPL-3.0）：提供游戏内粒子特效与粒子图片指令支持（Fabric / NeoForge，1.14.4 至 26.3）。
 
 ## 许可证
 
