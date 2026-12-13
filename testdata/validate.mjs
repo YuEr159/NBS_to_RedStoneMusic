@@ -10,6 +10,20 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// 跨平台系统 zip 解包（Windows 用 PowerShell Expand-Archive，Linux/macOS 用 unzip 或 python3 -m zipfile）
+function extractZipSys(zipPath, destDir) {
+  if (process.platform === 'win32') {
+    execFileSync('powershell.exe', ['-NoProfile', '-Command',
+      `Expand-Archive -LiteralPath '${zipPath}' -DestinationPath '${destDir}' -Force`], { stdio: 'pipe' });
+    return;
+  }
+  try {
+    execFileSync('unzip', ['-qq', '-o', zipPath, '-d', destDir], { stdio: 'pipe' });
+  } catch {
+    execFileSync('python3', ['-m', 'zipfile', '-e', zipPath, destDir], { stdio: 'pipe' });
+  }
+}
+
 // 预清理：清除上次运行残留的合成 NBS（本脚本每次重建它们，只写不读）
 for (const f of readdirSync(__dirname)) if (/^synth_.*\.nbs$/.test(f)) rmSync(path.join(__dirname, f));
 
@@ -1219,8 +1233,7 @@ try {
         console.log('FAIL SFX 1.19.4 zip 应使用 functions/ 目录名'); ok = false;
       } else console.log('PASS SFX 1.19.4 zip 使用 functions/ 目录名（1.21 改名前）');
     }
-    // 10) 系统级校验：Windows 自带 PowerShell Expand-Archive（系统 zip 库）真实解包
-    //    → 文件清单/内容验证（本机 tar 不支持 zip 容器，7z/python 未安装）
+    // 10) 系统级校验：Windows PowerShell Expand-Archive / Linux unzip 真实解包
     const { bytes: zipSys } = buildSfxDatapackZip(song, ref, '1.21.11', result.sfxTickList);
     const tmpZip = path.join(__dirname, 'sfx_selftest.zip');
     const tmpDir = path.join(__dirname, 'sfx_selftest_out');
@@ -1228,8 +1241,7 @@ try {
       writeFileSync(tmpZip, Buffer.from(zipSys));
       rmSync(tmpDir, { recursive: true, force: true });
       mkdirSync(tmpDir, { recursive: true });
-      execFileSync('powershell.exe', ['-NoProfile', '-Command',
-        `Expand-Archive -LiteralPath '${tmpZip}' -DestinationPath '${tmpDir}' -Force`], { stdio: 'pipe' });
+      extractZipSys(tmpZip, tmpDir);
       const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e =>
         e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
       const files = walk(tmpDir).map(f => path.relative(tmpDir, f).replace(/\\/g, '/')).sort();
@@ -2815,8 +2827,7 @@ try {
       writeFileSync(tmpZipN, Buffer.from(zipN.bytes));
       rmSync(tmpDirN, { recursive: true, force: true });
       mkdirSync(tmpDirN, { recursive: true });
-      execFileSync('powershell.exe', ['-NoProfile', '-Command',
-        `Expand-Archive -LiteralPath '${tmpZipN}' -DestinationPath '${tmpDirN}' -Force`], { stdio: 'pipe' });
+      extractZipSys(tmpZipN, tmpDirN);
       const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e =>
         e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
       const filesN = walk(tmpDirN).map(f => path.relative(tmpDirN, f).replace(/\\/g, '/')).sort();
