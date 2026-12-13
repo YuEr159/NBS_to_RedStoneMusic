@@ -2963,7 +2963,7 @@ try {
   const expStart = [
     'scoreboard objectives add nbs2sfx_tick dummy',
     'scoreboard players set #t nbs2sfx_tick 0',
-    'forceload add ~ ~ ~15 ~3',
+    'forceload add ~ ~ ~16 ~3',
     `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
     `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
     `summon minecraft:minecart ~ ~-1.5 ~1 {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
@@ -2974,7 +2974,9 @@ try {
   ];
   const expFollow = [
     `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
-    `execute if score #t nbs2sfx_tick matches 15 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
     `execute if score #t nbs2sfx_tick matches 1..35 as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
     `execute if score #t nbs2sfx_tick matches 36.. run function ${SFX_NAMESPACE}:listener_stop`,
   ];
@@ -2986,7 +2988,7 @@ try {
     'scoreboard players reset #t nbs2sfx_tick',
     'effect clear @p minecraft:slow_falling',
     'effect give @p minecraft:slow_falling 10 0 true',
-    'forceload remove ~ ~ ~15 ~3',
+    'forceload remove ~ ~ ~16 ~3',
   ];
   const fnNames = ['listener_start', 'listener_follow', 'listener_trigger', 'listener_clear', 'listener_stop']
     .map(k => `data/${SFX_NAMESPACE}/function/${k}.mcfunction`);
@@ -3153,7 +3155,7 @@ try {
       const maxDzM = Math.max(0, ...gM.listener.geom.targets.map(t => t.dz));
       const maxDxM = Math.max(0, ...gM.listener.geom.targets.map(t => t.dx));
       const relStr = (n) => (n === 0 ? '~' : `~${n}`);
-      const expFlRangeM = `${relStr(0)} ${relStr(minDzM)} ${relStr(maxDxM)} ${relStr(maxDzM)}`;
+      const expFlRangeM = `${relStr(0)} ${relStr(minDzM)} ${relStr(maxDxM + 1)} ${relStr(maxDzM)}`;
       const flRangeOk = startLinesM.includes(`forceload add ${expFlRangeM}`)
         && stopLinesM.includes(`forceload remove ${expFlRangeM}`)
         && startLinesM.indexOf(`forceload add ${expFlRangeM}`) < startLinesM.findIndex(l => l.includes('listener_clear'));

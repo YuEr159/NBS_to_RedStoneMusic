@@ -971,14 +971,14 @@ function buildListenerFunctions(dir = 'function', geom = null) {
   const targets = (geom && Array.isArray(geom.targets) && geom.targets.length > 0)
     ? geom.targets
     : [{ dx: 15, dy: -1, dz: 3 }];
-  // 矩形常加载范围：覆盖起跑 CB (0, 0) 到全部轨道输入端 (dx, dz)，避免长曲曲终 listener_clear 因跨区块卸载静默失败
+  // 矩形常加载范围：覆盖起跑 CB (0, 0) 到全部轨道输入端与首中继器 (maxDx+1, dz)，避免跨区块边界导致 setblock 或首中继器未加载
   let minDz = 0, maxDz = 0, maxDx = 0;
   for (const t of targets) {
     if (t.dz < minDz) minDz = t.dz;
     if (t.dz > maxDz) maxDz = t.dz;
     if (t.dx > maxDx) maxDx = t.dx;
   }
-  const flRange = `${rel(0)} ${rel(minDz)} ${rel(maxDx)} ${rel(maxDz)}`;
+  const flRange = `${rel(0)} ${rel(minDz)} ${rel(maxDx + 1)} ${rel(maxDz)}`;
   const bossbarOn = !!(geom && geom.bossbar);
   const loopOn = !!(geom && geom.loop);
   const rawTitle = (geom && typeof geom.title === 'string' && geom.title.trim())
@@ -1008,9 +1008,12 @@ function buildListenerFunctions(dir = 'function', geom = null) {
       `bossbar set ${SFX_NAMESPACE}:progress players @a`,
     );
   }
+  // 4-tick 脉冲触发：#t=14 预清确保上升沿（forceload 已就绪 14 tick），#t=15..18 置红石块（幂等重试兜底），#t=19 立即撤除避免全链常亮与残留
   const followLines = [
     `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
-    `execute if score #t nbs2sfx_tick matches 15 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
     `execute if score #t nbs2sfx_tick matches 1..${endTick - 1} as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
     `execute if score #t nbs2sfx_tick matches ${endTick}.. run function ${SFX_NAMESPACE}:${loopOn ? 'listener_loop' : 'listener_stop'}`,
   ];
