@@ -953,6 +953,7 @@ const SFX_NAMESPACE = 'nbs2sfx';
 //   · 石质按钮（face=wall,facing=south）：(-16, 1, 0) → 网格 (0, yOffset+1, zOff)（贴启动 CB +Z 面）
 //   注：原版 minecart 无 Invisible 标签（需透明资源包隐形），off-rail Motion 限速 0.4/t，故仍采用 tp ~1 ~ ~。
 const LISTENER_TAG = 'nbs2sfx_listener';
+const LISTENER_ANCHOR_TAG = 'nbs2sfx_anchor';
 const LISTENER_BUTTON_STATE = 'minecraft:stone_button[face=wall,facing=south,powered=false]';
 const LISTENER_FOLLOW_CB_STATE = 'minecraft:repeating_command_block[facing=up]';
 // 生成 5 个 .mcfunction 文件（纯函数，供 buildSfxDatapackZip 与 validate.mjs 单测）；
@@ -984,17 +985,20 @@ function buildListenerFunctions(dir = 'function', geom = null) {
   const rawTitle = (geom && typeof geom.title === 'string' && geom.title.trim())
     ? geom.title.trim().slice(0, 64) : 'Redstone Music';
   const titleJson = JSON.stringify({ text: rawTitle });
+  const anchorSel = `@e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG},distance=..0.5]`;
   const startLines = [
     'scoreboard objectives add nbs2sfx_tick dummy',
     'scoreboard players set #t nbs2sfx_tick 0',
     `forceload add ${flRange}`,
     `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
+    `summon minecraft:marker ~ ~1 ~ {Tags:["${LISTENER_ANCHOR_TAG}"]}`,
     `summon minecraft:minecart ${rel(summonDx)} ${rel(summonDy)} ${rel(summonDz)} {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
     `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
     // 抗坠落：矿车悬空或曲末卸载时兜底防摔（listener_stop 时缩至 10s 落地缓冲）
     'effect give @p minecraft:slow_falling 999999 0 true',
-    // 唤醒正上方循环命令方块（~ ~1 ~）：防止 Litematica 粘贴 auto:1b 后首次时钟未调度导致不执行
+    // 唤醒正上方循环命令方块（~ ~1 ~）：防止 Litematica 粘贴或休眠后时钟未调度
     'data merge block ~ ~1 ~ {auto:0b}',
     'data merge block ~ ~1 ~ {auto:1b}',
   ];
@@ -1008,22 +1012,26 @@ function buildListenerFunctions(dir = 'function', geom = null) {
       `bossbar set ${SFX_NAMESPACE}:progress players @a`,
     );
   }
-  // 4-tick 脉冲触发：#t=14 预清确保上升沿（forceload 已就绪 14 tick），#t=15..18 置红石块（幂等重试兜底），#t=19 立即撤除避免全链常亮与残留
+  // 单实例互斥（anchor marker）+ 4-tick 脉冲触发：
+  //   · 无本格 anchor 标记的残留循环 CB 首刻自动休眠（auto:0b）且不执行任何指令，彻底杜绝世界多份投影叠加倍速/跳刻；
+  //   · #t=14 预清空气，#t=15..18 置红石块（幂等重试），#t=19 立即撤除避免常亮与残留。
   const followLines = [
-    `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
-    `execute if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
-    `execute if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if score #t nbs2sfx_tick matches 1..${endTick - 1} as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
-    `execute if score #t nbs2sfx_tick matches ${endTick}.. run function ${SFX_NAMESPACE}:${loopOn ? 'listener_loop' : 'listener_stop'}`,
+    `execute unless entity ${anchorSel} run data merge block ~ ~ ~ {auto:0b}`,
+    `execute if entity ${anchorSel} if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 1..${endTick - 1} as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches ${endTick}.. run function ${SFX_NAMESPACE}:${loopOn ? 'listener_loop' : 'listener_stop'}`,
   ];
   if (bossbarOn) {
     followLines.push(
-      `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] store result bossbar ${SFX_NAMESPACE}:progress value run scoreboard players get #t nbs2sfx_tick`,
+      `execute if entity ${anchorSel} if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] store result bossbar ${SFX_NAMESPACE}:progress value run scoreboard players get #t nbs2sfx_tick`,
     );
   }
   const stopLines = [
     `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `function ${SFX_NAMESPACE}:listener_clear`,
     'scoreboard players reset #t nbs2sfx_tick',
     'effect clear @p minecraft:slow_falling',
@@ -3151,9 +3159,10 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     if (okFollow) {
       grid.set(followGx, followGy, followGz, LISTENER_FOLLOW_CB_STATE);
       stats.commandBlocks++;
+      // 默认休眠（auto=false），按下对应按钮后由 listener_start 放 anchor 并唤醒，避免世界多份投影空转冲突
       tileEntities.push({
         id: 'minecraft:command_block', x: followGx, y: followGy, z: followGz,
-        Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: true, state: LISTENER_FOLLOW_CB_STATE,
+        Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: false, state: LISTENER_FOLLOW_CB_STATE,
       });
     }
     if (okButton) grid.set(btnGx, btnGy, btnGz, LISTENER_BUTTON_STATE);
@@ -8128,7 +8137,7 @@ window.__NBS2SCHEMATIC = {
   SFX_CONNECT_DEFAULTS, SFX_CONNECT_POINT_GAP, SFX_CONNECT_MIN_LEN, SFX_CONNECT_NEAR_DT, normConnectParams, sfxNum, sfxConnectCmd, sfxChordPairs,
   SFX_CONNECT_STYLES, sfxArcCmd, sfxArcLen, sfxConnectPacing,
   sfxNormSoundId, sfxPlaysoundCmd,
-  LISTENER_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, buildListenerFunctions,
+  LISTENER_TAG, LISTENER_ANCHOR_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, buildListenerFunctions,
   escHtml, RP_PACKFORMAT, rpPackFormat, INVISIBLE_MINECART_PNG_B64, buildMinecartRpMcmeta, buildMinecartRpZip,
   buildAudioPreviewEvents, get audioPreview() { return audioPreview; }, formatPreviewBlock,
   buildMaterialList, buildMaterialCsv,

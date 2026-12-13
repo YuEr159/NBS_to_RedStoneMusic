@@ -2957,15 +2957,18 @@ try {
 // L6 多轨同步触发 + 全负布局边界：3 条真实链均产 setblock 目标且对准各链 (xOff,yb+1,zc) 中继器；全负 (-5,-10) 仍包住按钮与 CB
 {
   const api = context.window.__NBS2SCHEMATIC;
-  const { buildListenerFunctions, LISTENER_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
-  // L1 纯函数断言（缺省 geom：5 个 function）
+  const { buildListenerFunctions, LISTENER_TAG, LISTENER_ANCHOR_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
+  // L1 纯函数断言（缺省 geom：5 个 function，含 anchor 单实例互斥与 4-tick 脉冲）
   const fns = buildListenerFunctions();
+  const aSel = `@e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG},distance=..0.5]`;
   const expStart = [
     'scoreboard objectives add nbs2sfx_tick dummy',
     'scoreboard players set #t nbs2sfx_tick 0',
     'forceload add ~ ~ ~16 ~3',
     `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
+    `summon minecraft:marker ~ ~1 ~ {Tags:["${LISTENER_ANCHOR_TAG}"]}`,
     `summon minecraft:minecart ~ ~-1.5 ~1 {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
     `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
     'effect give @p minecraft:slow_falling 999999 0 true',
@@ -2973,17 +2976,19 @@ try {
     'data merge block ~ ~1 ~ {auto:1b}',
   ];
   const expFollow = [
-    `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
-    `execute if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
-    `execute if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if score #t nbs2sfx_tick matches 1..35 as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
-    `execute if score #t nbs2sfx_tick matches 36.. run function ${SFX_NAMESPACE}:listener_stop`,
+    `execute unless entity ${aSel} run data merge block ~ ~ ~ {auto:0b}`,
+    `execute if entity ${aSel} if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
+    `execute if entity ${aSel} if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${aSel} if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if entity ${aSel} if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${aSel} if score #t nbs2sfx_tick matches 1..35 as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
+    `execute if entity ${aSel} if score #t nbs2sfx_tick matches 36.. run function ${SFX_NAMESPACE}:listener_stop`,
   ];
   const expTrigger = ['setblock ~15 ~-1 ~3 minecraft:redstone_block'];
   const expClear = ['setblock ~15 ~-1 ~3 minecraft:air'];
   const expStop = [
     `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `function ${SFX_NAMESPACE}:listener_clear`,
     'scoreboard players reset #t nbs2sfx_tick',
     'effect clear @p minecraft:slow_falling',
@@ -3027,7 +3032,7 @@ try {
       const posOk = gOff.xOffset === 16
         && teStart.x === startExp.x && teStart.y === startExp.y && teStart.z === startExp.z
         && teFollow.x === followExp.x && teFollow.y === followExp.y && teFollow.z === followExp.z;
-      const autoOk = teStart.auto === false && teFollow.auto === true;
+      const autoOk = teStart.auto === false && teFollow.auto === false;
       const stateOk = teStart.state === SFX_CB_STATE && teFollow.state === LISTENER_FOLLOW_CB_STATE;
       const gr = rOn.result.grid;
       const cellAt = (p) => gr.data[(p.y * gr.sz + p.z) * gr.sx + p.x];

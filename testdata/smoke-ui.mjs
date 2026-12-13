@@ -1868,7 +1868,7 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   const cbs = r0.tileEntities.filter(te => te.Command && te.Command.startsWith('function nbs2sfx:listener_'));
   check(cbs.length === 2, `L 生成含 2 个监听 CB（实际 ${cbs.length}）`);
   const hasStart = cbs.some(te => te.Command === 'function nbs2sfx:listener_start' && te.auto === false);
-  const hasFollow = cbs.some(te => te.Command === 'function nbs2sfx:listener_follow' && te.auto === true);
+  const hasFollow = cbs.some(te => te.Command === 'function nbs2sfx:listener_follow' && te.auto === false);
   check(hasStart && hasFollow, 'L 启动 CB auto=false / 跟随 CB auto=true');
   check(!!r0.geometry.listener && r0.geometry.xOffset === 16
     && r0.geometry.listener.start.placed === true && r0.geometry.listener.follow.placed === true
