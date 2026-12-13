@@ -923,6 +923,8 @@ const PREVIEW_COLORS = {
   'minecraft:oak_pressure_plate': '#a9814f',
   'minecraft:stone_pressure_plate': '#8f8f8f',
   'minecraft:stone_bricks':    '#7d7d7d',
+  'minecraft:command_block':   '#d98c5f',
+  'minecraft:repeating_command_block': '#8b5cf6',
   'minecraft:note_block':      '#5d4030',
   'minecraft:air':             'rgba(0,0,0,0)',
 };
@@ -952,6 +954,7 @@ const SFX_NAMESPACE = 'nbs2sfx';
 //   注：原版 minecart 无 Invisible 标签（需透明资源包隐形），off-rail Motion 限速 0.4/t，故仍采用 tp ~1 ~ ~。
 const LISTENER_TAG = 'nbs2sfx_listener';
 const LISTENER_BUTTON_STATE = 'minecraft:stone_button[face=wall,facing=south,powered=false]';
+const LISTENER_FOLLOW_CB_STATE = 'minecraft:repeating_command_block[facing=up]';
 // 生成 5 个 .mcfunction 文件（纯函数，供 buildSfxDatapackZip 与 validate.mjs 单测）；
 // dir = 目标版本数据包目录名（≥1.21 为 function、之前为 functions，见 SFX_PACKFORMAT）；
 // geom = { summonDx, summonDy, summonDz, endTick, targets: [{ dx, dy, dz }, ...] }，
@@ -991,6 +994,9 @@ function buildListenerFunctions(dir = 'function', geom = null) {
     `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
     // 抗坠落：矿车悬空或曲末卸载时兜底防摔（listener_stop 时缩至 10s 落地缓冲）
     'effect give @p minecraft:slow_falling 999999 0 true',
+    // 唤醒正上方循环命令方块（~ ~1 ~）：防止 Litematica 粘贴 auto:1b 后首次时钟未调度导致不执行
+    'data merge block ~ ~1 ~ {auto:0b}',
+    'data merge block ~ ~1 ~ {auto:1b}',
   ];
   if (bossbarOn) {
     startLines.push(
@@ -3140,11 +3146,11 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
       });
     }
     if (okFollow) {
-      grid.set(followGx, followGy, followGz, SFX_CB_STATE);
+      grid.set(followGx, followGy, followGz, LISTENER_FOLLOW_CB_STATE);
       stats.commandBlocks++;
       tileEntities.push({
         id: 'minecraft:command_block', x: followGx, y: followGy, z: followGz,
-        Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: true, state: SFX_CB_STATE,
+        Command: `function ${SFX_NAMESPACE}:listener_follow`, auto: true, state: LISTENER_FOLLOW_CB_STATE,
       });
     }
     if (okButton) grid.set(btnGx, btnGy, btnGz, LISTENER_BUTTON_STATE);
@@ -6211,6 +6217,7 @@ const BLOCK_LABEL_CN = {
   'minecraft:redstone_wire': '红石粉',
   'minecraft:repeater': '红石中继器',
   'minecraft:command_block': '命令方块',
+  'minecraft:repeating_command_block': '循环命令方块',
   'minecraft:stone_button': '石质按钮（启动）',
   'minecraft:emerald_block': '绿宝石块',
   'minecraft:glowstone': '萤石',
@@ -6694,7 +6701,7 @@ function blockCategory3D(state, isListenerPos = false) {
   if (state.startsWith('minecraft:repeater') || state.startsWith('minecraft:redstone_wire') || state.startsWith('minecraft:redstone_block')) {
     return VOXEL_CAT_REDSTONE;
   }
-  if (state.startsWith('minecraft:command_block')) return VOXEL_CAT_COMMAND;
+  if (state.startsWith('minecraft:command_block') || state.startsWith('minecraft:repeating_command_block')) return VOXEL_CAT_COMMAND;
   if (state.startsWith('minecraft:stone_button')) return VOXEL_CAT_LISTENER;
   return VOXEL_CAT_SUPPORT;
 }
@@ -8118,7 +8125,7 @@ window.__NBS2SCHEMATIC = {
   SFX_CONNECT_DEFAULTS, SFX_CONNECT_POINT_GAP, SFX_CONNECT_MIN_LEN, SFX_CONNECT_NEAR_DT, normConnectParams, sfxNum, sfxConnectCmd, sfxChordPairs,
   SFX_CONNECT_STYLES, sfxArcCmd, sfxArcLen, sfxConnectPacing,
   sfxNormSoundId, sfxPlaysoundCmd,
-  LISTENER_TAG, LISTENER_BUTTON_STATE, buildListenerFunctions,
+  LISTENER_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, buildListenerFunctions,
   escHtml, RP_PACKFORMAT, rpPackFormat, INVISIBLE_MINECART_PNG_B64, buildMinecartRpMcmeta, buildMinecartRpZip,
   buildAudioPreviewEvents, get audioPreview() { return audioPreview; }, formatPreviewBlock,
   buildMaterialList, buildMaterialCsv,

@@ -16,6 +16,7 @@
 - 新增深色 / 浅色主题切换、步骤导航栏、区块折叠、侧栏拖宽与生成栏联动。
 
 ### 变更与修复
+- 修复矿车监听跟随命令方块误用脉冲型 `minecraft:command_block` 导致矿车不前进且红石块不触发的缺陷：改为紫色循环命令方块 `minecraft:repeating_command_block[facing=up]`，并在 `listener_start` 中通过 `data merge block ~ ~1 ~ {auto:0b}` / `{auto:1b}` 强制唤醒循环时钟（规避 Litematica 粘贴后循环休眠问题）。
 - 矿车监听系统升级为石质按钮 + 启动/跟随双命令方块（布局 `(-16, 1, -1)` 与 `(-16, 2, -1)`），助跑至 `#t = 15` 时通过 `listener_trigger` 在全部真实车道输入端 `x = -1` 同步放置红石块，播放结束后自动停止清理。
 - 矿车监听的常加载命令由单区块 `forceload add ~ ~` 升级为覆盖起跑命令方块与全部车道输入端的矩形范围 `forceload add ~ ~<minDz> ~<maxDx> ~<maxDz>`，修复长曲结束时跨区块卸载导致 `listener_clear` 静默失效的问题。
 - 修正播放速度分析中每游戏刻前进格数（2 格改为 1 格）与默认 20 tps 倍速比（修正为 `10 / tempo`）。

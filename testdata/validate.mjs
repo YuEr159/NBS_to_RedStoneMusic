@@ -2957,7 +2957,7 @@ try {
 // L6 多轨同步触发 + 全负布局边界：3 条真实链均产 setblock 目标且对准各链 (xOff,yb+1,zc) 中继器；全负 (-5,-10) 仍包住按钮与 CB
 {
   const api = context.window.__NBS2SCHEMATIC;
-  const { buildListenerFunctions, LISTENER_TAG, LISTENER_BUTTON_STATE, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
+  const { buildListenerFunctions, LISTENER_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, SFX_NAMESPACE, buildSfxDatapackZip, SFX_CB_STATE } = api;
   // L1 纯函数断言（缺省 geom：5 个 function）
   const fns = buildListenerFunctions();
   const expStart = [
@@ -2969,6 +2969,8 @@ try {
     `summon minecraft:minecart ~ ~-1.5 ~1 {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
     `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
     'effect give @p minecraft:slow_falling 999999 0 true',
+    'data merge block ~ ~1 ~ {auto:0b}',
+    'data merge block ~ ~1 ~ {auto:1b}',
   ];
   const expFollow = [
     `execute if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
@@ -3024,12 +3026,13 @@ try {
         && teStart.x === startExp.x && teStart.y === startExp.y && teStart.z === startExp.z
         && teFollow.x === followExp.x && teFollow.y === followExp.y && teFollow.z === followExp.z;
       const autoOk = teStart.auto === false && teFollow.auto === true;
-      const stateOk = teStart.state === SFX_CB_STATE && teFollow.state === SFX_CB_STATE;
+      const stateOk = teStart.state === SFX_CB_STATE && teFollow.state === LISTENER_FOLLOW_CB_STATE;
       const gr = rOn.result.grid;
       const cellAt = (p) => gr.data[(p.y * gr.sz + p.z) * gr.sx + p.x];
       const cbId = gr.stateIds.get(SFX_CB_STATE);
+      const repCbId = gr.stateIds.get(LISTENER_FOLLOW_CB_STATE);
       const btnId = gr.stateIds.get(LISTENER_BUTTON_STATE);
-      const cellOk = cbId === cellAt(teStart) && cbId === cellAt(teFollow) && btnId !== undefined && btnId === cellAt(btnExp);
+      const cellOk = cbId === cellAt(teStart) && repCbId !== undefined && repCbId === cellAt(teFollow) && btnId !== undefined && btnId === cellAt(btnExp);
       const geoOk = geo && geo.start.x === teStart.x && geo.start.y === teStart.y && geo.start.z === teStart.z
         && geo.follow.x === teFollow.x && geo.follow.y === teFollow.y && geo.follow.z === teFollow.z
         && geo.button && geo.button.x === btnExp.x && geo.button.y === btnExp.y && geo.button.z === btnExp.z
