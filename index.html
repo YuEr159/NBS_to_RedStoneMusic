@@ -403,6 +403,52 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
 .v3d-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 5px 10px; border-top: 1px solid var(--border); background: var(--panel3);
   font-size: var(--fs-xs); color: var(--text-dim); font-family: var(--mono); }
+/* 段落能量条、场景事件、ReplayMod、音色包、撤销重做、命令面板 */
+.section-strip { display: flex; gap: 3px; align-items: stretch; margin: 10px 0 6px; padding: 6px;
+  background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; }
+.sec-chip { flex: 1 0 auto; min-width: 58px; padding: 4px 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--panel3); color: var(--text); font-size: 11px;
+  cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s; }
+.sec-chip:hover { border-color: var(--accent); }
+.sec-chip.kind-chorus { border-color: rgba(245, 158, 11, .55); background: rgba(245, 158, 11, .12); }
+.sec-chip.kind-intro, .sec-chip.kind-outro { border-color: rgba(96, 165, 250, .45); background: rgba(96, 165, 250, .10); }
+.sec-chip.kind-bridge { border-color: rgba(167, 139, 250, .45); background: rgba(167, 139, 250, .10); }
+.sec-chip .sc-bar { height: 4px; border-radius: 2px; background: var(--accent); opacity: .8; }
+.sec-chip.kind-chorus .sc-bar { background: #f59e0b; }
+.scene-box { margin-top: 12px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.scene-box h4 { margin: 0 0 6px; font-size: var(--fs-sm); }
+.scene-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.scene-form input, .scene-form select { font-size: var(--fs-xs); padding: 4px 7px; }
+.scene-list { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; }
+.scene-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--panel3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--fs-xs); }
+.scene-row code { flex: 1; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.replay-box { margin-top: 8px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.replay-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: var(--fs-xs); }
+.replay-grid label { display: inline-flex; align-items: center; gap: 4px; color: var(--text-dim); }
+.replay-grid input[type="number"] { width: 70px; padding: 3px 6px; font-size: var(--fs-xs); }
+.soundpack-badge { font-size: var(--fs-xs); color: var(--accent); background: var(--panel3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 2px 7px; }
+.sfx-bg-preset-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; }
+.sfx-bg-preset-row select { font-size: var(--fs-xs); max-width: 280px; }
+.hdr-tools { display: inline-flex; align-items: center; gap: 6px; }
+.cmd-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9999;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+.cmd-backdrop[hidden] { display: none; }
+.cmd-modal { width: min(540px, 92vw); background: var(--panel); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); box-shadow: 0 20px 50px rgba(0,0,0,.5); overflow: hidden; }
+.cmd-modal input { width: 100%; padding: 12px 14px; border: none; border-bottom: 1px solid var(--border);
+  background: var(--panel2); color: var(--text); font-size: var(--fs-md); outline: none; box-sizing: border-box; }
+.cmd-items { max-height: 320px; overflow-y: auto; padding: 6px; }
+.cmd-item { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; border: none; background: transparent; color: var(--text); border-radius: var(--radius-sm);
+  cursor: pointer; font-size: var(--fs-sm); }
+.cmd-item:hover, .cmd-item.active { background: var(--panel3); color: var(--accent); }
+.cmd-item .cmd-k { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+.diag-details { margin-top: 6px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel2); padding: 6px 10px; }
+.diag-details summary { cursor: pointer; font-size: var(--fs-xs); color: var(--text-dim); }
+.diag-list { margin: 6px 0 0; padding-left: 16px; max-height: 180px; overflow-y: auto; font-size: var(--fs-xs); color: var(--text-dim); }
+.diag-list li { margin: 3px 0; }
 </style>
 </head>
 <body>
@@ -416,7 +462,12 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
       </div>
     </div>
     <span class="spacer"></span>
-    <button id="themeBtn" class="ghost" title="切换深色 / 浅色主题（记住选择）">◐ 主题</button>
+    <div class="hdr-tools">
+      <button id="undoBtn" class="ghost" disabled title="撤销上一步编辑（Ctrl+Z）">↶ 撤销</button>
+      <button id="redoBtn" class="ghost" disabled title="重做已撤销的编辑（Ctrl+Shift+Z）">↷ 重做</button>
+      <button id="cmdPaletteBtn" class="ghost" title="打开命令面板快速搜索功能与区块（Ctrl+K）">⌘ 快捷面板</button>
+      <button id="themeBtn" class="ghost" title="切换深色 / 浅色主题（记住选择）">◐ 主题</button>
+    </div>
   </header>
 
   <div id="content">
@@ -467,14 +518,22 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
     </div>
     <div class="sec-body">
       <div id="songInfo"></div>
+      <div id="songSectionStrip" class="section-strip" hidden title="自动分析的乐曲段落与能量分布；点击段落可跳转到该处试听或快速插入场景事件"></div>
       <div id="audioPreviewBar" class="audio-bar" hidden>
         <button id="audioPlayBtn" type="button">▶ 试听</button>
         <button id="audioStopBtn" type="button" class="ghost">⏹ 停止</button>
         <input type="range" id="audioSeek" min="0" max="1000" value="0" aria-label="试听进度">
         <span class="audio-time" id="audioTime">0:00 / 0:00</span>
-        <label title="按各音轨所在车道起点 (dz, dy) 近似模拟 Minecraft 48 格线性衰减与左右声像（含音量还原）">
+        <label title="按各音符盒真实坐标与监听路径模拟 Minecraft 48 格线性衰减与立体声像（含音量还原）">
           <input type="checkbox" id="audioSpatialCheck" checked> 按车道空间/音量试听
         </label>
+        <label title="开启后在 3D 视图中自由拖拽视角时，听感会按 3D 摄像机的实时位置与朝向动态计算距离衰减与声像">
+          <input type="checkbox" id="audioCamCheck"> 听感随 3D 视角
+        </label>
+        <button id="soundPackBtn" type="button" class="ghost" title="导入 Minecraft 音符盒资源包 (.zip) 或 OpenNBS / 原版音色 .ogg 文件（自动兼容 bassattack/dbass、bd/bdrum、icechime/chime、xylobone/xylophone、hat/click 等命名差异，本地解码不上传）">🎵 导入音色包</button>
+        <input type="file" id="soundPackInput" accept=".zip,.ogg,.wav,.mp3" multiple hidden>
+        <span id="soundPackStatus" class="soundpack-badge" hidden></span>
+        <button id="soundPackResetBtn" type="button" class="ghost" hidden title="卸载已导入的音色包，恢复内置合成音色">✕</button>
         <button id="miauOpenBtn" type="button" class="ghost" title="按需内嵌 OmniNBS / MiauNoteBlock（webnbs.com，含备用站自动回退）：可使用原版 OGG 采样试听钢琴窗，或在编辑模式下修改曲目并同步回本工具">🎹 MiauNoteBlock 预览/编辑</button>
       </div>
       <div id="miauEmbedPanel" class="miau-panel" hidden>
@@ -534,13 +593,65 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
       <span class="hint">MIDI式参考声道：粒子中心 Z 偏移 =（音高 − 12）× 步长；音高 12 居中；支持小数步进 0.1</span>
     </div>
     <div class="setting-row">
-      <label><input type="checkbox" id="listenerEnabled"> 矿车监听系统</label>
+      <label><input type="checkbox" id="listenerEnabled"> 监听系统（载具收音）</label>
       <span id="listenerSubOpts" class="listener-subopts" hidden>
+        <label title="选择玩家乘坐的收音载具：item_display 与 armor_stand 无需透明资源包即可隐形；item_display 在 1.20.2+ 支持 teleport_duration 平滑插值">载具
+          <select id="listenerVehicle">
+            <option value="minecart">隐形矿车（需资源包）</option>
+            <option value="item_display">隐形展示实体 item_display（免资源包 · 1.20.2+ 平滑）</option>
+            <option value="armor_stand">隐形盔甲架 armor_stand（全版本免资源包）</option>
+          </select>
+        </label>
         <label title="在顶部显示歌曲标题与实时播放进度 BossBar（nbs2sfx:progress）"><input type="checkbox" id="listenerBossbar"> 进度 BossBar</label>
-        <label title="播完后自动清理红石块、将矿车传回起点并重新触发循环播放（手动 /function nbs2sfx:listener_stop 停止）"><input type="checkbox" id="listenerLoop"> 循环播放</label>
+        <label title="播完后自动清理红石块、将载具传回起点并重新触发循环播放（手动 /function nbs2sfx:listener_stop 停止）"><input type="checkbox" id="listenerLoop"> 循环播放</label>
         <button id="minecartRpBtn" type="button" class="ghost" hidden title="含 64×32 全透明 minecart.png，放入 .minecraft/resourcepacks 启用即可让监听矿车隐形">⬇ 隐形矿车资源包 (.zip)</button>
       </span>
-      <span class="hint">启用后在布局 (−16, 1, −1) 放启动/跟随 2 个命令方块配石质按钮，数据包含 5 个 function（循环播放另含 listener_loop）；按下按钮后清理残留、于 (−16, 0, 0) 召唤免重力静音矿车（隐形需资源包）并让玩家坐上，沿 y=0、z=0 向 +X 平滑推进（1 格/tick）并在全部轨道前 (x=−1) 放红石块同步启动，播完自动停止清理或循环重播（需装数据包 + 命令方块权限）</span>
+      <span class="hint">启用后在布局 (−16, 1, −1) 放启动/跟随 2 个命令方块配石质按钮，数据包附带 setup / doctor 一键配置与自检函数；按下按钮后召唤所选隐形载具并让玩家骑乘，沿 y=0、z=0 向 +X 平滑推进（1 格/tick）收音并在全部轨道前 (x=−1) 同步放红石块启动。</span>
+    </div>
+    <div class="setting-row">
+      <label><input type="checkbox" id="noteLightEnabled"> 播放动态光源方块（minecraft:light）</label>
+      <span id="noteLightSubOpts" class="listener-subopts" hidden>
+        <label>亮度 <input type="number" id="noteLightLevel" min="1" max="15" value="15" style="width:56px"></label>
+        <label>持续(NBS tick) <input type="number" id="noteLightDuration" min="1" max="40" value="4" style="width:56px"></label>
+        <label>位置
+          <select id="noteLightPlacement">
+            <option value="side">音符盒旁侧（自动避让，占满则落上方第 2 格）</option>
+            <option value="above2">音符盒上方第 2 格（绝不阻挡发声）</option>
+          </select>
+        </label>
+      </span>
+      <span class="hint">演奏到对应 tick 时在音符盒旁边放置隐形 <code>minecraft:light</code> 光源方块并在数 tick 后自动清除（严格避开音符盒正上方 y+1，绝不静音；配合发光材质包与光影效果极佳；需安装数据包）。</span>
+    </div>
+    <div class="replay-box" id="replayBox">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>🎬 ReplayMod 摄像机轨迹</strong>
+        <span class="hint">与收音载具分离：按粘贴原点坐标生成平滑摄像机 <code>timelines.json</code>，支持一键注入已有 <code>.mcpr</code> 录像</span>
+      </div>
+      <div class="replay-grid">
+        <label>粘贴原点 X <input type="number" id="replayOriginX" value="0" step="1"></label>
+        <label>Y <input type="number" id="replayOriginY" value="64" step="1"></label>
+        <label>Z <input type="number" id="replayOriginZ" value="0" step="1"></label>
+        <label>起始录像(秒) <input type="number" id="replayStartSec" value="0" min="0" step="0.5"></label>
+        <label>运镜风格
+          <select id="replayPreset">
+            <option value="cinematic">电影运镜（按段落俯冲 / 斜跟 / 副歌摇移 / 升空）</option>
+            <option value="follow">路线匀速跟拍（沿监听路径向前）</option>
+            <option value="side_pan">侧视全景横移（展示整排音符盒）</option>
+            <option value="overhead">高空俯视乐谱（配合光源 / 发光材质包）</option>
+          </select>
+        </label>
+        <label>插值
+          <select id="replayInterp">
+            <option value="catmull-rom">Catmull-Rom 样条</option>
+            <option value="cubic-spline">三次样条</option>
+            <option value="linear">线性</option>
+          </select>
+        </label>
+        <button id="replayExportBtn" type="button" class="ghost">⬇ 导出 timelines.json</button>
+        <button id="replayInjectBtn" type="button" class="ghost" title="选择一个已录制好的 ReplayMod .mcpr 文件，将生成的摄像机轨迹直接注入其中并下载新 .mcpr">🎬 注入 .mcpr</button>
+        <input type="file" id="replayMcprInput" accept=".mcpr,.zip" hidden>
+        <span id="replayStatus" class="hint"></span>
+      </div>
     </div>
     </div>
   </section>
@@ -635,8 +746,30 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
     </div>
     <div class="sec-body">
     <div class="hint" style="margin-bottom:8px">依赖粒子模组：<a href="https://github.com/YuEr159/AnotherColorBlock" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">AnotherColorBlock（particleex 分支维护版）</a>，支持 Fabric / NeoForge 1.14.4–26.3（多人游戏需服务端与客户端两端安装）。</div>
+    <div class="toolbar" style="margin-bottom:8px">
+      <button id="addFireflyLaneBtn" type="button" title="一键新建一条静音参考车道并填入「路线萤火虫（暖金）」背景型粒子模板，沿玩家行进路径周期生成随机漂浮萤火虫">✨ 一键添加路线萤火虫背景层</button>
+      <button id="assignBgByLayerBtn" type="button" class="ghost" title="为当前每条参考车道按顺序自动匹配不同的内置背景粒子模板（萤火虫/飘雪/星尘/余烬等）">🎨 为各参考车道差异化分配背景模板</button>
+    </div>
     <div id="sfxEffectList"></div>
     <div id="sfxEffectLanes"></div>
+    <div class="scene-box" id="sceneEventBox">
+      <h4>🌅 场景变化编排（时间 / 天气 / 氛围效果 / 自定义命令）</h4>
+      <div class="hint" style="margin-bottom:8px">按 NBS tick 插入时间切换、天气变化、暗场转场或自定义命令（不含烟花），统一随数据包在对应 tick 的轨道 0 命令方块触发。点击歌曲区任意段落标签可自动填入该段起始 tick。</div>
+      <div class="scene-form">
+        <label class="hint">tick <input type="number" id="sceneTickInput" min="0" value="0" style="width:76px"></label>
+        <select id="sceneKindSel">
+          <option value="time">时间切换</option>
+          <option value="weather">天气切换</option>
+          <option value="effect">氛围效果</option>
+          <option value="command">自定义命令</option>
+        </select>
+        <select id="scenePresetSel"></select>
+        <input type="text" id="sceneCustomInput" placeholder="自定义值或完整命令（不含前导 /）" style="min-width:220px" hidden>
+        <button id="sceneAddBtn" type="button">＋ 插入事件</button>
+        <button id="sceneAutoBtn" type="button" class="ghost" title="根据自动分析的曲目段落，一键插入「开场黄昏 → 副歌午夜 → 尾声黎明」示例转场">✨ 按段落生成示例转场</button>
+      </div>
+      <div id="sceneEventList" class="scene-list"></div>
+    </div>
     </div>
   </section>
 
@@ -765,7 +898,7 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
             <button id="v3dPresetHead" type="button" class="ghost" title="聚焦链头 x=0 区域">链头</button>
             <button id="v3dPresetListener" type="button" class="ghost" title="聚焦矿车监听启动命令方块与按钮">启动 CB</button>
             <span class="v3d-sep"></span>
-            <label title="随歌曲区 Web Audio 试听进度沿 +X 同步移动相机并高亮当前发声音符盒"><input type="checkbox" id="v3dFollowCheck"> 跟随播放</label>
+            <label title="随歌曲区 Web Audio 试听进度沿 +X 同步移动相机并高亮当前发声音符盒"><input type="checkbox" id="v3dFollowCheck" checked> 跟随播放</label>
             <label title="将相机置于矿车座位高度 (y=yOffset+1.6, z=zOffset) 模拟游戏内乘坐视角"><input type="checkbox" id="v3dFpvCheck"> 第一人称矿车</label>
             <span class="v3d-sep"></span>
             <button id="v3dShotBtn" type="button" class="ghost" title="将当前 3D 视图导出为 PNG 图片">📸 截图</button>
@@ -806,13 +939,20 @@ input[type="number"] { width: 70px; font-variant-numeric: tabular-nums; }
   <div id="actionbar" hidden>
     <button class="primary" id="generateBtn">生成 schematic</button>
     <button id="downloadBtn" hidden>下载 .litematic</button>
-    <button id="sfxZipBtn" hidden title="粒子数据包：放入世界 datapacks 后 /reload；歌词 PNG 另需部署到 .minecraft/particleImages/lyric/">⬇ 下载粒子数据包 (.zip)</button>
+    <button id="sfxZipBtn" hidden title="粒子/监听/光源/场景数据包：放入世界 datapacks 后 /reload；内含 nbs2sfx:setup 与 doctor">⬇ 下载数据包 (.zip)</button>
+    <button id="bundleZipBtn" hidden title="将 .litematic、数据包、隐形矿车资源包、ReplayMod 轨迹与中文安装说明一键打包为单个 zip">📦 一键导出整包 (.zip)</button>
     <button id="debugBtn" class="ghost" hidden>导出 JSON 调试包</button>
     <button id="exportProjBtn" class="ghost" hidden title="把 NBS 文件与当前全部项目设置打包成单个 .nbsproj（换机/分享/归档用）">⬇ 导出工程文件 (.nbsproj)</button>
     <span class="hint" id="genStatus"></span>
     <div class="gen-progress" id="genProgress" hidden><div id="genProgressFill"></div></div>
   </div>
   </div>
+  </div>
+</div>
+<div id="cmdPaletteBackdrop" class="cmd-backdrop" hidden>
+  <div class="cmd-modal" role="dialog" aria-label="快捷命令面板">
+    <input type="text" id="cmdPaletteInput" placeholder="输入关键字搜索操作或区块（如：生成、试听、3D、萤火虫、ReplayMod、音色包）…">
+    <div id="cmdPaletteList" class="cmd-items"></div>
   </div>
 </div>
 <div id="tipRoot" hidden></div>
@@ -960,11 +1100,36 @@ const LISTENER_FOLLOW_CB_STATE = 'minecraft:repeating_command_block[facing=up]';
 // dir = 目标版本数据包目录名（≥1.21 为 function、之前为 functions，见 SFX_PACKFORMAT）；
 // geom = { summonDx, summonDy, summonDz, endTick, targets: [{ dx, dy, dz }, ...] }，
 //   其中 summon* 相对启动 CB，targets 相对跟随 CB；缺省按默认布局 (yb=0, zc=2) 推导。
+const LISTENER_VEHICLES = {
+  minecart: {
+    entity: 'minecraft:minecart',
+    nbt: (tag) => `{NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${tag}"]}`,
+    label: '隐形矿车（需透明资源包）',
+  },
+  item_display: {
+    entity: 'minecraft:item_display',
+    nbt: (tag) => `{NoGravity:1b,Invulnerable:1b,Rotation:[-90.0f,0.0f],teleport_duration:1,Tags:["${tag}"]}`,
+    label: '隐形展示实体（item_display，免资源包，1.20.2+ 平滑插值）',
+  },
+  armor_stand: {
+    entity: 'minecraft:armor_stand',
+    nbt: (tag) => `{Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,NoBasePlate:1b,Small:1b,Rotation:[-90.0f,0.0f],Tags:["${tag}"]}`,
+    label: '隐形盔甲架（armor_stand，全版本免资源包）',
+  },
+};
 function buildListenerFunctions(dir = 'function', geom = null) {
   const rel = (n) => {
     const v = Math.round((Number(n) || 0) * 1e6) / 1e6;
     return v === 0 ? '~' : `~${v}`;
   };
+  const vehKey = (geom && typeof geom.vehicle === 'string' && LISTENER_VEHICLES[geom.vehicle])
+    ? geom.vehicle : 'minecart';
+  const vehSpec = LISTENER_VEHICLES[vehKey];
+  const vehSel = `@e[type=${vehSpec.entity},tag=${LISTENER_TAG}]`;
+  const vehMountSel = `@e[type=${vehSpec.entity},tag=${LISTENER_TAG},limit=1,sort=nearest]`;
+  const killVehCmd = vehKey === 'minecart'
+    ? `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`
+    : `kill @e[tag=${LISTENER_TAG}]`;
   const summonDx = (geom && Number.isFinite(geom.summonDx)) ? geom.summonDx : 0;
   const summonDy = (geom && Number.isFinite(geom.summonDy)) ? geom.summonDy : -1.5;
   const summonDz = (geom && Number.isFinite(geom.summonDz)) ? geom.summonDz : 1;
@@ -990,13 +1155,13 @@ function buildListenerFunctions(dir = 'function', geom = null) {
     'scoreboard objectives add nbs2sfx_tick dummy',
     'scoreboard players set #t nbs2sfx_tick 0',
     `forceload add ${flRange}`,
-    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    killVehCmd,
     `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `execute positioned ~ ~1 ~ run function ${SFX_NAMESPACE}:listener_clear`,
     `summon minecraft:marker ~ ~1 ~ {Tags:["${LISTENER_ANCHOR_TAG}"]}`,
-    `summon minecraft:minecart ${rel(summonDx)} ${rel(summonDy)} ${rel(summonDz)} {NoGravity:1b,Invulnerable:1b,Silent:1b,Rotation:[-90.0f,0.0f],Tags:["${LISTENER_TAG}"]}`,
-    `ride @p mount @e[type=minecraft:minecart,tag=${LISTENER_TAG},limit=1,sort=nearest]`,
-    // 抗坠落：矿车悬空或曲末卸载时兜底防摔（listener_stop 时缩至 10s 落地缓冲）
+    `summon ${vehSpec.entity} ${rel(summonDx)} ${rel(summonDy)} ${rel(summonDz)} ${vehSpec.nbt(LISTENER_TAG)}`,
+    `ride @p mount ${vehMountSel}`,
+    // 抗坠落：载具悬空或曲末卸载时兜底防摔（listener_stop 时缩至 10s 落地缓冲）
     'effect give @p minecraft:slow_falling 999999 0 true',
     // 唤醒正上方循环命令方块（~ ~1 ~）：防止 Litematica 粘贴或休眠后时钟未调度
     'data merge block ~ ~1 ~ {auto:0b}',
@@ -1017,20 +1182,20 @@ function buildListenerFunctions(dir = 'function', geom = null) {
   //   · #t=14 预清空气，#t=15..18 置红石块（幂等重试），#t=19 立即撤除避免常亮与残留。
   const followLines = [
     `execute unless entity ${anchorSel} run data merge block ~ ~ ~ {auto:0b}`,
-    `execute if entity ${anchorSel} if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run scoreboard players add #t nbs2sfx_tick 1`,
-    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 14 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 15..18 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_trigger`,
-    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 19 if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] run function ${SFX_NAMESPACE}:listener_clear`,
-    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 1..${endTick - 1} as @e[type=minecraft:minecart,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`,
+    `execute if entity ${anchorSel} if entity ${vehSel} run scoreboard players add #t nbs2sfx_tick 1`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 14 if entity ${vehSel} run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 15..18 if entity ${vehSel} run function ${SFX_NAMESPACE}:listener_trigger`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 19 if entity ${vehSel} run function ${SFX_NAMESPACE}:listener_clear`,
+    `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches 1..${endTick - 1} as ${vehSel} at @s run tp @s ~1 ~ ~`,
     `execute if entity ${anchorSel} if score #t nbs2sfx_tick matches ${endTick}.. run function ${SFX_NAMESPACE}:${loopOn ? 'listener_loop' : 'listener_stop'}`,
   ];
   if (bossbarOn) {
     followLines.push(
-      `execute if entity ${anchorSel} if entity @e[type=minecraft:minecart,tag=${LISTENER_TAG}] store result bossbar ${SFX_NAMESPACE}:progress value run scoreboard players get #t nbs2sfx_tick`,
+      `execute if entity ${anchorSel} if entity ${vehSel} store result bossbar ${SFX_NAMESPACE}:progress value run scoreboard players get #t nbs2sfx_tick`,
     );
   }
   const stopLines = [
-    `kill @e[type=minecraft:minecart,tag=${LISTENER_TAG}]`,
+    killVehCmd,
     `kill @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
     `function ${SFX_NAMESPACE}:listener_clear`,
     'scoreboard players reset #t nbs2sfx_tick',
@@ -1055,12 +1220,37 @@ function buildListenerFunctions(dir = 'function', geom = null) {
     const loopLines = [
       `function ${SFX_NAMESPACE}:listener_clear`,
       'scoreboard players set #t nbs2sfx_tick 0',
-      `tp @e[type=minecraft:minecart,tag=${LISTENER_TAG}] ${rel(summonDx)} ${rel(summonDy - 1)} ${rel(summonDz)}`,
+      `tp ${vehSel} ${rel(summonDx)} ${rel(summonDy - 1)} ${rel(summonDz)}`,
     ];
     if (bossbarOn) loopLines.push(`bossbar set ${SFX_NAMESPACE}:progress value 0`);
     out.push({ name: `data/${SFX_NAMESPACE}/${dir}/listener_loop.mcfunction`, lines: loopLines });
   }
   return out;
+}
+
+// 游戏内一键部署与自检函数（U2：nbs2sfx:setup / nbs2sfx:doctor）
+function buildUtilityFunctions(dir = 'function', meta = null) {
+  const tempo = (meta && Number.isFinite(meta.tempo) && meta.tempo > 0) ? meta.tempo : 10;
+  const tickRate = Math.max(1, Math.min(9999, Math.round(tempo * 2 * 100) / 100));
+  const title = (meta && typeof meta.title === 'string' && meta.title.trim()) ? meta.title.trim().slice(0, 64) : 'Redstone Music';
+  const vehicle = (meta && typeof meta.vehicle === 'string' && LISTENER_VEHICLES[meta.vehicle]) ? meta.vehicle : 'minecart';
+  const setupLines = [
+    `tick rate ${tickRate}`,
+    'gamerule commandBlockOutput false',
+    'gamerule sendCommandFeedback true',
+    `tellraw @a ${JSON.stringify([{ text: '[NBS2schematic] ', color: 'gold' }, { text: `已将 /tick rate 设为 ${tickRate}（${title}，载具：${vehicle}），可按下起跑按钮开始演奏。`, color: 'green' }])}`,
+  ];
+  const doctorLines = [
+    `tellraw @s ${JSON.stringify([{ text: '[NBS2schematic 自检] ', color: 'aqua' }, { text: `曲目：${title} · 目标 tick rate=${tickRate} · 载具=${vehicle}`, color: 'white' }])}`,
+    `execute store result score #n_veh nbs2sfx_tick if entity @e[tag=${LISTENER_TAG}]`,
+    `execute store result score #n_anc nbs2sfx_tick if entity @e[type=minecraft:marker,tag=${LISTENER_ANCHOR_TAG}]`,
+    `tellraw @s ${JSON.stringify([{ text: '· 活跃监听载具数：', color: 'gray' }, { score: { name: '#n_veh', objective: 'nbs2sfx_tick' }, color: 'yellow' }, { text: '  活跃锚点数：', color: 'gray' }, { score: { name: '#n_anc', objective: 'nbs2sfx_tick' }, color: 'yellow' }])}`,
+    `tellraw @s ${JSON.stringify([{ text: '· 快捷操作：', color: 'gray' }, { text: '[一键设置倍速] ', color: 'green', clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:setup` } }, { text: '[停止并清理残留]', color: 'red', clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:listener_stop` } }])}`,
+  ];
+  return [
+    { name: `data/${SFX_NAMESPACE}/${dir}/setup.mcfunction`, lines: setupLines },
+    { name: `data/${SFX_NAMESPACE}/${dir}/doctor.mcfunction`, lines: doctorLines },
+  ];
 }
 // ===== ③ 背景型（2026-09-10 实现：按乐曲小节间隔周期性激活，与具体音符无关，铺底氛围）=====
 // NBS 格式：1 拍 = 18.125 tick（格式常数，与 tempo 无关）。
@@ -1073,6 +1263,316 @@ const sfxBarLen = (song) => {
 };
 // 背景型模板归一化：非空字符串（trim 后）→ 返回 trim 文本（用户全文命令，逐字执行）；否则 null（不产行）
 const sfxNormBackground = (v) => (typeof v === 'string' && v.trim() !== '') ? v.trim() : null;
+
+// ===== 背景型粒子内置预设（V4：含玩家行进路线随机萤火虫 + 多种氛围模板，全部基于 AnotherColorBlock / particleex 合法子命令）=====
+// 坐标占位 {PY}/{PZ} 在按轨道 0 偏移套用时自动换算到玩家行进走廊 (y=0, z=0)；未替换时默认 ~2 / ~0。
+const SFX_BG_PRESETS = [
+  {
+    id: 'firefly_gold',
+    name: '✨ 路线萤火虫（暖金·推荐）',
+    desc: '沿玩家行进路线前方随机生成柔和游曳的暖金色萤火虫',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:end_rod ~16 ~${dy} ~${dz} 1 0.92 0.45 1 0 0.015 0 18 4 8 45 140 "vx,vy,vz=sin(t*0.18+dx)*0.03,0.012+sin(t*0.12+dz)*0.025,cos(t*0.16+dy)*0.03" 1.0 null`,
+  },
+  {
+    id: 'firefly_forest',
+    name: '🌿 森林萤火虫（翠绿）',
+    desc: '沿路线漂浮的翡翠青绿萤火微光，适合轻柔主歌与间奏',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:end_rod ~16 ~${dy} ~${dz} 0.45 1 0.58 1 0 0.01 0 20 5 10 40 150 "vx,vy,vz=sin(t*0.14+dz)*0.025,0.008+cos(t*0.11+dx)*0.02,cos(t*0.15+dx)*0.025" 1.0 null`,
+  },
+  {
+    id: 'firefly_blue',
+    name: '💎 苍蓝萤火（冰蓝）',
+    desc: '冷调蓝白浮光萤火，适合夜空与水系主题曲目',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:end_rod ~16 ~${dy} ~${dz} 0.48 0.85 1 1 0 0.012 0 18 4 9 45 140 "vx,vy,vz=cos(t*0.16+dy)*0.028,0.01+sin(t*0.13+dx)*0.022,sin(t*0.17+dz)*0.028" 1.0 null`,
+  },
+  {
+    id: 'snowfall',
+    name: '❄ 路线飘雪（微摆降落）',
+    desc: '在行进路线上空缓缓飘落的雪花微尘',
+    build: (dy = 7, dz = 0) =>
+      `particleex normal minecraft:snowflake ~16 ~${dy} ~${dz} 1 1 1 1 0 -0.04 0 20 3 12 60 160 "vx,vz=sin(t*0.15+dz)*0.02,cos(t*0.15+dx)*0.02" 1.0 null`,
+  },
+  {
+    id: 'stardust_tunnel',
+    name: '🌌 星尘光廊（紫青环绕）',
+    desc: '沿行进走廊四周弥散的静谧星尘',
+    build: (dy = 3, dz = 0) =>
+      `particleex normal minecraft:electric_spark ~18 ~${dy} ~${dz} 0.65 0.55 1 1 0 0 0 22 6 12 55 120 "vx,vy,vz=0,sin(t*0.2+dx)*0.015,cos(t*0.2+dz)*0.015" 1.0 null`,
+  },
+  {
+    id: 'ember_rise',
+    name: '🔥 旋升余烬（暖橙·适合高潮）',
+    desc: '自下而上轻盈旋升的橙金火星，适合高能量段落铺底',
+    build: (dy = 0, dz = 0) =>
+      `particleex normal minecraft:flame ~16 ~${dy} ~${dz} 1 0.55 0.18 1 0 0.05 0 18 2 10 50 110 "vx,vy,vz=sin(t*0.22+dz)*0.035,0.045,cos(t*0.22+dx)*0.035" 1.0 null`,
+  },
+  {
+    id: 'glow_mist',
+    name: '🫧 柔光微雾（粉青）',
+    desc: '缓慢扩散的柔光光点，营造梦幻景深',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:glow ~16 ~${dy} ~${dz} 0.95 0.72 0.96 1 0 0.01 0 20 5 10 40 140 "vx,vy,vz=sin(t*0.1+dy)*0.018,0.012,cos(t*0.1+dx)*0.018" 1.0 null`,
+  },
+];
+
+// ===== V4：曲目段落与能量自动分析（纯函数）=====
+function analyzeSongSections(song) {
+  if (!song || !Array.isArray(song.layers)) return { barLen: 73, bars: [], sections: [] };
+  const barLen = Math.max(1, sfxBarLen(song));
+  const totalTicks = Math.max(1, song.songLength || 1);
+  const nBars = Math.max(1, Math.ceil((totalTicks + 1) / barLen));
+  const counts = new Uint32Array(nBars);
+  const velSums = new Float64Array(nBars);
+  const minKeys = new Int16Array(nBars).fill(127);
+  const maxKeys = new Int16Array(nBars).fill(0);
+  const activeLayers = Array.from({ length: nBars }, () => new Set());
+  song.layers.forEach((layer, li) => {
+    if (!layer || !layer.notes) return;
+    for (const [t, n] of layer.notes) {
+      if (t < 0 || !n) continue;
+      const bi = Math.min(nBars - 1, Math.floor(t / barLen));
+      counts[bi]++;
+      velSums[bi] += (Number.isFinite(n.velocity) ? n.velocity : 100);
+      if (n.key < minKeys[bi]) minKeys[bi] = n.key;
+      if (n.key > maxKeys[bi]) maxKeys[bi] = n.key;
+      activeLayers[bi].add(li);
+    }
+  });
+  let maxScore = 1e-6;
+  const raw = [];
+  for (let b = 0; b < nBars; b++) {
+    const cnt = counts[b];
+    const span = cnt > 0 ? Math.max(0, maxKeys[b] - minKeys[b]) : 0;
+    const meanVel = cnt > 0 ? (velSums[b] / cnt) / 100 : 0;
+    const poly = activeLayers[b].size;
+    const score = cnt * (0.65 + 0.35 * meanVel) + poly * 3 + span * 0.25;
+    if (score > maxScore) maxScore = score;
+    raw.push({ bar: b, startTick: b * barLen, endTick: Math.min(totalTicks, (b + 1) * barLen), count: cnt, poly, score });
+  }
+  const bars = raw.map(r => ({ ...r, energy: Math.round((r.score / maxScore) * 1000) / 1000 }));
+  // 平滑并按能量划分段落（intro / verse / chorus / bridge / outro）
+  const smooth = bars.map((_, i) => {
+    let s = 0, w = 0;
+    for (let d = -1; d <= 1; d++) {
+      if (i + d >= 0 && i + d < nBars) { const wt = d === 0 ? 2 : 1; s += bars[i + d].energy * wt; w += wt; }
+    }
+    return s / w;
+  });
+  const avgE = smooth.reduce((a, b) => a + b, 0) / Math.max(1, smooth.length);
+  const classify = (i, e) => {
+    if (nBars <= 2) return e >= 0.6 ? 'chorus' : 'verse';
+    if (i === 0 && e < Math.max(0.45, avgE * 0.9)) return 'intro';
+    if (i === nBars - 1 && e < Math.max(0.45, avgE * 0.9)) return 'outro';
+    if (e >= Math.max(0.66, avgE * 1.18)) return 'chorus';
+    if (e <= Math.min(0.28, avgE * 0.55)) return 'bridge';
+    return 'verse';
+  };
+  const LABELS = { intro: '前奏', verse: '主歌', chorus: '副歌·高潮', bridge: '间奏·过渡', outro: '尾声' };
+  const sections = [];
+  for (let i = 0; i < nBars; i++) {
+    const kind = classify(i, smooth[i]);
+    const prev = sections[sections.length - 1];
+    if (prev && prev.kind === kind) {
+      prev.endBar = i + 1;
+      prev.endTick = bars[i].endTick;
+      prev.energySum += smooth[i];
+      prev.barCount++;
+    } else {
+      sections.push({
+        kind, label: LABELS[kind],
+        startBar: i, endBar: i + 1,
+        startTick: bars[i].startTick, endTick: bars[i].endTick,
+        energySum: smooth[i], barCount: 1,
+      });
+    }
+  }
+  return {
+    barLen,
+    bars,
+    sections: sections.map((s, idx) => ({
+      index: idx, kind: s.kind, label: s.label,
+      startBar: s.startBar, endBar: s.endBar,
+      startTick: s.startTick, endTick: s.endTick,
+      energy: Math.round((s.energySum / s.barCount) * 1000) / 1000,
+    })),
+  };
+}
+
+// ===== V3：播放时动态隐形光源方块设置 =====
+const NOTE_LIGHT_DEFAULTS = { enabled: false, level: 15, duration: 4, placement: 'side' };
+function normNoteLightSettings(p) {
+  if (!p || typeof p !== 'object') return { ...NOTE_LIGHT_DEFAULTS };
+  const lvl = Number.isFinite(Number(p.level)) ? Math.max(1, Math.min(15, Math.round(Number(p.level)))) : 15;
+  const dur = Number.isFinite(Number(p.duration)) ? Math.max(1, Math.min(40, Math.round(Number(p.duration)))) : 4;
+  const placement = (p.placement === 'above2' || p.placement === 'side') ? p.placement : 'side';
+  return { enabled: !!p.enabled, level: lvl, duration: dur, placement };
+}
+
+// ===== V6：场景变化编排（时间 / 天气 / 氛围效果 / 自定义命令；不含烟花）=====
+const SCENE_EVENT_KINDS = {
+  time: {
+    label: '时间切换',
+    presets: [
+      { value: 'day', label: '白天 (day / 1000)' },
+      { value: 'noon', label: '正午 (noon / 6000)' },
+      { value: 'sunset', label: '黄昏 (12500)' },
+      { value: 'night', label: '夜晚 (night / 13000)' },
+      { value: 'midnight', label: '午夜 (midnight / 18000)' },
+      { value: 'sunrise', label: '黎明 (23000)' },
+    ],
+  },
+  weather: {
+    label: '天气切换',
+    presets: [
+      { value: 'clear', label: '晴朗 (clear)' },
+      { value: 'rain', label: '降雨 (rain)' },
+      { value: 'thunder', label: '雷暴 (thunder)' },
+    ],
+  },
+  effect: {
+    label: '氛围效果',
+    presets: [
+      { value: 'darkness:3', label: '暗场黑屏 3 秒 (darkness)' },
+      { value: 'darkness:5', label: '暗场黑屏 5 秒 (darkness)' },
+      { value: 'night_vision:30', label: '夜视提亮 30 秒 (night_vision)' },
+      { value: 'blindness:2', label: '失明转场 2 秒 (blindness)' },
+      { value: 'clear', label: '清除视觉效果 (effect clear)' },
+    ],
+  },
+  command: {
+    label: '自定义命令',
+    presets: [],
+  },
+};
+function normSceneEvent(ev) {
+  if (!ev || typeof ev !== 'object') return null;
+  const tick = Math.round(Number(ev.tick));
+  if (!Number.isFinite(tick) || tick < 0) return null;
+  const kind = SCENE_EVENT_KINDS[ev.kind] ? ev.kind : null;
+  if (!kind) return null;
+  const value = String(ev.value == null ? '' : ev.value).trim();
+  if (!value) return null;
+  const label = typeof ev.label === 'string' ? ev.label.trim().slice(0, 40) : '';
+  return { tick, kind, value, ...(label ? { label } : {}) };
+}
+function sceneEventToCommand(ev) {
+  const n = normSceneEvent(ev);
+  if (!n) return null;
+  if (n.kind === 'time') {
+    const v = n.value.toLowerCase();
+    if (/^(day|noon|night|midnight|\d{1,6})$/.test(v)) return `time set ${v}`;
+    if (v === 'sunset') return 'time set 12500';
+    if (v === 'sunrise') return 'time set 23000';
+    return null;
+  }
+  if (n.kind === 'weather') {
+    const v = n.value.toLowerCase();
+    if (/^(clear|rain|thunder)$/.test(v)) return `weather ${v}`;
+    return null;
+  }
+  if (n.kind === 'effect') {
+    const v = n.value.toLowerCase();
+    if (v === 'clear') return 'effect clear @a';
+    const m = v.match(/^([a-z_]+)(?::(\d{1,5}))?$/);
+    if (!m) return null;
+    const eff = m[1];
+    const sec = m[2] ? Math.max(1, Math.min(99999, parseInt(m[2], 10))) : 5;
+    if (!['darkness', 'night_vision', 'blindness', 'glowing', 'speed', 'slow_falling'].includes(eff)) return null;
+    return `effect give @a minecraft:${eff} ${sec} 0 true`;
+  }
+  if (n.kind === 'command') {
+    const c = n.value.replace(/^\/+/, '').replace(/[\r\n]+/g, ' ').trim();
+    return c || null;
+  }
+  return null;
+}
+
+// ===== V10：原版 Minecraft 与 Note Block Studio (OpenNBS) 音符盒音效文件名兼容映射 =====
+// 兼容差异：如 bass vs bassattack vs dbass；basedrum vs bd vs bdrum；snare vs sdrum；hat vs click；
+// chime vs icechime；xylophone vs xylobone；harp vs harp2 vs piano；pling vs epiano 等。
+const NOTE_SOUND_ALIASES = [
+  ['harp', 'harp2', 'piano', 'note_harp', 'noteblock_harp'],
+  ['bass', 'bassattack', 'dbass', 'double_bass', 'bass_attack', 'bassguitar'],
+  ['basedrum', 'bd', 'bdrum', 'bassdrum', 'bass_drum', 'kick'],
+  ['snare', 'sdrum', 'snaredrum', 'snare_drum'],
+  ['hat', 'click', 'hihat', 'hi_hat', 'sticks', 'hi_hat_click'],
+  ['guitar'],
+  ['flute'],
+  ['bell'],
+  ['chime', 'icechime', 'ice_chime', 'chimes'],
+  ['xylophone', 'xylobone', 'bone_xylophone', 'xylo'],
+  ['iron_xylophone', 'ironxylophone', 'iron_xylo', 'vibraphone'],
+  ['cow_bell', 'cowbell'],
+  ['didgeridoo', 'didg'],
+  ['bit', '8bit', 'chiptune'],
+  ['banjo'],
+  ['pling', 'epiano', 'electric_piano'],
+];
+const NOTE_SOUND_ALIAS_MAP = (() => {
+  const m = new Map();
+  NOTE_SOUND_ALIASES.forEach((list, id) => {
+    for (const alias of list) m.set(alias, id);
+  });
+  return m;
+})();
+function matchSoundFilename(rawPath, customInstruments = null, soundsJsonMap = null) {
+  if (typeof rawPath !== 'string' || !rawPath.trim()) return null;
+  const normPath = rawPath.replace(/\\/g, '/').toLowerCase();
+  if (!/\.(ogg|wav|mp3|flac)$/i.test(normPath)) return null;
+  const base = normPath.split('/').pop().replace(/\.(ogg|wav|mp3|flac)$/i, '');
+  // 1) 若提供了资源包 sounds.json 映射（相对 sounds/ 的路径 → 乐器 ID），优先命中
+  if (soundsJsonMap instanceof Map) {
+    const relIdx = normPath.indexOf('/sounds/');
+    if (relIdx >= 0) {
+      const rel = normPath.slice(relIdx + 8).replace(/\.(ogg|wav|mp3|flac)$/i, '');
+      if (soundsJsonMap.has(rel)) return { kind: 'builtin', id: soundsJsonMap.get(rel), matched: base };
+    }
+  }
+  // 2) 自定义 NBS 乐器（按 soundFile 文件名匹配，优先于内置以防同名自定义采样）
+  if (Array.isArray(customInstruments) && customInstruments.length > 0) {
+    for (let idx = 0; idx < customInstruments.length; idx++) {
+      const ci = customInstruments[idx];
+      const sf = String((ci && ci.soundFile) || '').replace(/\\/g, '/').toLowerCase();
+      const sbase = sf.split('/').pop().replace(/\.(ogg|wav|mp3|flac)$/i, '');
+      if (sbase && sbase === base) return { kind: 'custom', id: 16 + idx, name: ci.name || sbase, matched: base };
+    }
+  }
+  // 3) 内置 16 种音符盒乐器（兼容原版 Minecraft + OpenNBS 命名 + 去尾部数字变体如 harp2/bd1）
+  const inNoteDir = normPath.includes('/note/') || !normPath.includes('/');
+  const candidates = [base, base.replace(/[\s-]+/g, '_'), base.replace(/\d+$/, '')];
+  for (const c of candidates) {
+    if (NOTE_SOUND_ALIAS_MAP.has(c)) {
+      // 若在资源包 zip 里且不在 note/ 或 sounds/ 目录，需避免误抓无关音效（如 entity/cat/purr），仅要求路径含 note 或 sound 或在顶层
+      if (inNoteDir || normPath.includes('sound') || normPath.includes('nbs') || normPath.includes('instrument')) {
+        return { kind: 'builtin', id: NOTE_SOUND_ALIAS_MAP.get(c), matched: base };
+      }
+    }
+  }
+  return null;
+}
+function parseSoundsJsonNoteMap(jsonText) {
+  const map = new Map();
+  try {
+    const obj = JSON.parse(jsonText);
+    if (!obj || typeof obj !== 'object') return map;
+    for (const [evKey, def] of Object.entries(obj)) {
+      const m = evKey.toLowerCase().match(/^(?:block\.note_block\.|note\.)([a-z0-9_]+)$/);
+      if (!m) continue;
+      const instId = NOTE_SOUND_ALIAS_MAP.get(m[1]);
+      if (instId === undefined) continue;
+      const sounds = Array.isArray(def && def.sounds) ? def.sounds : [];
+      for (const s of sounds) {
+        const sName = (typeof s === 'string' ? s : (s && typeof s.name === 'string' ? s.name : ''))
+          .replace(/^minecraft:/i, '').toLowerCase();
+        if (sName) map.set(sName, instId);
+      }
+    }
+  } catch (e) {}
+  return map;
+}
 
 // 粒子命令文本：用户提供的参考命令原样（particleex 为用户自定义/模组命令，不得改动）。
 // 2026-10-05 用户提供改进版（圆环）：dis=0.05 小圆环 + s1=t 扫一圈 + 速度表达式 exp 衰减振荡；
@@ -2247,7 +2747,16 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     sfxBoundNotes: 0, sfxStandaloneNotes: 0, sfxConnectLines: 0, sfxVanishNotes: 0, sfxBackgroundNotes: 0,
     sfxDiscarded: 0, sfxEmptyTicks: 0,
     lyricSentences: 0, lyricLines: 0, lyricParticles: 0, lyricPngs: 0,
+    noteLightBlocks: 0, sceneEvents: 0,
     discardedDetails: [],
+  };
+  const noteLightCfg = normNoteLightSettings(settings && settings.noteLight);
+  const placedNotes = noteLightCfg.enabled ? [] : null;
+  const noteBlockCells = noteLightCfg.enabled ? new Set() : null;
+  const recordNotePos = (t, lx, ly, lz) => {
+    if (!placedNotes) return;
+    placedNotes.push({ t, x: lx, y: ly, z: lz });
+    noteBlockCells.add(`${lx},${ly},${lz}`);
   };
   const volRestoreEntries = [];
   if (listenerActive) {
@@ -2745,6 +3254,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                 W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                 W(xCur + 1, yb, zc, base);
                 stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
+                recordNotePos(t, xCur + 1, ySig, zc);
                 if (truncated) stats.discardedDetails.push(`tick ${t} 组 ${c.groupIndex + 1}：音量还原偏移超 ±15 截断（velocity=${v} 偏音量）`);
                 sfxBoundNoteLine(t, pick.layerIdx, 0);
               } else {
@@ -2791,6 +3301,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                   W(xCur + 1, ySig, zEnd, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                   W(xCur + 1, yb, zEnd, base);
                   stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
+                  recordNotePos(t, xCur + 1, ySig, zEnd);
                   if (truncated) stats.discardedDetails.push(`tick ${t} 组 ${c.groupIndex + 1}：音量还原偏移超 ±15 截断（velocity=${v} 偏音量）`);
                   sfxBoundNoteLine(t, pick.layerIdx, dzEnd);
                 } else {
@@ -2833,6 +3344,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
             W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc, base);
             stats.noteBlocks++; stats.notesPlaced++;
+            recordNotePos(t, xCur + 1, ySig, zc);
             sfxBoundNoteLine(t, main.layerIdx, 0);
           } else {
             // key 超出 [33,57]（音符盒音域外，NBS Studio 官方导出对此直接报错拒导）：
@@ -2889,6 +3401,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
             W(xCur + 1, ySig, zc + 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc + 1, base);
             stats.noteBlocks++; stats.notesPlaced++;
+            recordNotePos(t, xCur + 1, ySig, zc + 1);
             sfxBoundNoteLine(t, s2.layerIdx, 1);
           } else {
             stats.notesDiscarded++;
@@ -2919,6 +3432,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
             W(xCur + 1, ySig, zc - 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc - 1, base);
             stats.noteBlocks++; stats.notesPlaced++;
+            recordNotePos(t, xCur + 1, ySig, zc - 1);
             sfxBoundNoteLine(t, s3.layerIdx, -1);
           } else {
             stats.notesDiscarded++;
@@ -3093,6 +3607,105 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   for (const t of sfxEntries.keys()) rollbackEmptySfxTick(t);
   for (const t of sfxBackgroundTicks) rollbackEmptySfxTick(t);   // 背景 tick 无粒子行（车道取消勾选/模板清空）→ 同样回退
   for (const t of sfxLyricTicks) rollbackEmptySfxTick(t);        // 歌词起始 tick 理论上恒有行（行在回退前已写入），防御性回退
+
+  // 按需为轨道 0 某 tick 补放命令方块（供 V3 动态光源方块与 V6 场景变化事件共用；已存在时跳过）
+  const ensureTrack0Cb = (t) => {
+    if (!railChain || !Number.isInteger(t) || t < 0 || t >= nTicks) return false;
+    if (sfxCbs.has(t)) return true;
+    const gx = t * 2 + 1 + xOff;
+    const gy = railChain.yb + yOffset;
+    const gz = railChain.zc + zOff;
+    if (!grid.inBounds(gx, gy, gz)) return false;
+    grid.set(gx, gy, gz, SFX_CB_STATE);
+    stats.commandBlocks++;
+    sfxCbs.set(t, { x: gx, y: gy, z: gz, teIndex: tileEntities.length });
+    tileEntities.push({
+      id: 'minecraft:command_block', x: gx, y: gy, z: gz,
+      Command: `function ${SFX_NAMESPACE}:${t}`, auto: false, state: SFX_CB_STATE,
+    });
+    return true;
+  };
+
+  // --- V3：播放时在音符盒旁边放置隐形光源方块（minecraft:light[level=L]，永不占用音符盒正上方 y+1 以免静音） ---
+  if (noteLightCfg.enabled && railChain && placedNotes && placedNotes.length > 0) {
+    const relC = (n) => (n === 0 ? '~' : `~${n}`);
+    const isSafeLightCell = (lx, ly, lz) => {
+      // 严禁放到任何音符盒正上方 (ly-1 是音符盒)——非空气会阻断音符盒发声！
+      if (noteBlockCells.has(`${lx},${ly - 1},${lz}`)) return false;
+      const gx = lx + xOff, gy = ly + yOffset, gz = lz + zOff;
+      if (grid.inBounds(gx, gy, gz) && grid.data[grid.idx(gx, gy, gz)] !== 0) return false;
+      return true;
+    };
+    // 记录同一格最后一次点亮时刻，避免连续音符把刚点亮的光源提前清除
+    const activeLights = new Map(); // "lx,ly,lz" -> clearTick
+    const lightEvents = []; // { tOn, tOff, lx, ly, lz }
+    for (const p of placedNotes) {
+      let target = null;
+      if (noteLightCfg.placement === 'side') {
+        const candidates = [
+          [p.x, p.y, p.z + 1],
+          [p.x, p.y, p.z - 1],
+          [p.x, p.y + 2, p.z],
+        ];
+        for (const c of candidates) {
+          if (isSafeLightCell(c[0], c[1], c[2])) { target = c; break; }
+        }
+      } else {
+        if (isSafeLightCell(p.x, p.y + 2, p.z)) target = [p.x, p.y + 2, p.z];
+      }
+      if (!target) continue;
+      const [lx, ly, lz] = target;
+      const key = `${lx},${ly},${lz}`;
+      const tOff = Math.min(nTicks - 1, p.t + noteLightCfg.duration);
+      activeLights.set(key, Math.max(activeLights.get(key) || -1, tOff));
+      lightEvents.push({ tOn: p.t, tOff, lx, ly, lz, key });
+    }
+    const seenOn = new Set();
+    const seenOff = new Set();
+    for (const ev of lightEvents) {
+      const dy = ev.ly - railChain.yb;
+      const dz = ev.lz - railChain.zc;
+      const onKey = `${ev.tOn}|${ev.key}`;
+      if (!seenOn.has(onKey)) {
+        seenOn.add(onKey);
+        if (ensureTrack0Cb(ev.tOn)) {
+          if (!sfxTickLines.has(ev.tOn)) sfxTickLines.set(ev.tOn, []);
+          sfxTickLines.get(ev.tOn).push(`setblock ~ ${relC(dy)} ${relC(dz)} minecraft:light[level=${noteLightCfg.level}] keep`);
+          stats.noteLightBlocks++;
+        }
+      }
+      if (ev.tOff > ev.tOn && activeLights.get(ev.key) === ev.tOff) {
+        const offKey = `${ev.tOff}|${ev.key}`;
+        if (!seenOff.has(offKey)) {
+          seenOff.add(offKey);
+          const dxOff = -2 * (ev.tOff - ev.tOn);
+          if (ensureTrack0Cb(ev.tOff)) {
+            if (!sfxTickLines.has(ev.tOff)) sfxTickLines.set(ev.tOff, []);
+            sfxTickLines.get(ev.tOff).push(
+              `execute if block ${relC(dxOff)} ${relC(dy)} ${relC(dz)} minecraft:light run setblock ${relC(dxOff)} ${relC(dy)} ${relC(dz)} minecraft:air`,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // --- V6：场景变化事件（时间 / 天气 / 氛围效果 / 自定义命令；按 tick 挂入轨道 0 CB） ---
+  const rawSceneEvents = (settings && Array.isArray(settings.sceneEvents)) ? settings.sceneEvents : [];
+  if (railChain && rawSceneEvents.length > 0) {
+    for (const ev of rawSceneEvents) {
+      const n = normSceneEvent(ev);
+      const cmd = n ? sceneEventToCommand(n) : null;
+      if (!n || !cmd) continue;
+      const t = Math.max(0, Math.min(nTicks - 1, n.tick));
+      if (ensureTrack0Cb(t)) {
+        if (!sfxTickLines.has(t)) sfxTickLines.set(t, []);
+        sfxTickLines.get(t).push(cmd);
+        stats.sceneEvents++;
+      }
+    }
+  }
+
   stats.sfxNotes = stats.sfxBoundNotes + stats.sfxStandaloneNotes;
   // 逐 tick 粒子命令行（tick 升序）：与轨道 0 CB 一一对应（有行 ⇔ 有 CB；空 tick 已回退）
   const sfxTickList = [...sfxTickLines.entries()].sort((a, b) => a[0] - b[0])
@@ -3190,6 +3803,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
         targets,
         bossbar: !!(settings.listener && settings.listener.bossbar),
         loop: !!(settings.listener && settings.listener.loop),
+        vehicle: (settings.listener && typeof settings.listener.vehicle === 'string' && LISTENER_VEHICLES[settings.listener.vehicle])
+          ? settings.listener.vehicle : 'minecart',
         title: [song && song.songName, song && song.songAuthor].filter(Boolean).join(' - ')
           || (song && song.sourceFileName) || 'Redstone Music',
       },
@@ -3417,11 +4032,325 @@ function readZip(bytes) {
   return files;
 }
 
+// 异步读 zip（支持 STORE=0 与 DEFLATE=8，零依赖：利用内置 DecompressionStream('deflate-raw')）
+// 供 V10 导入 Minecraft 材质包 / 音色包 (.zip) 与读取 ReplayMod .mcpr 内 timelines.json 使用
+async function inflateRawBytes(comp) {
+  if (typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(comp);
+    writer.close();
+    const reader = ds.readable.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.length;
+    }
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) { out.set(c, off); off += c.length; }
+    return out;
+  }
+  throw new Error('当前浏览器不支持 DecompressionStream(deflate-raw)，无法解压 DEFLATE 压缩的 zip');
+}
+async function readZipAsync(bytes, filterFn = null) {
+  const u16 = (o) => bytes[o] | (bytes[o + 1] << 8);
+  const u32 = (o) => (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) | (bytes[o + 3] << 24)) >>> 0;
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0 && i >= bytes.length - 22 - 65535; i--) {
+    if (u32(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 zip 文件（找不到目录结尾记录）');
+  const count = u16(eocd + 10);
+  let p = u32(eocd + 16);
+  const dec = new TextDecoder();
+  const files = new Map();
+  for (let k = 0; k < count; k++) {
+    if (p + 46 > bytes.length || u32(p) !== 0x02014b50) throw new Error('zip 中央目录损坏');
+    const method = u16(p + 10);
+    const crc = u32(p + 16);
+    const compSize = u32(p + 20);
+    const nameLen = u16(p + 28);
+    const extraLen = u16(p + 30);
+    const commentLen = u16(p + 32);
+    const localOffset = u32(p + 42);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    if (filterFn && !filterFn(name)) continue;
+    if (localOffset + 30 > bytes.length || u32(localOffset) !== 0x04034b50) throw new Error(`zip 条目 ${name} 本地头损坏`);
+    const lNameLen = u16(localOffset + 26);
+    const lExtraLen = u16(localOffset + 28);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(dataStart, dataStart + compSize);
+    if (raw.length !== compSize) throw new Error(`zip 条目 ${name} 被截断`);
+    let data;
+    if (method === 0) data = raw;
+    else if (method === 8) data = await inflateRawBytes(raw);
+    else throw new Error(`zip 条目 ${name} 使用不支持的压缩方式 method=${method}`);
+    if (zipCrc32(data) !== crc) throw new Error(`zip 条目 ${name} CRC 校验失败`);
+    files.set(name, data);
+  }
+  return files;
+}
+
+// 无损补丁 zip（零重压缩，原样保留未改动条目的 STORE/DEFLATE 字节，供 ReplayMod .mcpr 直接注入 timelines.json）
+function patchZipEntries(zipBytes, replacements) {
+  const u16 = (o) => zipBytes[o] | (zipBytes[o + 1] << 8);
+  const u32 = (o) => (zipBytes[o] | (zipBytes[o + 1] << 8) | (zipBytes[o + 2] << 16) | (zipBytes[o + 3] << 24)) >>> 0;
+  let eocd = -1;
+  for (let i = zipBytes.length - 22; i >= 0 && i >= zipBytes.length - 22 - 65535; i--) {
+    if (u32(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 .mcpr / zip 文件');
+  const count = u16(eocd + 10);
+  let p = u32(eocd + 16);
+  const dec = new TextDecoder();
+  const enc = new TextEncoder();
+  const repMap = replacements instanceof Map ? replacements : new Map(Object.entries(replacements || {}));
+  const kept = [];
+  for (let k = 0; k < count; k++) {
+    if (p + 46 > zipBytes.length || u32(p) !== 0x02014b50) throw new Error('zip 中央目录损坏');
+    const flags = u16(p + 8);
+    const method = u16(p + 10);
+    const modTime = u16(p + 12);
+    const modDate = u16(p + 14);
+    const crc = u32(p + 16);
+    const compSize = u32(p + 20);
+    const uncompSize = u32(p + 24);
+    const nameLen = u16(p + 28);
+    const extraLen = u16(p + 30);
+    const commentLen = u16(p + 32);
+    const localOffset = u32(p + 42);
+    const nameBytes = zipBytes.subarray(p + 46, p + 46 + nameLen);
+    const name = dec.decode(nameBytes);
+    p += 46 + nameLen + extraLen + commentLen;
+    if (repMap.has(name)) continue;
+    if (localOffset + 30 > zipBytes.length || u32(localOffset) !== 0x04034b50) throw new Error(`条目 ${name} 本地头损坏`);
+    const lNameLen = u16(localOffset + 26);
+    const lExtraLen = u16(localOffset + 28);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const rawData = zipBytes.subarray(dataStart, dataStart + compSize);
+    kept.push({ nameBytes, flags: flags & ~0x0008, method, modTime, modDate, crc, compSize, uncompSize, rawData });
+  }
+  for (const [name, data] of repMap) {
+    const raw = data instanceof Uint8Array ? data : enc.encode(String(data));
+    const nameBytes = enc.encode(name);
+    kept.push({
+      nameBytes, flags: 0x0800, method: 0, modTime: 0, modDate: 0,
+      crc: zipCrc32(raw), compSize: raw.length, uncompSize: raw.length, rawData: raw,
+    });
+  }
+  let localSize = 0, centralSize = 0;
+  for (const e of kept) {
+    localSize += 30 + e.nameBytes.length + e.compSize;
+    centralSize += 46 + e.nameBytes.length;
+  }
+  const out = new Uint8Array(localSize + centralSize + 22);
+  let pos = 0;
+  const put = (arr) => { out.set(arr, pos); pos += arr.length; };
+  const w16 = (n) => new Uint8Array([n & 0xFF, (n >>> 8) & 0xFF]);
+  const w32 = (n) => new Uint8Array([n & 0xFF, (n >>> 8) & 0xFF, (n >>> 16) & 0xFF, (n >>> 24) & 0xFF]);
+  const offsets = [];
+  for (const e of kept) {
+    offsets.push(pos);
+    put(w32(0x04034b50)); put(w16(20)); put(w16(e.flags)); put(w16(e.method));
+    put(w16(e.modTime)); put(w16(e.modDate));
+    put(w32(e.crc)); put(w32(e.compSize)); put(w32(e.uncompSize));
+    put(w16(e.nameBytes.length)); put(w16(0));
+    put(e.nameBytes); put(e.rawData);
+  }
+  const centralOffset = pos;
+  kept.forEach((e, idx) => {
+    put(w32(0x02014b50)); put(w16(20)); put(w16(20)); put(w16(e.flags)); put(w16(e.method));
+    put(w16(e.modTime)); put(w16(e.modDate));
+    put(w32(e.crc)); put(w32(e.compSize)); put(w32(e.uncompSize));
+    put(w16(e.nameBytes.length)); put(w16(0)); put(w16(0));
+    put(w16(0)); put(w16(0)); put(w32(0)); put(w32(offsets[idx]));
+    put(e.nameBytes);
+  });
+  put(w32(0x06054b50)); put(w16(0)); put(w16(0));
+  put(w16(kept.length)); put(w16(kept.length));
+  put(w32(centralSize)); put(w32(centralOffset)); put(w16(0));
+  return out;
+}
+
+// ===== V1：ReplayMod 摄像机轨迹生成（timelines.json，遵循 ReplayStudio TimelineSerialization 规范） =====
+// 坐标系：origin = Litematica 放置基准点（预览网格 (0,0,0) 在世界中的坐标）；
+//   主链沿 +X 前进（Minecraft yaw = -90° 朝东 +X，pitch > 0 俯视，roll = 0）。
+function buildReplayModTimeline(song, layoutResult, opts = {}) {
+  const tempo = (song && Number.isFinite(song.tempo) && song.tempo > 0) ? song.tempo : 10;
+  const g = (layoutResult && layoutResult.geometry) ? layoutResult.geometry : { xMax: Math.max(20, (song && song.songLength || 100) * 2), xOffset: 0, yOffset: 0, zOffset: 1 };
+  const xOff = g.xOffset || 0;
+  const yOff = g.yOffset || 0;
+  const zOff = g.zOffset || 0;
+  const xMax = Math.max(2, g.xMax || 20);
+  const ox = Number.isFinite(Number(opts.originX)) ? Number(opts.originX) : 0;
+  const oy = Number.isFinite(Number(opts.originY)) ? Number(opts.originY) : 64;
+  const oz = Number.isFinite(Number(opts.originZ)) ? Number(opts.originZ) : 0;
+  const startMs = Math.max(0, Math.round((Number(opts.startSec) || 0) * 1000));
+  const preset = ['follow', 'cinematic', 'side_pan', 'overhead'].includes(opts.preset) ? opts.preset : 'cinematic';
+  const interpType = ['catmull-rom', 'cubic-spline', 'linear'].includes(opts.interpolator) ? opts.interpolator : 'catmull-rom';
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  // 真实播放速率：2 * tempo 格/秒（1 NBS tick = 2 格）
+  const blocksPerSec = 2 * tempo;
+  const leadBlocks = xOff > 0 ? 15 : 0; // 监听启用时含 15 格助跑
+  const totalBlocks = leadBlocks + xMax;
+  const durMs = Math.max(1000, Math.round((totalBlocks / blocksPerSec) * 1000));
+  // 真实链 Z 跨度（用于 side_pan / cinematic 侧移距离）
+  const realChains = (layoutResult && Array.isArray(layoutResult.chains)) ? layoutResult.chains.filter(c => !c.isRefLane) : [];
+  let minZ = 0, maxZ = 6, maxY = 2;
+  for (const c of realChains) {
+    if (c.zc < minZ) minZ = c.zc;
+    if (c.zc > maxZ) maxZ = c.zc;
+    if (c.yb > maxY) maxY = c.yb;
+  }
+  const zSpan = Math.max(6, maxZ - minZ);
+  const zCenter = (minZ + maxZ) / 2;
+  // 布局坐标 (lx, ly, lz) → 世界坐标
+  const toWorld = (lx, ly, lz) => [r3(ox + xOff + lx + 0.5), r3(oy + yOff + ly), r3(oz + zOff + lz + 0.5)];
+  const camKfs = [];
+  const pushKf = (tMs, lx, ly, lz, yaw, pitch, roll = 0) => {
+    camKfs.push({
+      time: Math.max(0, Math.round(tMs)),
+      properties: {
+        'camera:position': toWorld(lx, ly, lz),
+        'camera:rotation': [r3(yaw), r3(pitch), r3(roll)],
+      },
+    });
+  };
+  const xStart = -leadBlocks;
+  const xEnd = xMax;
+  if (preset === 'follow') {
+    const nPts = Math.max(4, Math.min(16, Math.ceil(durMs / 8000) + 2));
+    for (let i = 0; i < nPts; i++) {
+      const f = i / (nPts - 1);
+      pushKf(f * durMs, xStart + totalBlocks * f, 2.2, 0, -90, 8, 0);
+    }
+  } else if (preset === 'side_pan') {
+    const sideZ = maxZ + Math.max(10, zSpan * 0.7);
+    const camY = maxY + Math.max(6, zSpan * 0.35);
+    const nPts = Math.max(4, Math.min(16, Math.ceil(durMs / 8000) + 2));
+    for (let i = 0; i < nPts; i++) {
+      const f = i / (nPts - 1);
+      pushKf(f * durMs, xStart + totalBlocks * f - 4, camY, sideZ, -138, 22, 0);
+    }
+  } else if (preset === 'overhead') {
+    const camY = maxY + Math.max(18, zSpan * 1.15);
+    const nPts = Math.max(4, Math.min(16, Math.ceil(durMs / 8000) + 2));
+    for (let i = 0; i < nPts; i++) {
+      const f = i / (nPts - 1);
+      pushKf(f * durMs, xStart + totalBlocks * f - 6, camY, zCenter, -90, 62, 0);
+    }
+  } else {
+    // cinematic：结合 V4 段落情绪自动生成运镜（开场高空俯冲 → 主歌贴近斜跟 → 副歌拉远摇移 → 尾声升空回望）
+    const secInfo = analyzeSongSections(song);
+    const secs = (secInfo && secInfo.sections.length > 0) ? secInfo.sections : [
+      { kind: 'intro', startTick: 0, endTick: Math.floor((song && song.songLength || 100) * 0.2) },
+      { kind: 'chorus', startTick: Math.floor((song && song.songLength || 100) * 0.2), endTick: Math.floor((song && song.songLength || 100) * 0.8) },
+      { kind: 'outro', startTick: Math.floor((song && song.songLength || 100) * 0.8), endTick: (song && song.songLength || 100) },
+    ];
+    // 起点高空俯冲进场
+    pushKf(0, xStart - 8, maxY + 12, zCenter + Math.max(8, zSpan * 0.45), -118, 30, 0);
+    let sideSign = 1;
+    const leadMs = Math.round((leadBlocks / blocksPerSec) * 1000);
+    for (let i = 0; i < secs.length; i++) {
+      const s = secs[i];
+      const midTick = (s.startTick + s.endTick) / 2;
+      const lx = Math.min(xEnd, midTick * 2);
+      const tMs = Math.min(durMs - 300, Math.max(400, leadMs + Math.round((midTick / tempo) * 1000)));
+      if (s.kind === 'intro') {
+        pushKf(tMs, lx - 2, maxY + 5, 0, -90, 14, 0);
+      } else if (s.kind === 'chorus') {
+        sideSign = -sideSign;
+        const offZ = zCenter + sideSign * Math.max(9, zSpan * 0.65);
+        const yaw = sideSign > 0 ? -125 : -55;
+        pushKf(tMs, lx - 4, maxY + Math.max(8, zSpan * 0.4), offZ, yaw, 24, sideSign * 3);
+      } else if (s.kind === 'bridge') {
+        pushKf(tMs, lx, maxY + 3.2, zCenter * 0.5, -90, 10, 0);
+      } else if (s.kind === 'outro') {
+        pushKf(tMs, lx + 2, maxY + 11, zCenter + 4, -104, 28, 0);
+      } else {
+        pushKf(tMs, lx, maxY + 3.8, sideSign * Math.min(5, zSpan * 0.3), sideSign > 0 ? -102 : -78, 12, 0);
+      }
+    }
+    // 终点升空收尾
+    pushKf(durMs, xEnd + 4, maxY + 15, zCenter, -90, 38, 0);
+  }
+  // 保证时间严格递增（ReplayMod 要求同轨道无重复时间戳）
+  const dedupCam = [];
+  for (const kf of camKfs) {
+    if (dedupCam.length > 0 && kf.time <= dedupCam[dedupCam.length - 1].time) {
+      kf.time = dedupCam[dedupCam.length - 1].time + 100;
+    }
+    dedupCam.push(kf);
+  }
+  const finalMs = Math.max(durMs, dedupCam[dedupCam.length - 1].time);
+  const timeTrack = {
+    keyframes: [
+      { time: 0, properties: { timestamp: startMs } },
+      { time: finalMs, properties: { timestamp: startMs + finalMs } },
+    ],
+    segments: [0],
+    interpolators: [{ type: 'linear', properties: ['timestamp'] }],
+  };
+  const camTrack = {
+    keyframes: dedupCam,
+    segments: new Array(Math.max(0, dedupCam.length - 1)).fill(0),
+    interpolators: [{ type: interpType, properties: ['camera:position', 'camera:rotation'] }],
+  };
+  const presetName = `nbs2schematic_${preset}`;
+  const timelines = {
+    '': [timeTrack, camTrack],
+    [presetName]: [timeTrack, camTrack],
+  };
+  return {
+    timelines,
+    json: JSON.stringify(timelines, null, 2) + '\n',
+    keyframeCount: dedupCam.length,
+    durationSec: Math.round((finalMs / 1000) * 100) / 100,
+    presetName,
+  };
+}
+
+// ===== U1：一键演出整包 (.zip)：投影 + 数据包 + 资源包 + ReplayMod 轨迹 + 中文说明 =====
+function buildShowBundleZip(opts) {
+  const enc = new TextEncoder();
+  const base = sanitizeFilename(opts.baseName || 'redstone_music');
+  const mc = opts.targetVersion || DEFAULT_TARGET_MC;
+  const tempo = Number.isFinite(opts.tempo) && opts.tempo > 0 ? opts.tempo : 10;
+  const tickRate = Math.round(tempo * 2 * 100) / 100;
+  const files = [];
+  if (opts.litematicBytes) files.push({ name: `${base}.litematic`, data: opts.litematicBytes });
+  if (opts.sfxZipBytes) files.push({ name: `${base}_datapack.zip`, data: opts.sfxZipBytes });
+  if (opts.minecartRpBytes) files.push({ name: `nbs2schematic_invisible_minecart_rp_${mc}.zip`, data: opts.minecartRpBytes });
+  if (opts.replayJson) files.push({ name: `${base}_timelines.json`, data: enc.encode(opts.replayJson) });
+  const guide = [
+    `NBS2schematic 演出整包安装说明`,
+    `================================`,
+    `曲目：${opts.title || base}`,
+    `目标版本：Minecraft ${mc}`,
+    `推荐倍速：/tick rate ${tickRate}  （原始速度 ${tempo} tps）`,
+    ``,
+    `1. 投影文件（${base}.litematic）`,
+    `   放入 .minecraft/schematics/，进游戏用 Litematica 粘贴。`,
+    opts.sfxZipBytes ? `2. 数据包（${base}_datapack.zip）\n   放入存档 saves/<世界名>/datapacks/ 后执行 /reload。\n   可执行 /function nbs2sfx:setup 一键设倍速，/function nbs2sfx:doctor 自检。` : `2. 本曲未启用数据包功能，无需安装数据包。`,
+    opts.minecartRpBytes ? `3. 隐形矿车资源包（nbs2schematic_invisible_minecart_rp_${mc}.zip）\n   放入 .minecraft/resourcepacks/ 并在游戏中启用（若已选用 item_display / armor_stand 隐形载具则无需资源包）。` : '',
+    opts.replayJson ? `4. ReplayMod 摄像机轨迹（${base}_timelines.json）\n   可在网页端直接点击「🎬 注入 .mcpr」合并进录像文件，或手动放入 .mcpr 压缩包根目录（重命名为 timelines.json）。` : '',
+  ].filter(Boolean).join('\n') + '\n';
+  files.push({ name: '安装说明_README.txt', data: enc.encode(guide) });
+  return { bytes: buildZip(files), fileCount: files.length };
+}
+
 // 完整粒子数据包：pack.mcmeta + data/<ns>/<dir>/<tick>.mcfunction（按目标版本目录名）
 // sfxTickList：buildLayout 返回的逐 tick 粒子行（与产物 CB 严格一致）；缺省时退化为 buildSfxFunctions 旧行为
 // lyricPngs（2026-10-06）：Map(文件名 'lyric/s0001_l0.png' → PNG Uint8Array)——歌词字库随包导出，
 //   用户解压到游戏目录 .minecraft/particleImages/（模组 ImageUtil 客户端本地读图，与资源包无关）
-function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyricPngs = null, listenerEnabled = false, listenerGeom = null) {
+// extraOpts（可选第 8 参，缺省 null 零回归）：{ includeUtility: true, tempo, title, vehicle } → 追加 nbs2sfx:setup 与 nbs2sfx:doctor
+function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyricPngs = null, listenerEnabled = false, listenerGeom = null, extraOpts = null) {
   const pf = sfxPackFormat(targetMc);
   const files = [{ name: 'pack.mcmeta', data: new TextEncoder().encode(buildSfxPackMcmeta(targetMc, song && song.songName)) }];
   for (const { tick, lines } of buildSfxFunctions(song, refLayers, sfxTickList)) {
@@ -3431,6 +4360,11 @@ function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyri
   // listenerGeom = buildLayout 按实际布局算出的相对偏移与多轨靶点列表，缺省按默认布局推导
   if (listenerEnabled) {
     for (const f of buildListenerFunctions(pf.dir, listenerGeom)) {
+      files.push({ name: f.name, data: new TextEncoder().encode(f.lines.join('\n') + '\n') });
+    }
+  }
+  if (extraOpts && extraOpts.includeUtility) {
+    for (const f of buildUtilityFunctions(pf.dir, extraOpts)) {
       files.push({ name: f.name, data: new TextEncoder().encode(f.lines.join('\n') + '\n') });
     }
   }
@@ -3773,11 +4707,66 @@ const AppState = {
     soundIdMap: new Map(),      // 自定义乐器 → 资源包声音 ID（namespace:ID，可选；配置后该乐器音符盒静音代位，真实音色由 playsound 按 tick 触发）
     sfxPitchStep: 1,     // MIDI式参考：音高 → Z 偏移步长（格/半音），默认 1（用户定：以音高 12 为中点线性）
     lyric: { ...LYRIC_DEFAULTS, pos: { ...LYRIC_DEFAULTS.pos } }, // 粒子歌词设置（字体/字号/位置等）
-    listener: { enabled: false, bossbar: false, loop: false }, // 矿车监听系统（2026-10-07 / 2026-12 升级：按钮/多轨/BossBar/循环）
+    listener: { enabled: false, bossbar: false, loop: false, vehicle: 'minecart' }, // 监听系统（支持 minecart / item_display / armor_stand）
+    noteLight: { ...NOTE_LIGHT_DEFAULTS }, // V3：播放时在音符盒旁放置隐形光源方块
+    sceneEvents: [], // V6：场景变化事件（时间 / 天气 / 氛围效果 / 自定义命令）
   },
   result: null,          // 生成结果 { grid, palette, size, ... }
   litematicBytes: null,
   sfxZipBytes: null,     // 节奏参考粒子数据包 zip（有参考声道或歌词时生成；两者皆无为 null）
+};
+
+// ===== U4：撤销 / 重做（基于 buildStatePayload 快照，最多 40 步） =====
+const UndoManager = {
+  stack: [],
+  idx: -1,
+  max: 40,
+  restoring: false,
+  reset() {
+    this.stack = [];
+    this.idx = -1;
+    this.refreshButtons();
+  },
+  capture() {
+    if (this.restoring || !AppState.song) return;
+    const snap = JSON.stringify(buildStatePayload());
+    if (this.idx >= 0 && this.stack[this.idx] === snap) return;
+    this.stack = this.stack.slice(0, this.idx + 1);
+    this.stack.push(snap);
+    if (this.stack.length > this.max) this.stack.shift();
+    this.idx = this.stack.length - 1;
+    this.refreshButtons();
+  },
+  applyIndex(newIdx) {
+    if (!AppState.song || newIdx < 0 || newIdx >= this.stack.length) return false;
+    try {
+      const payload = validateStatePayload(AppState.song, JSON.parse(this.stack[newIdx]));
+      if (!payload) return false;
+      this.restoring = true;
+      this.idx = newIdx;
+      applySavedState(AppState.song, payload);
+      renderLayerList();
+      renderLaneSection();
+      renderRefLaneSection();
+      renderSettings();
+      renderLyricSection();
+      if (typeof renderSceneEvents === 'function') renderSceneEvents();
+      saveStateNow();
+      this.refreshButtons();
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      this.restoring = false;
+    }
+  },
+  undo() { return this.applyIndex(this.idx - 1); },
+  redo() { return this.applyIndex(this.idx + 1); },
+  refreshButtons() {
+    const ub = $('undoBtn'), rb = $('redoBtn');
+    if (ub) ub.disabled = !(this.idx > 0);
+    if (rb) rb.disabled = !(this.idx >= 0 && this.idx + 1 < this.stack.length);
+  },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -3869,6 +4858,35 @@ function renderSongInfo(song) {
   $('songInfo').innerHTML = '<table class="info">' +
     rows.map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${escHtml(v)}</td></tr>`).join('') + '</table>' + extra;
   $('song-section').hidden = false;
+  // V4：自动分析乐曲段落与能量条（点击可跳试听并回填场景事件 tick）
+  const strip = $('songSectionStrip');
+  if (strip) {
+    const secInfo = analyzeSongSections(song);
+    AppState._sections = secInfo.sections;
+    strip.innerHTML = '';
+    if (secInfo.sections.length > 0) {
+      secInfo.sections.forEach((sec) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `sec-chip kind-${sec.kind}`;
+        const secStart = song.tempo > 0 ? (sec.startTick / song.tempo).toFixed(1) : '0.0';
+        b.title = `${sec.label}（tick ${sec.startTick}–${sec.endTick}，${secStart}s，能量 ${Math.round(sec.energy * 100)}%）：点击跳转到此段试听，并填入场景编排 tick`;
+        b.innerHTML = `<span><b>${escHtml(sec.label)}</b> · ${secStart}s</span>`
+          + `<span class="sc-bar" style="width:${Math.max(12, Math.round(sec.energy * 100))}%"></span>`;
+        b.addEventListener('click', () => {
+          const inp = $('sceneTickInput');
+          if (inp) inp.value = String(sec.startTick);
+          if (audioPreview && song.tempo > 0 && song.songLength > 0) {
+            audioPreview.seek(sec.startTick / Math.max(1, song.songLength));
+          }
+        });
+        strip.appendChild(b);
+      });
+      strip.hidden = false;
+    } else {
+      strip.hidden = true;
+    }
+  }
 }
 
 function renderLayerList() {
@@ -3994,6 +5012,8 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
     AppState.refLayers = new Map();
     AppState.selectedLayers = new Set();
     AppState.refLanes = [];
+    AppState.settings.noteLight = { ...NOTE_LIGHT_DEFAULTS };
+    AppState.settings.sceneEvents = [];
     song.layers.forEach((l, i) => { if (l.notes.size > 0) AppState.selectedLayers.add(i); });
     rebuildLanesAuto();
   }
@@ -4006,6 +5026,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   $('refLane-section').hidden = false;
   $('sfxEffect-section').hidden = false;
   renderSfxEffectList(); // 粒子特效 3 类总览（静态框架，仅随载歌刷新一次；车道勾选表由 renderRefLaneSection 联动刷新）
+  if (typeof renderSceneEvents === 'function') renderSceneEvents();
   renderSettings();
   $('settings-section').hidden = false;
   $('layout-section').hidden = false;
@@ -4018,6 +5039,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   AppState.sfxZipBytes = null;
   $('downloadBtn').hidden = true;
   $('sfxZipBtn').hidden = true;
+  if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
   $('debugBtn').hidden = true;
   $('exportProjBtn').hidden = false;   // 工程文件导出不依赖生成成功（载歌即可用）
   $('statsPanel').hidden = true;
@@ -4032,6 +5054,8 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   if (frontPreview) frontPreview.clear();
   if (sidePreview) sidePreview.clear();
   if (voxel3d) { voxel3d.disposeGpu(); voxel3d.mesh = null; voxel3d.data = null; }
+  UndoManager.reset();
+  UndoManager.capture();
 }
 
 /* ===== 状态持久化（localStorage，按 文件名+大小 哈希建 key） ===== */
@@ -4078,12 +5102,20 @@ function buildStatePayload() {
       customInstrumentMap: [...AppState.settings.customInstrumentMap.entries()],
       soundIdMap: [...AppState.settings.soundIdMap.entries()],
       sfxPitchStep: AppState.settings.sfxPitchStep,
-      // 矿车监听系统：可选（旧存档无此字段 = 未启用）
+      // 监听系统：可选（旧存档无此字段 = 未启用）
       listener: {
         enabled: !!(AppState.settings.listener && AppState.settings.listener.enabled),
         bossbar: !!(AppState.settings.listener && AppState.settings.listener.bossbar),
         loop: !!(AppState.settings.listener && AppState.settings.listener.loop),
+        vehicle: (AppState.settings.listener && LISTENER_VEHICLES[AppState.settings.listener.vehicle])
+          ? AppState.settings.listener.vehicle : 'minecart',
       },
+      // V3：播放时动态光源方块设置
+      noteLight: normNoteLightSettings(AppState.settings.noteLight),
+      // V6：场景变化事件列表
+      sceneEvents: Array.isArray(AppState.settings.sceneEvents)
+        ? AppState.settings.sceneEvents.map(normSceneEvent).filter(Boolean)
+        : [],
       lyric: {
         particle: AppState.settings.lyric.particle,
         size: AppState.settings.lyric.size,
@@ -4104,10 +5136,14 @@ function saveStateNow() {
 }
 let stateSaveTimer = null;
 function scheduleStateSave() {
-  if (typeof localStorage === 'undefined' || !AppState.song) return;
+  if (!AppState.song) return;
   if (stateSaveTimer) clearTimeout(stateSaveTimer);
-  // 300ms 防抖：勾选/拖拽等高频操作合并为一次 localStorage 写入
-  stateSaveTimer = setTimeout(() => { stateSaveTimer = null; saveStateNow(); }, 300);
+  // 300ms 防抖：勾选/拖拽等高频操作合并为一次 localStorage 写入 + 撤销快照
+  stateSaveTimer = setTimeout(() => {
+    stateSaveTimer = null;
+    saveStateNow();
+    UndoManager.capture();
+  }, 300);
 }
 // 读取并校验已存状态；返回校验后的载荷或 null（任何一项不合法即整体放弃）
 function loadSavedState(song) {
@@ -4223,14 +5259,20 @@ function applySavedState(song, saved) {
         st.soundIdMap.filter(([k, v]) => Number.isInteger(k) && sfxNormSoundId(v)));
     }
     if (Number.isFinite(st.sfxPitchStep)) AppState.settings.sfxPitchStep = st.sfxPitchStep;
-    // 矿车监听系统（可选，旧存档无此字段 = 未启用）：boolean 值
+    // 监听系统（可选，旧存档无此字段 = 未启用）
     if (st.listener && typeof st.listener === 'object') {
       AppState.settings.listener = {
         enabled: !!st.listener.enabled,
         bossbar: !!st.listener.bossbar,
         loop: !!st.listener.loop,
+        vehicle: (typeof st.listener.vehicle === 'string' && LISTENER_VEHICLES[st.listener.vehicle])
+          ? st.listener.vehicle : 'minecart',
       };
     }
+    AppState.settings.noteLight = normNoteLightSettings(st.noteLight);
+    AppState.settings.sceneEvents = Array.isArray(st.sceneEvents)
+      ? st.sceneEvents.map(normSceneEvent).filter(Boolean)
+      : [];
     // 歌词设置（可选，旧存档无此字段 = 缺省）：normLyricSettings 逐字段校验兜底
     if (st.lyric && typeof st.lyric === 'object') AppState.settings.lyric = normLyricSettings(st.lyric);
   }
@@ -5285,16 +6327,55 @@ function renderSfxLaneParams(lane, li) {
     rowConn.appendChild(lb); rowConn.appendChild(inC);
   });
   box.appendChild(rowConn);
-  // ③ 背景型：全命令模板文本框（2026-09-10 实现：按乐曲小节间隔周期性执行）
+  // ③ 背景型：全命令模板文本框（2026-09-10 实现：按乐曲小节间隔周期性执行）+ V4 内置背景预设库（含路线随机萤火虫）
   const h3 = document.createElement('h4');
   h3.textContent = '③ 背景型 · 粒子命令模板（按小节周期性执行）';
   box.appendChild(h3);
+  const bgPresetRow = document.createElement('div');
+  bgPresetRow.className = 'sfx-bg-preset-row';
+  const bgSel = document.createElement('select');
+  bgSel.className = 'sfx-bg-preset-sel';
+  const bgOpt0 = document.createElement('option');
+  bgOpt0.value = '';
+  bgOpt0.textContent = '选择背景粒子预设（含行进路线随机萤火虫）…';
+  bgSel.appendChild(bgOpt0);
+  for (const bp of SFX_BG_PRESETS) {
+    const o = document.createElement('option');
+    o.value = bp.id;
+    o.textContent = bp.name;
+    o.title = bp.desc;
+    bgSel.appendChild(o);
+  }
+  const bgApplyBtn = document.createElement('button');
+  bgApplyBtn.type = 'button';
+  bgApplyBtn.className = 'ghost';
+  bgApplyBtn.textContent = '套用到本车道（对齐玩家路线）';
+  bgApplyBtn.title = '自动按轨道 0 偏移换算相对坐标，使粒子生成在玩家行进路线 (y=0, z=0) 前方';
   const inC3 = document.createElement('input');
   inC3.type = 'text';
   inC3.className = 'sfx-param-plain';
   inC3.value = (typeof lane.sfxParams === 'object' && lane.sfxParams !== null && typeof lane.sfxParams.background === 'string') ? lane.sfxParams.background : '';
   inC3.placeholder = 'particleex …（留空 = 不产背景行；须为模组合法子命令，如 particleex normal/conditional …；「bg」不是合法子命令）';
   inC3.addEventListener('change', (e) => onSfxParamPlainEdit(li, 'background', e.target.value));
+  bgApplyBtn.addEventListener('click', () => {
+    const bp = SFX_BG_PRESETS.find(x => x.id === bgSel.value) || SFX_BG_PRESETS[0];
+    const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
+    const cmd = bp.build(2 - (r0.dy || 0), -(r0.dz || 0));
+    inC3.value = cmd;
+    onSfxParamPlainEdit(li, 'background', cmd);
+  });
+  bgSel.addEventListener('change', () => {
+    if (!bgSel.value) return;
+    const bp = SFX_BG_PRESETS.find(x => x.id === bgSel.value);
+    if (!bp) return;
+    const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
+    const cmd = bp.build(2 - (r0.dy || 0), -(r0.dz || 0));
+    inC3.value = cmd;
+    onSfxParamPlainEdit(li, 'background', cmd);
+  });
+  bgPresetRow.appendChild(bgSel);
+  bgPresetRow.appendChild(bgApplyBtn);
+  box.appendChild(bgPresetRow);
   box.appendChild(inC3);
   // ④ 消失型：结构化 4 字段（粒子/颜色 R G B A/提前量 N/组名；#Cube 原型几何逐字写死，寿命自动 = 实际提前量）
   const h4 = document.createElement('h4');
@@ -5621,8 +6702,21 @@ function renderSettings() {
   if (lisLoop && document.activeElement !== lisLoop) {
     lisLoop.checked = !!(AppState.settings.listener && AppState.settings.listener.loop);
   }
+  const lisVeh = $('listenerVehicle');
+  const vehVal = (AppState.settings.listener && LISTENER_VEHICLES[AppState.settings.listener.vehicle])
+    ? AppState.settings.listener.vehicle : 'minecart';
+  if (lisVeh && document.activeElement !== lisVeh) lisVeh.value = vehVal;
   const rpBtn = $('minecartRpBtn');
-  if (rpBtn) rpBtn.hidden = !lisOn;
+  if (rpBtn) rpBtn.hidden = !(lisOn && vehVal === 'minecart');
+  // V3 动态光源方块设置回填
+  const nl = normNoteLightSettings(AppState.settings.noteLight);
+  const nlCk = $('noteLightEnabled');
+  if (nlCk && document.activeElement !== nlCk) nlCk.checked = nl.enabled;
+  const nlSub = $('noteLightSubOpts');
+  if (nlSub) nlSub.hidden = !nl.enabled;
+  if ($('noteLightLevel') && document.activeElement !== $('noteLightLevel')) $('noteLightLevel').value = String(nl.level);
+  if ($('noteLightDuration') && document.activeElement !== $('noteLightDuration')) $('noteLightDuration').value = String(nl.duration);
+  if ($('noteLightPlacement') && document.activeElement !== $('noteLightPlacement')) $('noteLightPlacement').value = nl.placement;
   // 自定义乐器映射
   const customRow = $('customInstRow');
   const selects = $('customInstSelects');
@@ -7132,8 +8226,9 @@ class Voxel3DView {
     this.clipZMax = 99999;
     this.catVisible = [true, true, true, true, true];
     this.ghostMode = false;
-    this.followPlay = false;
+    this.followPlay = true;
     this.firstPerson = false;
+    this.lastRight = [0, 0, 1];
     this.activeX = -9999;
     this.activeStrength = 0;
     // 交互状态
@@ -7440,6 +8535,15 @@ class Voxel3DView {
       this.render();
     });
   }
+  syncToSongSec(sec) {
+    if (!this.data || !AppState.song || !(AppState.song.tempo > 0)) return;
+    const curTick = Math.max(0, sec) * AppState.song.tempo;
+    const wx = (this.data.meta.xOffset || 0) + curTick * 2;
+    this.activeX = wx;
+    this.activeStrength = (audioPreview && audioPreview.playing) ? 1.0 : 0.7;
+    if (this.followPlay) this.target[0] = wx;
+    this.requestRender();
+  }
   startFollowLoop() {
     if (this.followRafId) return;
     const step = () => {
@@ -7485,6 +8589,8 @@ class Voxel3DView {
     this.lastVP = vp;
     this.lastInvVP = Mat4.invert(vp) || Mat4.identity();
     this.lastEye = eye;
+    // view 矩阵第 0 行 = 世界空间右向量（供 V9 听感随 3D 视角实时计算立体声像）
+    this.lastRight = [view[0], view[4], view[8]];
 
     // 1) 地面网格与辅助线
     gl.useProgram(this.progLine);
@@ -8137,7 +9243,14 @@ window.__NBS2SCHEMATIC = {
   SFX_CONNECT_DEFAULTS, SFX_CONNECT_POINT_GAP, SFX_CONNECT_MIN_LEN, SFX_CONNECT_NEAR_DT, normConnectParams, sfxNum, sfxConnectCmd, sfxChordPairs,
   SFX_CONNECT_STYLES, sfxArcCmd, sfxArcLen, sfxConnectPacing,
   sfxNormSoundId, sfxPlaysoundCmd,
-  LISTENER_TAG, LISTENER_ANCHOR_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, buildListenerFunctions,
+  LISTENER_TAG, LISTENER_ANCHOR_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, LISTENER_VEHICLES, buildListenerFunctions, buildUtilityFunctions,
+  SFX_BG_PRESETS, analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
+  SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
+  NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap,
+  readZipAsync, patchZipEntries, buildReplayModTimeline, buildShowBundleZip,
+  get computeSpatialAudioFromCamera() { return computeSpatialAudioFromCamera; },
+  get UndoManager() { return UndoManager; },
+  get CmdPalette() { return CmdPalette; },
   escHtml, RP_PACKFORMAT, rpPackFormat, INVISIBLE_MINECART_PNG_B64, buildMinecartRpMcmeta, buildMinecartRpZip,
   buildAudioPreviewEvents, get audioPreview() { return audioPreview; }, formatPreviewBlock,
   buildMaterialList, buildMaterialCsv,
@@ -8197,6 +9310,7 @@ async function generate() {
   const failReset = () => {
     $('downloadBtn').hidden = true;
     $('sfxZipBtn').hidden = true;
+    if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
     $('debugBtn').hidden = true;
     while (lyricWarnDivs.length) lyricWarnDivs.pop().remove();
     $('statsPanel').innerHTML = '';
@@ -8229,6 +9343,7 @@ async function generate() {
     AppState.sfxZipBytes = null;
     $('downloadBtn').hidden = true;
     $('sfxZipBtn').hidden = true;
+    if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
     $('debugBtn').hidden = true;
     const delays = computeDelays(song.tempo, effectiveTickCount(song)); // 覆盖 songLength 及可能的超出音符；固定挡位全歌恒定
     // 体积上限预估（Uint16Array 内存 ×2 字节 + 位打包开销）；主链恒 1 档：每 NBS tick 恒 2 格
@@ -8335,14 +9450,23 @@ async function generate() {
     // 2026-09-29 playsound 改命令方块直写后，zip 只承载粒子 function 行；
     // 2026-10-06 歌词随包导出：纯歌词歌（无参考声道）也产 zip（pack.mcmeta + 歌词 function + PNG）
     setStage('数据包打包中…', 90, 100, 0);
-    if (AppState.refLayers.size > 0 || lyricPng.lyricPngs.size > 0 || listenerOn) {
-      const { bytes } = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion, result.sfxTickList, lyricPng.lyricPngs.size > 0 ? lyricPng.lyricPngs : null, listenerOn, result.geometry.listener ? result.geometry.listener.geom : null);
+    const noteLightOn = !!(AppState.settings && AppState.settings.noteLight && AppState.settings.noteLight.enabled);
+    const sceneEvtOn = !!(AppState.settings && Array.isArray(AppState.settings.sceneEvents) && AppState.settings.sceneEvents.length > 0);
+    if (AppState.refLayers.size > 0 || lyricPng.lyricPngs.size > 0 || listenerOn || noteLightOn || sceneEvtOn) {
+      const extraDp = {
+        includeUtility: true,
+        tempo: song.tempo,
+        title: [song.songName, song.songAuthor].filter(Boolean).join(' - ') || song.sourceFileName || 'Redstone Music',
+        vehicle: (AppState.settings.listener && AppState.settings.listener.vehicle) || 'minecart',
+      };
+      const { bytes } = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion, result.sfxTickList, lyricPng.lyricPngs.size > 0 ? lyricPng.lyricPngs : null, listenerOn, result.geometry.listener ? result.geometry.listener.geom : null, extraDp);
       AppState.sfxZipBytes = bytes;
       $('sfxZipBtn').hidden = false;
     } else {
       $('sfxZipBtn').hidden = true;
     }
     $('downloadBtn').hidden = false;
+    if ($('bundleZipBtn')) $('bundleZipBtn').hidden = false;
     $('debugBtn').hidden = false;
     lastPct = 100; genFill.style.width = '100%';
     $('genStatus').textContent = `完成（NBT ${(nbtBytes.length / 1024).toFixed(1)} KB → gzip ${(gz.length / 1024).toFixed(1)} KB，自检通过）`
@@ -8433,6 +9557,8 @@ function renderStats() {
       + (stats.sfxVanishNotes ? ` · 消失型 ${stats.sfxVanishNotes}` : '')
       + (stats.sfxBackgroundNotes ? ` · 背景型 ${stats.sfxBackgroundNotes}` : '')]] : []),
     ...(stats.playsoundNotes > 0 ? [['🔊 playsound 代位', `${stats.playsoundNotes}（资源包声音，音符盒静音代位）`]] : []),
+    ...(stats.noteLightBlocks > 0 ? [['💡 动态光源方块', `${stats.noteLightBlocks} 处（minecraft:light，播完自动清除）`]] : []),
+    ...(stats.sceneEvents > 0 ? [['🌅 场景变化事件', `${stats.sceneEvents} 个（时间 / 天气 / 氛围 / 自定义命令）`]] : []),
     ...(stats.lyricSentences > 0 ? [['💬 粒子歌词', `歌词 ${stats.lyricSentences} 句 · ${stats.lyricParticles.toLocaleString()} 粒子 · PNG ${stats.lyricPngs}（部署：数据包 zip 内 data/nbs2sfx/lyric/ → 游戏目录 .minecraft/particleImages/lyric/）`]] : []),
   ];
   $('statsPanel').innerHTML = cards.map(([k, v]) =>
@@ -8468,6 +9594,29 @@ function renderStats() {
   wEl.innerHTML = '';
   warns.forEach(w => { const d = document.createElement('div'); d.className = 'w'; d.textContent = '⚠ ' + w; wEl.appendChild(d); });
   errs.forEach(w => { const d = document.createElement('div'); d.className = 'e'; d.textContent = '✖ ' + w; wEl.appendChild(d); });
+  // U5：可操作的生成诊断明细（折叠展示，免去翻 JSON 调试包）
+  if (Array.isArray(stats.discardedDetails) && stats.discardedDetails.length > 0) {
+    const det = document.createElement('details');
+    det.className = 'diag-details';
+    const sum = document.createElement('summary');
+    sum.textContent = `📋 生成诊断明细（共 ${stats.discardedDetails.length} 条，点击展开）`;
+    det.appendChild(sum);
+    const ul = document.createElement('ul');
+    ul.className = 'diag-list';
+    const lim = Math.min(80, stats.discardedDetails.length);
+    for (let i = 0; i < lim; i++) {
+      const li = document.createElement('li');
+      li.textContent = stats.discardedDetails[i];
+      ul.appendChild(li);
+    }
+    if (stats.discardedDetails.length > lim) {
+      const li = document.createElement('li');
+      li.textContent = `… 还有 ${stats.discardedDetails.length - lim} 条（完整列表见 JSON 调试包）`;
+      ul.appendChild(li);
+    }
+    det.appendChild(ul);
+    wEl.appendChild(det);
+  }
 }
 
 function downloadLitematic() {
@@ -8506,13 +9655,36 @@ function audioWaveForInst(instId) {
   if (instId === 6 || instId === 7 || instId === 8 || instId === 9 || instId === 10) return 'sine';
   return 'triangle';                                                   // 竖琴/贝斯/吉他/其他
 }
-// 纯函数事件表构造（供浏览器播放与单测）：key=48 = A4 = 440Hz
+// 纯函数：按 3D 摄像机实时位置与右向量计算 Minecraft 48 格线性衰减增益与立体声像（V9）
+function computeSpatialAudioFromCamera(ev, camEye, camRight) {
+  if (!ev || !camEye || !Number.isFinite(ev.wx)) return { gain: ev ? ev.gain : 0, pan: ev ? ev.pan : 0 };
+  const dx = ev.wx - camEye[0];
+  const dy = ev.wy - camEye[1];
+  const dz = ev.wz - camEye[2];
+  const dist = Math.hypot(dx, dy, dz);
+  // Minecraft 原版音符盒 48 格线性衰减（16 格内满增益、48 格归零，与 volRestoreGain 一致）
+  const atten = dist <= 16 ? 1 : Math.max(0, 1 - (dist - 16) / 32);
+  const rx = (camRight && Number.isFinite(camRight[0])) ? camRight[0] : 0;
+  const ry = (camRight && Number.isFinite(camRight[1])) ? camRight[1] : 0;
+  const rz = (camRight && Number.isFinite(camRight[2])) ? camRight[2] : 1;
+  const dot = dist > 0.001 ? (dx * rx + dy * ry + dz * rz) / dist : 0;
+  const base = ev.volRestore ? (ev.baseVel || 1) : 1;
+  return {
+    gain: Math.max(0, Math.min(1, atten * base)),
+    pan: Math.max(-1, Math.min(1, dot)),
+  };
+}
+// 纯函数事件表构造（供浏览器播放与单测）：key=48 = A4 = 440Hz；同时携带 3D 网格坐标 (wx,wy,wz) 供 V9 联动
 function buildAudioPreviewEvents(song, opts = {}) {
   if (!song || !song.layers || !(song.tempo > 0)) return { events: [], durationSec: 0 };
   const selected = opts.selectedLayers instanceof Set && opts.selectedLayers.size > 0
     ? opts.selectedLayers : null;
   const lanes = Array.isArray(opts.lanes) ? opts.lanes : [];
   const useSpatial = opts.useSpatial !== false;
+  const geom = opts.geometry || null;
+  const xOff = geom ? (geom.xOffset || 0) : 0;
+  const yOff = geom ? (geom.yOffset || 0) : 0;
+  const zOff = geom ? (geom.zOffset || 0) : 0;
   const layerLane = new Map();
   for (const l of lanes) {
     if (!l || !Array.isArray(l.tracks)) continue;
@@ -8534,17 +9706,24 @@ function buildAudioPreviewEvents(song, opts = {}) {
       const freq = 440 * Math.pow(2, (n.key - 48) / 12);
       let gain = vel * lVol;
       let pan = Number.isFinite(n.panning) ? ((n.panning - 100) / 100 + lPan) * 0.5 : lPan;
+      const dz = (lane && lane.start) ? lane.start.dz : 0;
+      const dy = (lane && lane.start) ? lane.start.dy : 0;
       if (useSpatial && lane && lane.start) {
-        const g0 = volRestoreGain(lane.start.dz, lane.start.dy);
+        const g0 = volRestoreGain(dz, dy);
         gain = lane.volRestore ? g0 * vel : g0;
-        pan = Math.max(-1, Math.min(1, lane.start.dz / 24));
+        pan = Math.max(-1, Math.min(1, dz / 24));
       }
       if (gain <= 0.001) continue;
       events.push({
-        tSec, freq, gain: Math.min(1, gain),
+        tSec, tick, key: n.key, freq, gain: Math.min(1, gain),
         pan: Math.max(-1, Math.min(1, pan)),
         wave: audioWaveForInst(n.instrument),
         inst: n.instrument,
+        wx: xOff + tick * 2 + 1,
+        wy: yOff + dy + 1,
+        wz: zOff + dz,
+        baseVel: vel,
+        volRestore: !!(lane && lane.volRestore),
       });
     }
   });
@@ -8556,6 +9735,8 @@ class AudioPreviewPlayer {
   constructor() {
     this.ctx = null;
     this.noiseBuf = null;
+    this.customBuffers = new Map(); // V10: instId -> AudioBuffer
+    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [] };
     this.playing = false;
     this.events = [];
     this.durationSec = 0;
@@ -8580,6 +9761,78 @@ class AudioPreviewPlayer {
     this.noiseBuf = buf;
     return this.ctx;
   }
+  refreshSoundPackUI() {
+    const st = $('soundPackStatus');
+    const rst = $('soundPackResetBtn');
+    const { builtinCount, customCount, matchedNames } = this.soundPackMeta;
+    const total = builtinCount + customCount;
+    if (st) {
+      st.hidden = total === 0;
+      if (total > 0) {
+        st.textContent = `音色包：${builtinCount}/16 原版` + (customCount > 0 ? ` + ${customCount} 自定` : '');
+        st.title = '已匹配音色：' + matchedNames.join('、');
+      }
+    }
+    if (rst) rst.hidden = total === 0;
+  }
+  clearSoundPack() {
+    this.customBuffers.clear();
+    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [] };
+    this.refreshSoundPackUI();
+  }
+  async loadSoundPackFiles(fileList) {
+    const ctx = this.ensureCtx();
+    if (!ctx) { showError('当前浏览器不支持 Web Audio 解码音色包'); return { builtinCount: 0, customCount: 0 }; }
+    const customInsts = (AppState.song && AppState.song.customInstruments) || [];
+    const candidates = []; // { path, bytes }
+    let soundsJsonMap = null;
+    for (const file of Array.from(fileList || [])) {
+      const buf = await file.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      if (/\.zip$/i.test(file.name)) {
+        const entries = await readZipAsync(u8, (name) => /sounds\.json$|\.(ogg|wav|mp3|flac)$/i.test(name));
+        for (const [path, data] of entries) {
+          if (/assets\/minecraft\/sounds\.json$/i.test(path.replace(/\\/g, '/'))) {
+            soundsJsonMap = parseSoundsJsonNoteMap(new TextDecoder().decode(data));
+          }
+        }
+        for (const [path, data] of entries) {
+          if (/\.(ogg|wav|mp3|flac)$/i.test(path)) candidates.push({ path, bytes: data });
+        }
+      } else if (/\.(ogg|wav|mp3|flac)$/i.test(file.name)) {
+        candidates.push({ path: file.name, bytes: u8 });
+      }
+    }
+    let builtinCount = 0, customCount = 0;
+    const matchedNames = [];
+    const seenIds = new Set();
+    for (const c of candidates) {
+      const m = matchSoundFilename(c.path, customInsts, soundsJsonMap);
+      if (!m || seenIds.has(m.id)) continue;
+      try {
+        const ab = c.bytes.buffer.slice(c.bytes.byteOffset, c.bytes.byteOffset + c.bytes.byteLength);
+        const decoded = await ctx.decodeAudioData(ab);
+        this.customBuffers.set(m.id, decoded);
+        seenIds.add(m.id);
+        if (m.kind === 'builtin') {
+          builtinCount++;
+          matchedNames.push(`${INSTRUMENT_NAMES_CN[m.id] || INSTRUMENT_NAMES[m.id]}(${m.matched})`);
+        } else {
+          customCount++;
+          matchedNames.push(`#${m.id} ${m.name}(${m.matched})`);
+        }
+      } catch (e) { /* 个别浏览器不支持的编码跳过，保留合成兜底 */ }
+    }
+    // 重新统计总已载入数（支持追加导入）
+    let bAll = 0, cAll = 0;
+    for (const id of this.customBuffers.keys()) { if (id < 16) bAll++; else cAll++; }
+    this.soundPackMeta = {
+      builtinCount: bAll, customCount: cAll,
+      matchedNames: [...new Set([...this.soundPackMeta.matchedNames, ...matchedNames])],
+    };
+    this.refreshSoundPackUI();
+    return { builtinCount, customCount, totalBuiltin: bAll, totalCustom: cAll };
+  }
   refreshUI() {
     const bar = $('audioPreviewBar');
     if (bar) bar.hidden = !AppState.song;
@@ -8602,25 +9855,50 @@ class AudioPreviewPlayer {
       selectedLayers: AppState.selectedLayers,
       lanes: AppState.lanes,
       useSpatial: sp ? !!sp.checked : true,
+      geometry: AppState.result && AppState.result.result ? AppState.result.result.geometry : null,
     });
     this.events = built.events;
     this.durationSec = built.durationSec;
   }
   scheduleNote(ev, when) {
     const ctx = this.ctx;
+    let gainVal = ev.gain;
+    let panVal = ev.pan;
+    // V9：若开启「听感随 3D 视角」且 3D 视图有效，按 3D 摄像机实时坐标与朝向计算 48 格衰减与声像
+    const camCk = $('audioCamCheck');
+    if (camCk && camCk.checked && typeof voxel3d !== 'undefined' && voxel3d && voxel3d.lastEye && voxel3d.data) {
+      const sp3 = computeSpatialAudioFromCamera(ev, voxel3d.lastEye, voxel3d.lastRight);
+      gainVal = sp3.gain;
+      panVal = sp3.pan;
+      if (gainVal <= 0.001) return;
+    }
     const g = ctx.createGain();
-    const peak = Math.min(0.22, ev.gain * 0.16);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.linearRampToValueAtTime(peak, when + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + (ev.wave === 'noise' ? 0.09 : 0.34));
     let dest = ctx.destination;
     if (typeof ctx.createStereoPanner === 'function') {
       const p = ctx.createStereoPanner();
-      p.pan.setValueAtTime(ev.pan, when);
+      p.pan.setValueAtTime(panVal, when);
       p.connect(ctx.destination);
       dest = p;
     }
     g.connect(dest);
+    // V10：优先播放导入的音色包采样（Minecraft 音符盒基音 F#4 = key 45，playbackRate = 2^((key-45)/12)）
+    const customBuf = this.customBuffers.get(ev.inst)
+      || (ev.inst >= 16 && AppState.settings && AppState.settings.customInstrumentMap && this.customBuffers.get(AppState.settings.customInstrumentMap.get(ev.inst)));
+    if (customBuf) {
+      const peak = Math.min(0.45, gainVal * 0.35);
+      g.gain.setValueAtTime(peak, when);
+      const src = ctx.createBufferSource();
+      src.buffer = customBuf;
+      const rate = Math.max(0.25, Math.min(4.0, Math.pow(2, ((Number.isFinite(ev.key) ? ev.key : 45) - 45) / 12)));
+      src.playbackRate.setValueAtTime(rate, when);
+      src.connect(g);
+      src.start(when);
+      return;
+    }
+    const peak = Math.min(0.22, gainVal * 0.16);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(peak, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + (ev.wave === 'noise' ? 0.09 : 0.34));
     if (ev.wave === 'noise' && this.noiseBuf) {
       const src = ctx.createBufferSource();
       src.buffer = this.noiseBuf;
@@ -8662,6 +9940,10 @@ class AudioPreviewPlayer {
     this.playing = true;
     this.tick();
     this.timer = setInterval(() => this.tick(), 50);
+    // V9：试听开始时自动启动 3D 视图跟随循环
+    if (typeof voxel3d !== 'undefined' && voxel3d && voxel3d.followPlay && voxel3d.data) {
+      voxel3d.startFollowLoop();
+    }
   }
   pause() {
     if (!this.playing) return;
@@ -8676,6 +9958,7 @@ class AudioPreviewPlayer {
     this.cursor = 0;
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     this.refreshUI();
+    if (typeof voxel3d !== 'undefined' && voxel3d && voxel3d.data) voxel3d.syncToSongSec(0);
   }
   seek(ratio) {
     const dur = this.durationSec || (AppState.song && AppState.song.tempo > 0 ? AppState.song.songLength / AppState.song.tempo : 0);
@@ -8683,10 +9966,227 @@ class AudioPreviewPlayer {
     if (wasPlaying) this.pause();
     this.offsetSec = Math.max(0, Math.min(dur, dur * Math.max(0, Math.min(1, ratio))));
     if (wasPlaying) this.toggle();
-    else this.refreshUI();
+    else {
+      this.refreshUI();
+      if (typeof voxel3d !== 'undefined' && voxel3d && voxel3d.data) voxel3d.syncToSongSec(this.offsetSec);
+    }
   }
 }
 const audioPreview = new AudioPreviewPlayer();
+
+// ===== V1 / V4 / V6 / U1 / U7 辅助交互控制器 =====
+function getReplayModOpts() {
+  return {
+    originX: parseFloat($('replayOriginX') ? $('replayOriginX').value : '0') || 0,
+    originY: parseFloat($('replayOriginY') ? $('replayOriginY').value : '64') || 64,
+    originZ: parseFloat($('replayOriginZ') ? $('replayOriginZ').value : '0') || 0,
+    startSec: parseFloat($('replayStartSec') ? $('replayStartSec').value : '0') || 0,
+    preset: ($('replayPreset') && $('replayPreset').value) || 'cinematic',
+    interpolator: ($('replayInterp') && $('replayInterp').value) || 'catmull-rom',
+  };
+}
+function triggerBlobDownload(bytesOrStr, filename, mime = 'application/octet-stream') {
+  const blob = new Blob([bytesOrStr], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function downloadReplayModTimeline() {
+  if (!AppState.song) { showError('请先导入 .nbs 曲目'); return; }
+  const out = buildReplayModTimeline(AppState.song, AppState.result ? AppState.result.result : null, getReplayModOpts());
+  const base = sanitizeFilename(AppState.song.songName || AppState.song.sourceFileName.replace(/\.nbs$/i, ''));
+  triggerBlobDownload(out.json, `${base}_timelines.json`, 'application/json;charset=utf-8');
+  if ($('replayStatus')) $('replayStatus').textContent = `✓ 已导出 ${out.keyframeCount} 个关键帧（${out.durationSec}s · ${out.presetName}）`;
+}
+async function injectReplayModMcpr(file) {
+  if (!AppState.song || !file) return;
+  try {
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const out = buildReplayModTimeline(AppState.song, AppState.result ? AppState.result.result : null, getReplayModOpts());
+    // 若原 .mcpr 已有 timelines.json，尝试保留其中的其他命名路径并合并我们的 "" 与命名预设
+    let merged = out.timelines;
+    try {
+      const existing = await readZipAsync(raw, (n) => n === 'timelines.json');
+      if (existing.has('timelines.json')) {
+        const prev = JSON.parse(new TextDecoder().decode(existing.get('timelines.json')));
+        if (prev && typeof prev === 'object' && !Array.isArray(prev)) merged = { ...prev, ...out.timelines };
+      }
+    } catch (e) {}
+    const patched = patchZipEntries(raw, { 'timelines.json': JSON.stringify(merged, null, 2) + '\n' });
+    const outName = file.name.replace(/(\.mcpr|\.zip)$/i, '') + '_cam.mcpr';
+    triggerBlobDownload(patched, outName, 'application/zip');
+    if ($('replayStatus')) $('replayStatus').textContent = `✓ 已注入 ${outName}（${out.keyframeCount} 关键帧，原录像零重压缩）`;
+  } catch (e) {
+    showError('注入 .mcpr 失败：' + (e.message || e));
+  }
+}
+function downloadShowBundle() {
+  if (!AppState.song || !AppState.litematicBytes) return;
+  const base = sanitizeFilename(AppState.song.songName || AppState.song.sourceFileName.replace(/\.nbs$/i, ''));
+  const mc = AppState.settings.targetVersion || DEFAULT_TARGET_MC;
+  const lisOn = !!(AppState.settings.listener && AppState.settings.listener.enabled);
+  const veh = (AppState.settings.listener && AppState.settings.listener.vehicle) || 'minecart';
+  const replay = buildReplayModTimeline(AppState.song, AppState.result ? AppState.result.result : null, getReplayModOpts());
+  const rp = (lisOn && veh === 'minecart') ? buildMinecartRpZip(mc).bytes : null;
+  const { bytes } = buildShowBundleZip({
+    baseName: base,
+    title: [AppState.song.songName, AppState.song.songAuthor].filter(Boolean).join(' - ') || base,
+    targetVersion: mc,
+    tempo: AppState.song.tempo,
+    litematicBytes: AppState.litematicBytes,
+    sfxZipBytes: AppState.sfxZipBytes,
+    minecartRpBytes: rp,
+    replayJson: replay.json,
+  });
+  triggerBlobDownload(bytes, `${base}_show_bundle.zip`, 'application/zip');
+}
+function addFireflyBackgroundLane() {
+  if (!AppState.song) return;
+  const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
+  const cmd = SFX_BG_PRESETS[0].build(2 - (r0.dy || 0), -(r0.dz || 0));
+  AppState.refLanes.push({
+    tracks: [],
+    type: 'independent',
+    start: { dz: 0, dy: 0 },
+    effects: ['background'],
+    sfxParams: { background: cmd },
+  });
+  syncRefLaneStarts();
+  AppState.sfxLanesOpen.add(AppState.refLanes.length - 1);
+  renderRefLaneSection();
+  scheduleStateSave();
+}
+function assignBgPresetsByLayer() {
+  if (!AppState.song) return;
+  if (AppState.refLanes.length === 0) { addFireflyBackgroundLane(); return; }
+  const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
+  AppState.refLanes.forEach((lane, idx) => {
+    const bp = SFX_BG_PRESETS[idx % SFX_BG_PRESETS.length];
+    if (!lane.sfxParams || typeof lane.sfxParams !== 'object') lane.sfxParams = {};
+    lane.sfxParams.background = bp.build(2 - (r0.dy || 0), -(r0.dz || 0));
+    if (Array.isArray(lane.effects) && !lane.effects.includes('background')) lane.effects.push('background');
+  });
+  renderRefLaneSection();
+  scheduleStateSave();
+}
+function refreshScenePresetSelect() {
+  const kindSel = $('sceneKindSel'), preSel = $('scenePresetSel'), cusIn = $('sceneCustomInput');
+  if (!kindSel || !preSel || !cusIn) return;
+  const kind = kindSel.value || 'time';
+  const spec = SCENE_EVENT_KINDS[kind] || SCENE_EVENT_KINDS.time;
+  preSel.innerHTML = '';
+  if (spec.presets.length > 0) {
+    for (const p of spec.presets) {
+      const o = document.createElement('option');
+      o.value = p.value; o.textContent = p.label;
+      preSel.appendChild(o);
+    }
+    const oCustom = document.createElement('option');
+    oCustom.value = '__custom__'; oCustom.textContent = '自定义值…';
+    preSel.appendChild(oCustom);
+    preSel.hidden = false;
+    cusIn.hidden = true;
+  } else {
+    preSel.hidden = true;
+    cusIn.hidden = false;
+  }
+}
+function renderSceneEvents() {
+  const list = $('sceneEventList');
+  if (!list) return;
+  refreshScenePresetSelect();
+  const evs = (AppState.settings && Array.isArray(AppState.settings.sceneEvents)) ? AppState.settings.sceneEvents : [];
+  evs.sort((a, b) => a.tick - b.tick);
+  list.innerHTML = '';
+  if (evs.length === 0) {
+    const em = document.createElement('div');
+    em.className = 'hint';
+    em.textContent = '暂无场景变化事件（可手动插入，或点「✨ 按段落生成示例转场」自动编排）';
+    list.appendChild(em);
+    return;
+  }
+  const tempo = (AppState.song && AppState.song.tempo > 0) ? AppState.song.tempo : 10;
+  evs.forEach((ev, idx) => {
+    const cmd = sceneEventToCommand(ev) || '(无效)';
+    const row = document.createElement('div');
+    row.className = 'scene-row';
+    const sec = (ev.tick / tempo).toFixed(1);
+    const kindLbl = (SCENE_EVENT_KINDS[ev.kind] && SCENE_EVENT_KINDS[ev.kind].label) || ev.kind;
+    row.innerHTML = `<span><b>t=${ev.tick}</b> (${sec}s) · ${escHtml(kindLbl)}</span>`
+      + `<code>${escHtml(cmd)}</code>`;
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'ghost'; del.textContent = '✕';
+    del.title = '删除该场景事件';
+    del.addEventListener('click', () => {
+      AppState.settings.sceneEvents.splice(idx, 1);
+      renderSceneEvents();
+      scheduleStateSave();
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+// ===== U7：命令面板（Ctrl+K） =====
+const CmdPalette = {
+  open: false,
+  items() {
+    const go = (id) => () => {
+      const sec = $(id);
+      if (sec && !sec.hidden) { sec.classList.remove('folded'); if (sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    };
+    return [
+      { title: '⚡ 生成 schematic 投影', key: 'Ctrl+Enter', run: () => AppState.song && generate() },
+      { title: '▶ 试听 / 暂停听感预演', key: 'Audio', run: () => $('audioPlayBtn') && $('audioPlayBtn').click() },
+      { title: '🧊 切换到 3D 可拖拽视图', key: '3D', run: () => activatePreviewTab('3d') },
+      { title: '📐 切换到 2D 三视图', key: '2D', run: () => activatePreviewTab('2d') },
+      { title: '📦 一键导出演出整包 (.zip)', key: 'Bundle', run: () => downloadShowBundle() },
+      { title: '🎬 导出 ReplayMod 摄像机轨迹 (timelines.json)', key: 'ReplayMod', run: () => downloadReplayModTimeline() },
+      { title: '✨ 一键添加行进路线萤火虫背景层', key: 'Firefly', run: () => addFireflyBackgroundLane() },
+      { title: '🎵 导入音符盒材质包 / 音色包', key: 'SoundPack', run: () => $('soundPackInput') && $('soundPackInput').click() },
+      { title: '↶ 撤销上一步编辑', key: 'Ctrl+Z', run: () => UndoManager.undo() },
+      { title: '↷ 重做编辑', key: 'Ctrl+Shift+Z', run: () => UndoManager.redo() },
+      { title: '◐ 切换深色 / 浅色主题', key: 'Theme', run: () => $('themeBtn') && $('themeBtn').click() },
+      { title: '③ 跳转到：设置（载具 / 光源 / ReplayMod）', key: 'Section', run: go('settings-section') },
+      { title: '④ 跳转到：车道池', key: 'Section', run: go('group-section') },
+      { title: '⑤ 跳转到：普通车道起点布局', key: 'Section', run: go('layout-section') },
+      { title: '⑦ 跳转到：粒子特效与场景编排', key: 'Section', run: go('sfxEffect-section') },
+      { title: '⑧ 跳转到：粒子歌词', key: 'Section', run: go('lyric-section') },
+      { title: '⑨ 跳转到：生成与预览', key: 'Section', run: go('generate-section') },
+    ];
+  },
+  show() {
+    const bd = $('cmdPaletteBackdrop'), inp = $('cmdPaletteInput');
+    if (!bd || !inp) return;
+    this.open = true;
+    bd.hidden = false;
+    inp.value = '';
+    this.render('');
+    try { inp.focus(); } catch (e) {}
+  },
+  hide() {
+    const bd = $('cmdPaletteBackdrop');
+    if (bd) bd.hidden = true;
+    this.open = false;
+  },
+  render(q) {
+    const list = $('cmdPaletteList');
+    if (!list) return;
+    const kw = String(q || '').trim().toLowerCase();
+    const matched = this.items().filter(it => !kw || it.title.toLowerCase().includes(kw) || it.key.toLowerCase().includes(kw));
+    list.innerHTML = '';
+    matched.forEach((it, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cmd-item' + (idx === 0 ? ' active' : '');
+      b.innerHTML = `<span>${escHtml(it.title)}</span><span class="cmd-k">${escHtml(it.key)}</span>`;
+      b.addEventListener('click', () => { this.hide(); it.run(); });
+      list.appendChild(b);
+    });
+  },
+};
 
 /* ===== MiauNoteBlock 官方 iframe 嵌入桥接（OmniNBS / webnbs.com，postMessage 零上传） =====
  * 仅按需加载（未点击「MiauNoteBlock 预览/编辑」时不发起任何外链请求，保持纯离线 file:// 体验）。
@@ -9441,28 +10941,150 @@ $('sfxPitchStep').addEventListener('change', (e) => {
   AppState.settings.sfxPitchStep = v;
   scheduleStateSave();
 });
-// 矿车监听系统开关（2026-10-07 / 2026-12）：改 settings.listener + 防抖落盘；生成时读取
+// 监听系统开关（支持隐形矿车 / item_display / armor_stand）
 $('listenerEnabled').addEventListener('change', (e) => {
   const on = !!e.target.checked;
   const cur = AppState.settings.listener || {};
-  AppState.settings.listener = { enabled: on, bossbar: !!cur.bossbar, loop: !!cur.loop };
+  const veh = (cur.vehicle && LISTENER_VEHICLES[cur.vehicle]) ? cur.vehicle : 'minecart';
+  AppState.settings.listener = { enabled: on, bossbar: !!cur.bossbar, loop: !!cur.loop, vehicle: veh };
   const sub = $('listenerSubOpts');
   if (sub) sub.hidden = !on;
   const rpBtn = $('minecartRpBtn');
-  if (rpBtn) rpBtn.hidden = !on;
+  if (rpBtn) rpBtn.hidden = !(on && veh === 'minecart');
+  scheduleStateSave();
+});
+$('listenerVehicle').addEventListener('change', (e) => {
+  const cur = AppState.settings.listener || {};
+  const veh = LISTENER_VEHICLES[e.target.value] ? e.target.value : 'minecart';
+  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!cur.bossbar, loop: !!cur.loop, vehicle: veh };
+  const rpBtn = $('minecartRpBtn');
+  if (rpBtn) rpBtn.hidden = !(cur.enabled && veh === 'minecart');
   scheduleStateSave();
 });
 $('listenerBossbar').addEventListener('change', (e) => {
   const cur = AppState.settings.listener || {};
-  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!e.target.checked, loop: !!cur.loop };
+  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!e.target.checked, loop: !!cur.loop, vehicle: cur.vehicle || 'minecart' };
   scheduleStateSave();
 });
 $('listenerLoop').addEventListener('change', (e) => {
   const cur = AppState.settings.listener || {};
-  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!cur.bossbar, loop: !!e.target.checked };
+  AppState.settings.listener = { enabled: !!cur.enabled, bossbar: !!cur.bossbar, loop: !!e.target.checked, vehicle: cur.vehicle || 'minecart' };
   scheduleStateSave();
 });
 $('minecartRpBtn').addEventListener('click', downloadMinecartRp);
+// V3 动态光源方块监听
+const syncNoteLightFromUi = () => {
+  AppState.settings.noteLight = normNoteLightSettings({
+    enabled: !!($('noteLightEnabled') && $('noteLightEnabled').checked),
+    level: $('noteLightLevel') ? $('noteLightLevel').value : 15,
+    duration: $('noteLightDuration') ? $('noteLightDuration').value : 4,
+    placement: $('noteLightPlacement') ? $('noteLightPlacement').value : 'side',
+  });
+  if ($('noteLightSubOpts')) $('noteLightSubOpts').hidden = !AppState.settings.noteLight.enabled;
+  scheduleStateSave();
+};
+if ($('noteLightEnabled')) $('noteLightEnabled').addEventListener('change', syncNoteLightFromUi);
+if ($('noteLightLevel')) $('noteLightLevel').addEventListener('change', syncNoteLightFromUi);
+if ($('noteLightDuration')) $('noteLightDuration').addEventListener('change', syncNoteLightFromUi);
+if ($('noteLightPlacement')) $('noteLightPlacement').addEventListener('change', syncNoteLightFromUi);
+// V1 ReplayMod 导出 / .mcpr 注入
+if ($('replayExportBtn')) $('replayExportBtn').addEventListener('click', downloadReplayModTimeline);
+if ($('replayInjectBtn')) $('replayInjectBtn').addEventListener('click', () => $('replayMcprInput') && $('replayMcprInput').click());
+if ($('replayMcprInput')) $('replayMcprInput').addEventListener('change', (e) => {
+  const f = e.target && e.target.files && e.target.files[0];
+  if (f) injectReplayModMcpr(f);
+  if (e.target) e.target.value = '';
+});
+// V4 一键萤火虫 & 差异化背景模板
+if ($('addFireflyLaneBtn')) $('addFireflyLaneBtn').addEventListener('click', addFireflyBackgroundLane);
+if ($('assignBgByLayerBtn')) $('assignBgByLayerBtn').addEventListener('click', assignBgPresetsByLayer);
+// V6 场景变化编排
+if ($('sceneKindSel')) $('sceneKindSel').addEventListener('change', refreshScenePresetSelect);
+if ($('scenePresetSel')) $('scenePresetSel').addEventListener('change', (e) => {
+  if ($('sceneCustomInput')) $('sceneCustomInput').hidden = (e.target.value !== '__custom__');
+});
+if ($('sceneAddBtn')) $('sceneAddBtn').addEventListener('click', () => {
+  const tick = parseInt($('sceneTickInput') ? $('sceneTickInput').value : '0', 10) || 0;
+  const kind = ($('sceneKindSel') && $('sceneKindSel').value) || 'time';
+  const preVal = $('scenePresetSel') ? $('scenePresetSel').value : '';
+  const value = (kind === 'command' || preVal === '__custom__')
+    ? ($('sceneCustomInput') ? $('sceneCustomInput').value.trim() : '')
+    : preVal;
+  const ev = normSceneEvent({ tick, kind, value });
+  if (!ev || !sceneEventToCommand(ev)) { showError('场景事件格式无效，请检查值或命令'); return; }
+  clearError();
+  if (!Array.isArray(AppState.settings.sceneEvents)) AppState.settings.sceneEvents = [];
+  AppState.settings.sceneEvents.push(ev);
+  renderSceneEvents();
+  scheduleStateSave();
+});
+if ($('sceneAutoBtn')) $('sceneAutoBtn').addEventListener('click', () => {
+  if (!AppState.song) return;
+  const secInfo = analyzeSongSections(AppState.song);
+  const auto = [];
+  auto.push({ tick: 0, kind: 'time', value: 'sunset' });
+  const firstChorus = secInfo.sections.find(s => s.kind === 'chorus');
+  if (firstChorus) {
+    if (firstChorus.startTick >= 15) auto.push({ tick: Math.max(0, firstChorus.startTick - 10), kind: 'effect', value: 'darkness:2' });
+    auto.push({ tick: firstChorus.startTick, kind: 'time', value: 'midnight' });
+  }
+  const outro = [...secInfo.sections].reverse().find(s => s.kind === 'outro');
+  if (outro && outro.startTick > 0) auto.push({ tick: outro.startTick, kind: 'time', value: 'sunrise' });
+  AppState.settings.sceneEvents = auto;
+  renderSceneEvents();
+  scheduleStateSave();
+});
+// V10 音色包导入 / 卸载
+if ($('soundPackBtn')) $('soundPackBtn').addEventListener('click', () => $('soundPackInput') && $('soundPackInput').click());
+if ($('soundPackInput')) $('soundPackInput').addEventListener('change', async (e) => {
+  const files = e.target && e.target.files;
+  if (!files || !files.length) return;
+  try {
+    const r = await audioPreview.loadSoundPackFiles(files);
+    if (r.builtinCount + r.customCount === 0) showError('未在所选文件中识别到音符盒音色（支持 Minecraft 资源包 .zip 或 OpenNBS/原版 .ogg）');
+    else clearError();
+  } catch (err) {
+    showError('导入音色包失败：' + (err.message || err));
+  } finally {
+    if (e.target) e.target.value = '';
+  }
+});
+if ($('soundPackResetBtn')) $('soundPackResetBtn').addEventListener('click', () => audioPreview.clearSoundPack());
+// U4 撤销 / 重做 & U7 命令面板
+if ($('undoBtn')) $('undoBtn').addEventListener('click', () => UndoManager.undo());
+if ($('redoBtn')) $('redoBtn').addEventListener('click', () => UndoManager.redo());
+if ($('cmdPaletteBtn')) $('cmdPaletteBtn').addEventListener('click', () => CmdPalette.show());
+if ($('cmdPaletteBackdrop')) $('cmdPaletteBackdrop').addEventListener('click', (e) => {
+  if (e.target === $('cmdPaletteBackdrop')) CmdPalette.hide();
+});
+if ($('cmdPaletteInput')) $('cmdPaletteInput').addEventListener('input', (e) => CmdPalette.render(e.target.value));
+if ($('cmdPaletteInput')) $('cmdPaletteInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { CmdPalette.hide(); return; }
+  if (e.key === 'Enter') {
+    const first = $('cmdPaletteList') && $('cmdPaletteList').querySelector && $('cmdPaletteList').querySelector('.cmd-item');
+    if (first) first.click();
+  }
+});
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    const k = String(e.key || '').toLowerCase();
+    if (mod && k === 'k') { e.preventDefault(); if (CmdPalette.open) CmdPalette.hide(); else CmdPalette.show(); return; }
+    if (k === 'escape' && CmdPalette.open) { CmdPalette.hide(); return; }
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (mod && k === 'z' && !inField) {
+      e.preventDefault();
+      if (e.shiftKey) UndoManager.redo(); else UndoManager.undo();
+      return;
+    }
+    if (mod && k === 'enter' && AppState.song && !inField) {
+      e.preventDefault();
+      generate();
+    }
+  });
+}
+if ($('bundleZipBtn')) $('bundleZipBtn').addEventListener('click', downloadShowBundle);
 $('bomCsvBtn').addEventListener('click', downloadBomCsv);
 $('audioPlayBtn').addEventListener('click', () => {
   if (!audioPreview.playing && miauEmbed && miauEmbed.isOpen && miauEmbed.ready) miauEmbed.sendCommand('stop');

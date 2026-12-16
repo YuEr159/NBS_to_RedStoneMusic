@@ -2330,5 +2330,67 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   check(w2.hidden === false && w3.hidden === true, 'Z20d 切回 2D 投影标签页恢复三视图显示');
 }
 
+// ---------- Z21（V1 隐形载具/ReplayMod、V3 光源、V4 萤火虫/段落、V6 场景事件、U1 整包、U4 撤销重做、U7 命令面板） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const st = api.state;
+
+  // Z21a：监听载具切换 item_display → 自动隐藏隐形矿车资源包按钮并落入 settings.listener.vehicle
+  const cbL = documentStub.getElementById('listenerEnabled');
+  const vehSel = documentStub.getElementById('listenerVehicle');
+  const rpBtn = documentStub.getElementById('minecartRpBtn');
+  cbL.checked = true; cbL.dispatch('change', { target: cbL });
+  vehSel.value = 'item_display'; vehSel.dispatch('change', { target: vehSel });
+  check(st.settings.listener.vehicle === 'item_display' && rpBtn.hidden === true,
+    'Z21a 切换隐形载具 item_display：settings.listener.vehicle 更新且免资源包按钮自动隐藏');
+  vehSel.value = 'minecart'; vehSel.dispatch('change', { target: vehSel });
+  check(st.settings.listener.vehicle === 'minecart' && rpBtn.hidden === false,
+    'Z21b 切回 minecart 载具恢复显示隐形矿车资源包下载按钮');
+
+  // Z21c：歌曲段落能量条已渲染
+  const strip = documentStub.getElementById('songSectionStrip');
+  check(strip && strip.hidden === false && strip.children.length > 0,
+    `Z21c 歌曲段落能量条自动分析并渲染（${strip && strip.children.length} 段）`);
+
+  // Z21d：一键添加路线萤火虫背景层
+  const prevRefN = st.refLanes.length;
+  documentStub.getElementById('addFireflyLaneBtn').dispatch('click', {});
+  const addedLane = st.refLanes[st.refLanes.length - 1];
+  check(st.refLanes.length === prevRefN + 1 && addedLane && addedLane.sfxParams
+    && addedLane.sfxParams.background.includes('particleex normal minecraft:end_rod'),
+    'Z21d 一键添加路线萤火虫背景层写入合法 particleex normal 模板');
+
+  // Z21e：开启 V3 动态光源 + V6 按段落生成场景转场 → 生成产物含光源与场景统计且显示一键整包按钮
+  const nlCk = documentStub.getElementById('noteLightEnabled');
+  nlCk.checked = true; nlCk.dispatch('change', { target: nlCk });
+  documentStub.getElementById('sceneAutoBtn').dispatch('click', {});
+  await context.generate();
+  const r21 = st.result && st.result.result;
+  const bundleBtn = documentStub.getElementById('bundleZipBtn');
+  check(r21 && r21.stats.noteLightBlocks > 0 && r21.stats.sceneEvents > 0 && bundleBtn && bundleBtn.hidden === false,
+    `Z21e 生成含动态光源（${r21 && r21.stats.noteLightBlocks}）+ 场景事件（${r21 && r21.stats.sceneEvents}）并亮起一键演出整包按钮`);
+
+  // Z21f：U4 撤销 / 重做（捕获快照后修改设置，撤销恢复旧值、重做回到新值）
+  api.UndoManager.capture();
+  const beforeLvl = st.settings.noteLight.level;
+  const nlLvl = documentStub.getElementById('noteLightLevel');
+  nlLvl.value = '10'; nlLvl.dispatch('change', { target: nlLvl });
+  api.UndoManager.capture();
+  const undoOk = api.UndoManager.undo() && st.settings.noteLight.level === beforeLvl;
+  const redoOk = api.UndoManager.redo() && st.settings.noteLight.level === 10;
+  check(undoOk && redoOk, 'Z21f U4 UndoManager 撤销与重做准确恢复完整项目状态');
+
+  // Z21g：U7 命令面板打开 / 搜索过滤 / 关闭
+  api.CmdPalette.show();
+  const bd = documentStub.getElementById('cmdPaletteBackdrop');
+  const list = documentStub.getElementById('cmdPaletteList');
+  const allCnt = list.children.length;
+  api.CmdPalette.render('萤火虫');
+  const filtCnt = list.children.length;
+  api.CmdPalette.hide();
+  check(allCnt >= 10 && filtCnt >= 1 && filtCnt < allCnt && bd.hidden === true,
+    `Z21g U7 命令面板打开/搜索过滤（${allCnt}→${filtCnt}）/关闭正常`);
+}
+
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
 process.exit(failed ? 1 : 0);

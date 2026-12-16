@@ -15,11 +15,19 @@
 
 ## 开启方法
 
-1. 在「设置」区勾选「矿车监听系统」。
-2. 按需勾选子选项「进度 BossBar」与「循环播放」。
-3. 点击旁边的「隐形矿车资源包 (.zip)」下载资源包，放入 `.minecraft/resourcepacks/` 并在游戏内启用。
-4. 点击「生成 schematic」，同时下载 `.litematic` 投影与配套数据包 `.zip`。
-5. 将数据包解压到 `.minecraft/datapacks/` 后执行 `/reload`，摆放投影并按下启动按钮。
+1. 在「设置」区勾选「监听系统（载具收音）」，按需选择收音载具：
+   - 隐形矿车（默认，需启用配套隐形矿车资源包）。
+   - 隐形展示实体 `item_display`（免资源包直接隐形，1.20.2 及以上支持 `teleport_duration:1` 帧间平滑插值）。
+   - 隐形盔甲架 `armor_stand`（全版本 1.19.4 至 1.21.11 免资源包直接隐形）。
+2. 按需勾选子选项「进度 BossBar」「循环播放」与「播放动态光源方块（`minecraft:light`）」。
+3. 若选择隐形矿车，点击旁边的「隐形矿车资源包 (.zip)」下载并放入 `.minecraft/resourcepacks/` 启用。
+4. 点击「生成 schematic」，下载 `.litematic` 投影与数据包 `.zip`，或直接点击「一键导出整包 (.zip)」打包全部产物与中文安装说明。
+5. 将数据包放入存档 `datapacks/` 并执行 `/reload`，可执行 `/function nbs2sfx:setup` 一键配置 `/tick rate`，或 `/function nbs2sfx:doctor` 自检残留实体与配置，最后摆放投影并按下启动按钮。
+
+## 播放动态光源方块与 ReplayMod 摄像机轨迹
+
+- **播放动态光源方块**：开启后在对应演奏 tick 的音符盒旁侧（自动避让已占格，严格避开音符盒正上方 `y + 1` 以免静音）或上方第 2 格放置隐形 `minecraft:light[level=1..15]` 光源方块，并在设定的 NBS tick 后通过 `execute if block ... minecraft:light run setblock ... air` 安全清除，适合搭配音符盒发光材质包与光影。
+- **ReplayMod 摄像机轨迹**：在「设置」区的 ReplayMod 面板填写 Litematica 粘贴原点 `(X, Y, Z)`、起始录像秒数、运镜风格（电影运镜 / 路线匀速跟拍 / 侧视全景 / 高空俯视）与样条插值方式，即可导出标准 ReplayStudio `timelines.json`，或直接选择已录制的 `.mcpr` 文件在本地无损注入摄像机轨迹（不重压缩录像主体）。
 
 ## 机制与参数说明
 

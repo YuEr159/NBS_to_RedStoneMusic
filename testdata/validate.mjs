@@ -3905,5 +3905,204 @@ try {
   else console.log(`PASS Y12 demo_song.nbs 3D 网格：${demoMesh.blockCount} 方块 → ${demoMesh.faceCount} 暴露面（${demoMesh.chunkCount} 区段），全部顶点在包围盒内`);
 }
 
+// ---------- W（V1/V3/V4/V6/V9/V10/U1/U2：隐形载具、ReplayMod 轨迹、动态光源、段落与萤火虫背景、场景事件、3D 听感、音色包兼容、一键整包） ----------
+{
+  const api = context.window.__NBS2SCHEMATIC;
+  const {
+    buildListenerFunctions, buildUtilityFunctions, LISTENER_TAG, SFX_NAMESPACE,
+    buildReplayModTimeline, patchZipEntries, buildZip, readZip,
+    SFX_BG_PRESETS, analyzeSongSections, normNoteLightSettings,
+    normSceneEvent, sceneEventToCommand,
+    matchSoundFilename, parseSoundsJsonNoteMap,
+    buildAudioPreviewEvents, computeSpatialAudioFromCamera,
+    buildShowBundleZip, buildSfxDatapackZip,
+  } = api;
+
+  // W1：V1 可乘骑隐形实体（item_display / armor_stand）+ U2 setup/doctor 函数
+  const fDisp = buildListenerFunctions('function', { vehicle: 'item_display', endTick: 60, targets: [{ dx: 15, dy: -1, dz: 3 }] });
+  const sDisp = fDisp[0].lines.join('\n');
+  const flDisp = fDisp[1].lines.join('\n');
+  const fArm = buildListenerFunctions('function', { vehicle: 'armor_stand', endTick: 60, targets: [{ dx: 15, dy: -1, dz: 3 }] });
+  const sArm = fArm[0].lines.join('\n');
+  const fUtil = buildUtilityFunctions('function', { tempo: 12.5, title: 'Test Song', vehicle: 'item_display' });
+  const w1Ok = sDisp.includes('summon minecraft:item_display') && sDisp.includes('teleport_duration:1')
+    && sDisp.includes(`ride @p mount @e[type=minecraft:item_display,tag=${LISTENER_TAG},limit=1,sort=nearest]`)
+    && flDisp.includes(`as @e[type=minecraft:item_display,tag=${LISTENER_TAG}] at @s run tp @s ~1 ~ ~`)
+    && sArm.includes('summon minecraft:armor_stand') && sArm.includes('Invisible:1b') && sArm.includes('NoBasePlate:1b')
+    && fUtil.length === 2 && fUtil[0].name.endsWith('setup.mcfunction') && fUtil[0].lines[0] === 'tick rate 25'
+    && fUtil[1].name.endsWith('doctor.mcfunction') && fUtil[1].lines.some(l => l.includes('nbs2sfx:setup'));
+  if (!w1Ok) { console.log('FAIL W1 隐形载具与 setup/doctor 校验失败'); ok = false; }
+  else console.log('PASS W1 V1 隐形载具（item_display teleport_duration:1 / armor_stand Invisible:1b）与 U2 setup/doctor 校验通过');
+
+  // W2：V1 ReplayMod timelines.json（4 种运镜预设 + 合法 ReplayStudio 结构）与 patchZipEntries 无损注入
+  const demoW = runE2E('demo_song.nbs');
+  const presets = ['follow', 'cinematic', 'side_pan', 'overhead'];
+  let w2Ok = true;
+  for (const preset of presets) {
+    const tl = buildReplayModTimeline(demoW.song, demoW.result, { originX: 100, originY: 70, originZ: -50, startSec: 2, preset, interpolator: 'catmull-rom' });
+    const tracks = tl.timelines[''];
+    if (!Array.isArray(tracks) || tracks.length !== 2) { w2Ok = false; break; }
+    const [tTrack, cTrack] = tracks;
+    if (tTrack.keyframes[0].properties.timestamp !== 2000 || cTrack.keyframes.length < 2) { w2Ok = false; break; }
+    if (cTrack.segments.length !== cTrack.keyframes.length - 1) { w2Ok = false; break; }
+    for (let i = 1; i < cTrack.keyframes.length; i++) {
+      if (!(cTrack.keyframes[i].time > cTrack.keyframes[i - 1].time)) { w2Ok = false; break; }
+    }
+    const p0 = cTrack.keyframes[0].properties['camera:position'];
+    const r0 = cTrack.keyframes[0].properties['camera:rotation'];
+    if (!Array.isArray(p0) || p0.length !== 3 || !Array.isArray(r0) || r0.length !== 3) { w2Ok = false; break; }
+  }
+  const fakeMcpr = buildZip([
+    { name: 'metaData.json', data: new TextEncoder().encode('{"singleplayer":true}') },
+    { name: 'recording.tmcpr', data: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]) },
+  ]);
+  const tlCin = buildReplayModTimeline(demoW.song, demoW.result, { preset: 'cinematic' });
+  const patchedMcpr = patchZipEntries(fakeMcpr, { 'timelines.json': tlCin.json });
+  const patchedMap = readZip(patchedMcpr);
+  const patchOk = patchedMap.has('metaData.json') && patchedMap.has('recording.tmcpr') && patchedMap.has('timelines.json')
+    && patchedMap.get('recording.tmcpr').length === 8
+    && JSON.parse(new TextDecoder().decode(patchedMap.get('timelines.json')))[''].length === 2;
+  if (!(w2Ok && patchOk)) { console.log(`FAIL W2 ReplayMod：presets=${w2Ok} patch=${patchOk}`); ok = false; }
+  else console.log(`PASS W2 V1 ReplayMod 轨迹（4 预设 + segments/严格递增时间戳）与 .mcpr 无损注入（${tlCin.keyframeCount} 关键帧）`);
+
+  // W3：V3 播放动态隐形光源方块（minecraft:light[level=15] keep + 延后清除 + 永不占音符盒正上方 y+1）
+  const nbsL = makeNbs({ tempoTps: 10, songLength: 10, layers: 1, noteSpecs: [
+    { tick: 0, layer: 0, instrument: 0, key: 45 },
+    { tick: 2, layer: 0, instrument: 0, key: 47 },
+  ]});
+  const tmpL = 'synth_notelight.nbs';
+  writeFileSync(path.join(__dirname, tmpL), nbsL);
+  try {
+    const rLight = runE2E(tmpL, {
+      lane0: { dz: 0, dy: 0 },
+      groups: [{ layers: [0] }],
+      groupStarts: [{ dz: 3, dy: 0 }],
+      settings: { customInstrumentMap: new Map(), noteLight: { enabled: true, level: 15, duration: 4, placement: 'side' } },
+    });
+    const l0 = rLight.result.sfxTickList.find(e => e.tick === 0);
+    const l4 = rLight.result.sfxTickList.find(e => e.tick === 4);
+    const l2 = rLight.result.sfxTickList.find(e => e.tick === 2);
+    const l6 = rLight.result.sfxTickList.find(e => e.tick === 6);
+    const w3Ok = rLight.result.stats.noteLightBlocks === 2
+      && l0 && l0.lines.some(s => s.includes('minecraft:light[level=15] keep'))
+      && l4 && l4.lines.some(s => s.includes('execute if block ~-8') && s.includes('minecraft:light run setblock') && s.includes('minecraft:air'))
+      && l2 && l2.lines.some(s => s.includes('minecraft:light[level=15] keep'))
+      && l6 && l6.lines.some(s => s.includes('execute if block ~-8') && s.includes('minecraft:air'));
+    // above2 模式验证：dy 应为 (ySig+2) - rail.yb = 3（绝不等于 2 = 音符盒正上方！）
+    const rLightAb = runE2E(tmpL, {
+      lane0: { dz: 0, dy: 0 },
+      groups: [{ layers: [0] }],
+      groupStarts: [{ dz: 3, dy: 0 }],
+      settings: { customInstrumentMap: new Map(), noteLight: { enabled: true, level: 12, duration: 3, placement: 'above2' } },
+    });
+    const ab0 = rLightAb.result.sfxTickList.find(e => e.tick === 0);
+    const abOk = ab0 && ab0.lines.some(s => s.includes('~ ~3 ~3 minecraft:light[level=12] keep'));
+    if (!(w3Ok && abOk)) { console.log(`FAIL W3 动态光源：side=${w3Ok} above2=${abOk}`); ok = false; }
+    else console.log('PASS W3 V3 动态隐形光源方块（minecraft:light keep + 延时安全清除 + 避开音符盒正上方 y+1）');
+  } finally { try { unlinkSync(path.join(__dirname, tmpL)); } catch (e) {} }
+
+  // W4：V4 段落能量分析 + 路线萤火虫等背景粒子预设（全部为 AnotherColorBlock 合法子命令、零非法子命令告警）
+  const secInfo = analyzeSongSections(demoW.song);
+  const secOk = secInfo.bars.length > 0 && secInfo.sections.length > 0
+    && secInfo.bars.every(b => b.energy >= 0 && b.energy <= 1)
+    && SFX_BG_PRESETS.length >= 6 && SFX_BG_PRESETS[0].id === 'firefly_gold';
+  const nbsBg = makeNbs({ tempoTps: 10, songLength: 80, layers: 1, noteSpecs: [{ tick: 0, layer: 0, instrument: 0, key: 45 }] });
+  const tmpBg = 'synth_firefly.nbs';
+  writeFileSync(path.join(__dirname, tmpBg), nbsBg);
+  try {
+    const rFf = runE2E(tmpBg, {
+      lane0: { dz: 0, dy: 0 },
+      groups: [{ layers: [0] }],
+      groupStarts: [{ dz: 3, dy: 0 }],
+      refLayers: new Map(),
+      refLanes: [{ tracks: [], type: 'independent', start: { dz: 0, dy: 0 }, effects: ['background'], sfxParams: { background: SFX_BG_PRESETS[0].build(2, 0) } }],
+    });
+    const noIllegalWarn = !rFf.result.stats.discardedDetails.some(d => d.includes('不在模组合法子命令集'));
+    const ffOk = rFf.result.stats.sfxBackgroundNotes >= 2 && noIllegalWarn
+      && rFf.result.sfxTickList[0].lines[0].startsWith('particleex normal minecraft:end_rod ~16 ~2 ~0');
+    if (!(secOk && ffOk)) { console.log(`FAIL W4 段落与萤火虫背景：sec=${secOk} ff=${ffOk}`); ok = false; }
+    else console.log(`PASS W4 V4 段落分析（${secInfo.sections.length} 段 / ${secInfo.bars.length} 小节）与路线萤火虫背景预设（${SFX_BG_PRESETS.length} 套合法模板）`);
+  } finally { try { unlinkSync(path.join(__dirname, tmpBg)); } catch (e) {} }
+
+  // W5：V6 场景变化编排（时间 / 天气 / 氛围效果 / 自定义命令；不含烟花）
+  const c1 = sceneEventToCommand({ tick: 0, kind: 'time', value: 'sunset' });
+  const c2 = sceneEventToCommand({ tick: 10, kind: 'time', value: 'midnight' });
+  const c3 = sceneEventToCommand({ tick: 20, kind: 'weather', value: 'rain' });
+  const c4 = sceneEventToCommand({ tick: 30, kind: 'effect', value: 'darkness:3' });
+  const c5 = sceneEventToCommand({ tick: 40, kind: 'effect', value: 'clear' });
+  const c6 = sceneEventToCommand({ tick: 50, kind: 'command', value: '/title @a actionbar "Hi"' });
+  const w5CmdOk = c1 === 'time set 12500' && c2 === 'time set midnight' && c3 === 'weather rain'
+    && c4 === 'effect give @a minecraft:darkness 3 0 true' && c5 === 'effect clear @a' && c6 === 'title @a actionbar "Hi"';
+  const nbsSc = makeNbs({ tempoTps: 10, songLength: 10, layers: 1, noteSpecs: [{ tick: 0, layer: 0, instrument: 0, key: 45 }] });
+  const tmpSc = 'synth_scene.nbs';
+  writeFileSync(path.join(__dirname, tmpSc), nbsSc);
+  try {
+    const rSc = runE2E(tmpSc, {
+      lane0: { dz: 0, dy: 0 }, groups: [{ layers: [0] }], groupStarts: [{ dz: 3, dy: 0 }],
+      settings: { customInstrumentMap: new Map(), sceneEvents: [{ tick: 0, kind: 'time', value: 'midnight' }, { tick: 5, kind: 'weather', value: 'rain' }] },
+    });
+    const sc0 = rSc.result.sfxTickList.find(e => e.tick === 0);
+    const sc5 = rSc.result.sfxTickList.find(e => e.tick === 5);
+    const w5E2eOk = rSc.result.stats.sceneEvents === 2 && sc0 && sc0.lines.includes('time set midnight') && sc5 && sc5.lines.includes('weather rain');
+    if (!(w5CmdOk && w5E2eOk)) { console.log(`FAIL W5 场景事件：cmd=${w5CmdOk} e2e=${w5E2eOk}`); ok = false; }
+    else console.log('PASS W5 V6 场景变化编排（时间 / 天气 / 氛围效果 / 自定义命令）端到端挂入轨道 0 CB');
+  } finally { try { unlinkSync(path.join(__dirname, tmpSc)); } catch (e) {} }
+
+  // W6：V9 听感随 3D 视角 48 格线性衰减与声像计算
+  const evS = { wx: 10, wy: 2, wz: 10, baseVel: 1, volRestore: false };
+  const spNear = computeSpatialAudioFromCamera(evS, [10, 2, 0], [0, 0, 1]);   // 距 10 ≤ 16，在右侧 → gain=1, pan=+1
+  const spMid = computeSpatialAudioFromCamera(evS, [10, 2, -22], [0, 0, 1]);  // 距 32 → gain=0.5, pan=+1
+  const spFar = computeSpatialAudioFromCamera(evS, [10, 2, -40], [0, 0, 1]);  // 距 50 ≥ 48 → gain=0
+  const spLeft = computeSpatialAudioFromCamera({ wx: 10, wy: 2, wz: -10, baseVel: 1, volRestore: false }, [10, 2, 0], [0, 0, 1]);
+  const evList = buildAudioPreviewEvents(demoW.song, { lanes: [{ tracks: [0], start: { dz: 3, dy: 0 } }], geometry: demoW.result.geometry });
+  const w6Ok = Math.abs(spNear.gain - 1) < 1e-6 && Math.abs(spNear.pan - 1) < 1e-6
+    && Math.abs(spMid.gain - 0.5) < 1e-6 && spFar.gain === 0 && Math.abs(spLeft.pan + 1) < 1e-6
+    && evList.events.length > 0 && Number.isFinite(evList.events[0].wx) && Number.isFinite(evList.events[0].key);
+  if (!w6Ok) { console.log(`FAIL W6 3D 空间听感：near=${JSON.stringify(spNear)} mid=${JSON.stringify(spMid)} far=${JSON.stringify(spFar)}`); ok = false; }
+  else console.log('PASS W6 V9 听感随 3D 视角：48 格线性衰减（≤16=1 / 32=0.5 / ≥48=0）与左右声像计算精确');
+
+  // W7：V10 音符盒音色包文件名兼容性（原版 Minecraft vs Note Block Studio 全部命名差异 + sounds.json + 自定义乐器）
+  const aliasCases = [
+    ['assets/minecraft/sounds/note/harp.ogg', 0],
+    ['assets/minecraft/sounds/note/harp2.ogg', 0],
+    ['Data/Sounds/piano.ogg', 0],
+    ['assets/minecraft/sounds/note/bassattack.ogg', 1],
+    ['Data/Sounds/dbass.ogg', 1],
+    ['assets/minecraft/sounds/note/bd.ogg', 2],
+    ['Data/Sounds/bdrum.ogg', 2],
+    ['assets/minecraft/sounds/note/snare.ogg', 3],
+    ['Data/Sounds/sdrum.ogg', 3],
+    ['assets/minecraft/sounds/note/hat.ogg', 4],
+    ['Data/Sounds/click.ogg', 4],
+    ['assets/minecraft/sounds/note/icechime.ogg', 8],
+    ['sounds/note/chime.ogg', 8],
+    ['assets/minecraft/sounds/note/xylobone.ogg', 9],
+    ['sounds/note/xylophone.ogg', 9],
+    ['sounds/note/pling.ogg', 15],
+    ['Data/Sounds/epiano.ogg', 15],
+  ];
+  const aliasOk = aliasCases.every(([p, id]) => { const m = matchSoundFilename(p); return m && m.kind === 'builtin' && m.id === id; });
+  const customMatch = matchSoundFilename('Data/Sounds/my_synth.ogg', [{ name: 'MySynth', soundFile: 'my_synth.ogg' }]);
+  const sjMap = parseSoundsJsonNoteMap(JSON.stringify({ 'block.note_block.harp': { sounds: ['custom/grand_piano'] } }));
+  const sjMatch = matchSoundFilename('assets/minecraft/sounds/custom/grand_piano.ogg', [], sjMap);
+  if (!(aliasOk && customMatch && customMatch.kind === 'custom' && customMatch.id === 16 && sjMatch && sjMatch.id === 0)) {
+    console.log(`FAIL W7 音色包命名兼容：alias=${aliasOk} custom=${JSON.stringify(customMatch)} sj=${JSON.stringify(sjMatch)}`); ok = false;
+  } else console.log(`PASS W7 V10 音色包兼容映射（${aliasCases.length} 种原版/OpenNBS 命名差异 + sounds.json + 自定义乐器全命中）`);
+
+  // W8：U1 一键演出整包 zip + U2 extraOpts.includeUtility
+  const dpWithUtil = buildSfxDatapackZip(demoW.song, new Map(), '1.21.11', demoW.result.sfxTickList, null, true, null, { includeUtility: true, tempo: 10, title: 'Demo', vehicle: 'item_display' });
+  const dpMap = readZip(dpWithUtil.bytes);
+  const bundle = buildShowBundleZip({
+    baseName: 'demo', title: 'Demo', targetVersion: '1.21.11', tempo: 10,
+    litematicBytes: new Uint8Array([1, 2, 3]), sfxZipBytes: dpWithUtil.bytes, replayJson: tlCin.json,
+  });
+  const bMap = readZip(bundle.bytes);
+  const w8Ok = dpMap.has(`data/${SFX_NAMESPACE}/function/setup.mcfunction`)
+    && dpMap.has(`data/${SFX_NAMESPACE}/function/doctor.mcfunction`)
+    && bMap.has('demo.litematic') && bMap.has('demo_datapack.zip') && bMap.has('demo_timelines.json') && bMap.has('安装说明_README.txt');
+  if (!w8Ok) { console.log('FAIL W8 一键演出整包与 setup/doctor 打包校验失败'); ok = false; }
+  else console.log('PASS W8 U1 一键演出整包（.litematic + 数据包 + timelines.json + 中文说明）与 U2 setup/doctor 打包通过');
+}
+
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);
 process.exit(ok ? 0 : 1);

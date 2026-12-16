@@ -5,6 +5,14 @@
 ## 2026-12
 
 ### 新增
+- 监听系统支持切换可乘骑隐形实体载具：`minecraft:item_display`（免资源包直接隐形，1.20.2+ 附带 `teleport_duration:1` 平滑插值）与 `minecraft:armor_stand`（全版本免资源包隐形），同时保留经典隐形矿车选项。
+- 新增 ReplayMod 摄像机轨迹生成器：按 Litematica 粘贴原点坐标导出标准 ReplayStudio `timelines.json`（含电影运镜、路线跟拍、侧视全景、高空俯视 4 套预设及 `catmull-rom` / `cubic-spline` / `linear` 插值），并支持零重压缩直接注入现有 `.mcpr` 录像文件。
+- 新增播放动态隐形光源方块选项：演奏到对应 tick 时在音符盒旁侧（或上方第 2 格，严格避开正上方 `y + 1` 以防静音）放置 `minecraft:light[level=1..15]` 并在设定时长后安全清除。
+- 新增曲目段落与能量自动分析条（前奏 / 主歌 / 副歌 / 间奏 / 尾声），新增 7 套基于 AnotherColorBlock（`particleex`）的内置背景粒子模板（含玩家行进路线暖金 / 翠绿 / 冰蓝随机萤火虫、飘雪、星尘、余烬、微雾），支持一键添加路线萤火虫背景车道及按参考车道差异化分配模板。
+- 新增场景变化编排面板：支持按 NBS tick 插入时间切换、天气切换、暗场 / 夜视等氛围效果与自定义命令（不含烟花），并支持按曲目段落一键生成示例转场。
+- 听感预演全面联动 3D 视图：播放与拖动进度条自动驱动 3D 视图沿 +X 同步移动；新增「听感随 3D 视角」模式，按 3D 摄像机实时位置与朝向动态计算 Minecraft 48 格线性衰减与立体声像。
+- 新增音符盒音色包本地导入（支持 DEFLATE/STORE 资源包 `.zip`、`sounds.json` 解析及散装 `.ogg`/`.wav`/`.mp3`），完整兼容原版 Minecraft 与 OpenNBS 的音效命名差异及自定义乐器采样。
+- 新增一键演出整包导出（`.litematic` + 数据包 + 资源包 + ReplayMod `timelines.json` + 中文安装说明）、数据包内置 `nbs2sfx:setup` / `nbs2sfx:doctor` 辅助函数、撤销 / 重做（`Ctrl+Z` / `Ctrl+Shift+Z`）、可折叠生成诊断明细与 `Ctrl+K` 快捷命令面板。
 - 新增 3D WebGL 交互投影预览（`2D 投影 | 3D 视图` 标签页，懒加载初始化），支持轨道相机、DDA 拾取、2D 与 3D 双向联动、X / Y 剖切、类别显隐与幽灵模式、跟随播放与第一人称矿车视角、截图导出及无 WebGL 平滑降级。
 - 矿车监听系统支持顶部进度 BossBar（`nbs2sfx:progress`）与循环播放（`listener_loop.mcfunction`）。
 - 生成结果区新增材料清单（BOM）折叠表与 `.csv` 一键导出。
