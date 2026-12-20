@@ -4102,6 +4102,52 @@ try {
     && bMap.has('demo.litematic') && bMap.has('demo_datapack.zip') && bMap.has('demo_timelines.json') && bMap.has('安装说明_README.txt');
   if (!w8Ok) { console.log('FAIL W8 一键演出整包与 setup/doctor 打包校验失败'); ok = false; }
   else console.log('PASS W8 U1 一键演出整包（.litematic + 数据包 + timelines.json + 中文说明）与 U2 setup/doctor 打包通过');
+
+  // W9：中英双语 i18n 字典完整性（zh 与 en 键集合完全对齐、无空值、切换往返准确）
+  const { I18N, getLang, t, applyLang } = api;
+  const zhKeys = Object.keys(I18N.zh).sort();
+  const enKeys = Object.keys(I18N.en).sort();
+  const parityOk = zhKeys.length >= 100 && zhKeys.length === enKeys.length
+    && zhKeys.every((k, i) => k === enKeys[i] && I18N.zh[k].trim() !== '' && I18N.en[k].trim() !== '');
+  applyLang('en', false);
+  const enSwitchOk = getLang() === 'en' && t('btn.generate') === 'Generate Schematic';
+  applyLang('zh', false);
+  const zhSwitchOk = getLang() === 'zh' && t('btn.generate') === '生成 schematic';
+  if (!(parityOk && enSwitchOk && zhSwitchOk)) {
+    console.log(`FAIL W9 双语 i18n：parity=${parityOk} (${zhKeys.length}/${enKeys.length}) en=${enSwitchOk} zh=${zhSwitchOk}`); ok = false;
+  } else console.log(`PASS W9 中英双语 i18n 完整对齐（${zhKeys.length} 词条，zh ↔ en 切换往返通过）`);
+
+  // W10：3D 简化原版红石粉/中继器网格 + 6 平面视锥剔除 + 低配模式减面校验
+  const { extractFrustumPlanes, aabbInFrustum, buildVoxelMesh: bvmW, VoxelGrid: VgW, buildPalette: bpW, Mat4: M4W } = api;
+  const gRed = new VgW(5, 3, 5);
+  gRed.set(1, 0, 2, 'minecraft:snow_block');
+  gRed.set(2, 0, 2, 'minecraft:snow_block');
+  gRed.set(3, 0, 2, 'minecraft:snow_block');
+  gRed.set(1, 1, 2, 'minecraft:redstone_wire');
+  gRed.set(2, 1, 2, 'minecraft:redstone_wire');
+  gRed.set(3, 1, 2, 'minecraft:repeater[facing=west,delay=3]');
+  const palRed = bpW(gRed);
+  const mFullRed = bvmW(gRed, { x: 5, y: 3, z: 5 }, palRed, { ao: true, simplified: false });
+  const mEcoRed = bvmW(gRed, { x: 5, y: 3, z: 5 }, palRed, { ao: false, simplified: true });
+  // 红石线 1 张顶面（4 顶点），且中继器 Eco 模式面数应严格少于完整模式（省去火把侧面 8 面）
+  const gWireOnly = new VgW(3, 2, 3);
+  gWireOnly.set(1, 0, 1, 'minecraft:redstone_wire');
+  gWireOnly.set(2, 0, 1, 'minecraft:redstone_wire'); // +X 相连 → 格 (1,0,1) 应编入东向掩码 (E=2 → mat=10)
+  const mWire = bvmW(gWireOnly, { x: 3, y: 2, z: 3 }, bpW(gWireOnly));
+  const wireMat0 = mWire.chunks[0].colors[3] >> 3;
+  const wireMat1 = mWire.chunks[0].colors[4 * 4 + 3] >> 3;
+  // 视锥剔除：相机位于 (0,5,10) 望向 (0,0,0) → 原点附近可见，x=500 远外被剔除
+  const vpFr = M4W.multiply(M4W.perspective(Math.PI / 3, 1.5, 0.5, 100), M4W.lookAt([0, 5, 10], [0, 0, 0], [0, 1, 0]));
+  const planesFr = extractFrustumPlanes(vpFr);
+  const frIn = aabbInFrustum(planesFr, { x0: -1, y0: -1, z0: -1, x1: 1, y1: 1, z1: 1 });
+  const frOut = aabbInFrustum(planesFr, { x0: 480, y0: 0, z0: 0, x1: 512, y1: 5, z1: 5 });
+  const w10Ok = mWire.faceCount === 2 && wireMat0 === 10 && wireMat1 === 9
+    && mEcoRed.faceCount < mFullRed.faceCount
+    && mFullRed.chunks[0].y0 === 0 && mFullRed.chunks[0].y1 === 2
+    && frIn === true && frOut === false;
+  if (!w10Ok) {
+    console.log(`FAIL W10 3D红石简化与视锥剔除：wireFaces=${mWire.faceCount} mats=${wireMat0}/${wireMat1} full=${mFullRed.faceCount} eco=${mEcoRed.faceCount} frIn=${frIn} frOut=${frOut}`); ok = false;
+  } else console.log(`PASS W10 3D 原版简化红石/中继器与视锥剔除（红石线 1 面/格+4向连接 ${wireMat0}/${wireMat1}，低配模式减面 ${mFullRed.faceCount}→${mEcoRed.faceCount}，6平面视锥剔除通过）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

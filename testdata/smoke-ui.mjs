@@ -2390,6 +2390,21 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   api.CmdPalette.hide();
   check(allCnt >= 10 && filtCnt >= 1 && filtCnt < allCnt && bd.hidden === true,
     `Z21g U7 命令面板打开/搜索过滤（${allCnt}→${filtCnt}）/关闭正常`);
+
+  // Z22：中英双语切换联动动态组件 + 3D 性能档位下拉事件就绪
+  api.applyLang('en', false);
+  const enTempo = documentStub.getElementById('tempoAdvice').innerHTML;
+  const enGroup = documentStub.getElementById('groupCount').textContent;
+  const enLegend = documentStub.getElementById('legendRow').innerHTML;
+  api.applyLang('zh', false);
+  const zhGroup = documentStub.getElementById('groupCount').textContent;
+  const perfSel = documentStub.getElementById('v3dPerfSel');
+  perfSel.value = 'eco'; perfSel.dispatch('change', { target: perfSel });
+  const ecoSet = api.voxel3d ? api.voxel3d.perfMode === 'eco' : true;
+  perfSel.value = 'auto'; perfSel.dispatch('change', { target: perfSel });
+  check(enTempo.includes('NBS tempo') && enGroup.includes('lanes') && enLegend.includes('Repeater')
+    && zhGroup.includes('条车道') && ecoSet,
+    `Z22 中英双语切换同步更新动态组件（节奏/车道/图例）且 3D 性能档位切换就绪 (enTempo=${enTempo.includes('NBS tempo')} enGroup=${enGroup} enLegend=${enLegend.includes('Repeater')} eco=${ecoSet})`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
