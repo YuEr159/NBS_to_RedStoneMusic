@@ -2405,6 +2405,27 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   check(enTempo.includes('NBS tempo') && enGroup.includes('lanes') && enLegend.includes('Repeater')
     && zhGroup.includes('条车道') && ecoSet,
     `Z22 中英双语切换同步更新动态组件（节奏/车道/图例）且 3D 性能档位切换就绪 (enTempo=${enTempo.includes('NBS tempo')} enGroup=${enGroup} enLegend=${enLegend.includes('Repeater')} eco=${ecoSet})`);
+
+  // Z23：一键套用「星夜极光 end_rod」风格模板 + 捕获保存/导入自定义 .nbsstyle.json + 生成数据包校验新粒子命令落盘
+  const styleApply = documentStub.getElementById('styleApplyBtn');
+  const styleSel = documentStub.getElementById('styleTemplateSel');
+  styleSel.value = 'endrod_starlight_show';
+  styleApply.dispatch('click', {});
+  const afterApplyRefs = st.refLanes.length;
+  const hasBeatGate = st.refLanes.some(l => l.sfxParams && typeof l.sfxParams.background === 'string' && l.sfxParams.background.includes('3*sin(t)'));
+  const hasRingVanish = st.refLanes.some(l => l.sfxParams && l.sfxParams.vanish && l.sfxParams.vanish.proto === 'ring');
+  const captured = api.captureStyleTemplate('测试导出风格');
+  const imported = api.importStyleTemplateText(JSON.stringify(captured), true);
+  await context.generate();
+  const r23 = st.result && st.result.result;
+  const sfxFns23 = api.buildSfxFunctions(st.song, st.refLayers, r23.sfxTickList);
+  const allSfxLines23 = sfxFns23.flatMap(f => f.lines);
+  const hasRingCmdInDp = allSfxLines23.some(l => l.includes('dis=1.5;s1=t;s2=0'));
+  const hasGateCmdInDp = allSfxLines23.some(l => l.includes('x,y,z=0,3*sin(t),3*cos(t)'));
+  check(afterApplyRefs >= 4 && hasBeatGate && hasRingVanish
+    && imported && imported.template.name === '测试导出风格' && imported.applied
+    && hasRingCmdInDp && hasGateCmdInDp,
+    `Z23 整套风格模板套用/导出捕获/JSON导入与数据包生成全链路通过（refs=${afterApplyRefs} gate=${hasBeatGate} ring=${hasRingVanish} imp=${!!(imported && imported.applied)} ringDp=${hasRingCmdInDp} gateDp=${hasGateCmdInDp}）`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);

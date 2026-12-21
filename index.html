@@ -528,6 +528,12 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
 .bom-table td.num, .bom-table th.num { text-align: right; }
 .listener-subopts { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .listener-subopts label { font-size: var(--fs-xs); color: var(--text-dim); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; min-width: 0; font-weight: 500; }
+.style-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 10px;
+  border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--panel2)), var(--panel2)); }
+.style-bar .style-label { font-size: var(--fs-xs); font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+.style-bar select { min-width: 210px; max-width: 310px; flex: 1; font-size: var(--fs-xs); }
+.style-bar button { padding: 4px 10px; font-size: var(--fs-xs); }
 
 /* 2D / 3D 预览工作台 */
 .preview-tabs { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
@@ -687,7 +693,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
           <span class="hero-cap" data-i18n="cap.sound">🎵 音色包 & 3D 听感</span>
         </div>
       </div>
-      <input type="file" id="fileInput" accept=".nbs,.nbsproj" hidden>
+      <input type="file" id="fileInput" accept=".nbs,.nbsproj,.json" hidden>
       <div id="dropEcho" class="drop-echo" hidden></div>
     </div>
   </section>
@@ -920,6 +926,17 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
       <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
     </div>
     <div class="sec-body">
+    <div class="style-bar" id="styleTemplateBar">
+      <span class="style-label"><span data-i18n="lbl.styleTitle">🎭 演出风格模板</span><span class="info-tip" tabindex="0" data-i18n-tip="tip.styleBar" title="一键套用整套 end_rod 粒子美学（触发 / 连线 / 背景 / 消失型 / 动态光源 / 场景转场），并可将你调好的整套风格保存或导出为 .nbsstyle.json 复用在任意曲目上。">?</span></span>
+      <select id="styleTemplateSel" aria-label="Style Template"></select>
+      <button id="styleApplyBtn" type="button" class="primary" data-i18n="btn.styleApply" data-i18n-title="tip.styleApply" title="将所选整套风格一键应用到当前曲目（可用 Ctrl+Z 撤销）">✨ 套用风格</button>
+      <button id="styleAutoColorBtn" type="button" class="ghost" data-i18n="btn.styleAutoColor" data-i18n-title="tip.styleAutoColor" title="按每条参考车道的主导乐器自动填入和谐的 end_rod 配色（暖金 / 琥珀 / 月蓝 / 玫粉 / 薄荷）">🎨 按乐器配色</button>
+      <button id="styleSaveBtn" type="button" class="ghost" data-i18n="btn.styleSave" data-i18n-title="tip.styleSave" title="把当前粒子模板、光源、监听与场景风格保存到浏览器预设库">💾 保存</button>
+      <button id="styleExportBtn" type="button" class="ghost" data-i18n="btn.styleExport" data-i18n-title="tip.styleExport" title="导出当前整套风格为 .nbsstyle.json 文件（可分享或跨设备导入）">⬇ 导出风格</button>
+      <button id="styleImportBtn" type="button" class="ghost" data-i18n="btn.styleImport" data-i18n-title="tip.styleImport" title="导入 .nbsstyle.json 风格预设文件并加入预设库（也可直接拖入页面顶部导入区）">📥 导入风格</button>
+      <input type="file" id="styleImportInput" accept=".json,.nbsstyle.json" hidden>
+      <button id="styleDelBtn" type="button" class="ghost" data-i18n-title="tip.styleDel" title="删除选中的自定义风格预设（内置预设不可删）">✕</button>
+    </div>
     <div class="toolbar" style="margin-bottom:8px">
       <button id="addFireflyLaneBtn" type="button" data-i18n="btn.addFirefly" data-i18n-title="tip.addFirefly" title="一键新建静音参考车道并填入「路线萤火虫（暖金）」背景型粒子模板，沿玩家行进路径周期生成随机漂浮萤火虫">✨ 路线萤火虫背景层</button>
       <button id="assignBgByLayerBtn" type="button" class="ghost" data-i18n="btn.assignBg" data-i18n-title="tip.assignBg" title="为每条参考车道自动匹配不同的内置背景粒子模板（萤火虫 / 飘雪 / 星尘 / 余烬等）">🎨 差异化背景模板</button>
@@ -1235,6 +1252,14 @@ const I18N = {
     'tip.refLaneSec': '勾选音轨池的「节奏参考」自动并入，或直接拖入卡片。参考车道纯虚拟、不生成方块、不参与碰撞校验。\n可在下方画布拖拽独立式（MIDI式）粒子中心基准；绑定式（单线式）粒子锚点请在上方布局窗口拖拽。',
     'btn.addRefLane': '＋ 新增参考车道', 'lbl.refLayout': '参考车道中心布局（Y-Z）',
     'sec.sfx.h': '粒子特效与场景', 'sec.sfx.sub': 'AnotherColorBlock 粒子 · 场景转场',
+    'lbl.styleTitle': '🎭 演出风格模板',
+    'tip.styleBar': '一键套用整套 end_rod 粒子美学（触发 / 连线 / 背景 / 消失型 / 动态光源 / 场景转场），并可将你调好的整套风格保存或导出为 .nbsstyle.json 复用在任意曲目上。',
+    'btn.styleApply': '✨ 套用风格', 'tip.styleApply': '将所选整套风格一键应用到当前曲目（可用 Ctrl+Z 撤销）',
+    'btn.styleAutoColor': '🎨 按乐器配色', 'tip.styleAutoColor': '按每条参考车道的主导乐器自动填入和谐的 end_rod 配色（暖金 / 琥珀 / 月蓝 / 玫粉 / 薄荷）',
+    'btn.styleSave': '💾 保存', 'tip.styleSave': '把当前粒子模板、光源、监听与场景风格保存到浏览器预设库',
+    'btn.styleExport': '⬇ 导出风格', 'tip.styleExport': '导出当前整套风格为 .nbsstyle.json 文件（可分享或跨设备导入）',
+    'btn.styleImport': '📥 导入风格', 'tip.styleImport': '导入 .nbsstyle.json 风格预设文件并加入预设库（也可直接拖入页面顶部导入区）',
+    'tip.styleDel': '删除选中的自定义风格预设（内置预设不可删）',
     'tip.sfxSec': '粒子特效依赖 AnotherColorBlock（particleex 分支维护版，支持 Fabric / NeoForge 1.14.4–26.3，多人游戏需双端安装）。\n场景变化（时间 / 天气 / 效果）为纯原版命令，无需任何模组。',
     'btn.addFirefly': '✨ 路线萤火虫背景层', 'tip.addFirefly': '一键新建静音参考车道并填入「路线萤火虫（暖金）」背景型粒子模板，沿玩家行进路径周期生成随机漂浮萤火虫',
     'btn.assignBg': '🎨 差异化背景模板', 'tip.assignBg': '为每条参考车道自动匹配不同的内置背景粒子模板（萤火虫 / 飘雪 / 星尘 / 余烬等）',
@@ -1349,6 +1374,14 @@ const I18N = {
     'tip.refLaneSec': 'Check "Ref" in Track Pool or drag tracks here. Reference lanes place zero blocks and ignore collisions.\nDrag Independent (MIDI) centers below; drag Bound centers in the main layout canvas above.',
     'btn.addRefLane': '+ Add Ref Lane', 'lbl.refLayout': 'Reference Center Layout (Y-Z)',
     'sec.sfx.h': 'Particle FX & Scene Events', 'sec.sfx.sub': 'AnotherColorBlock FX · Scene Cues',
+    'lbl.styleTitle': '🎭 Show Style Templates',
+    'tip.styleBar': 'Apply a complete end_rod aesthetic (trigger, connect, background, vanish, dynamic lights & scene cues) in 1 click, or save/export/import your own reusable .nbsstyle.json preset.',
+    'btn.styleApply': '✨ Apply Style', 'tip.styleApply': 'Apply the selected show style to the current song (Ctrl+Z to undo)',
+    'btn.styleAutoColor': '🎨 Auto-Color', 'tip.styleAutoColor': 'Color each reference lane from its dominant instrument (Gold / Amber / Moon Blue / Rose / Mint)',
+    'btn.styleSave': '💾 Save', 'tip.styleSave': 'Save current particle, light, listener & scene setup to your browser library',
+    'btn.styleExport': '⬇ Export Style', 'tip.styleExport': 'Export current full style as a portable .nbsstyle.json preset file',
+    'btn.styleImport': '📥 Import Style', 'tip.styleImport': 'Import a .nbsstyle.json style preset (or drag-and-drop it onto the import area)',
+    'tip.styleDel': 'Delete selected custom style preset (built-ins are protected)',
     'tip.sfxSec': 'Particle FX require the AnotherColorBlock mod (maintained particleex fork for Fabric/NeoForge 1.14.4–26.3, server+client).\nScene cues (time/weather/effects) are 100% vanilla commands.',
     'btn.addFirefly': '✨ Add Firefly Path Layer', 'tip.addFirefly': 'Creates a silent reference lane preloaded with drifting warm-gold fireflies along the listener path.',
     'btn.assignBg': '🎨 Assign Varied BG Presets', 'tip.assignBg': 'Assigns distinct built-in background particle templates across your reference lanes.',
@@ -1448,6 +1481,7 @@ function applyLang(lang, persist = false) {
       if (typeof renderLaneSection === 'function') renderLaneSection();
       if (typeof renderRefLaneSection === 'function') renderRefLaneSection();
       if (typeof renderSfxEffectList === 'function') renderSfxEffectList();
+      if (typeof renderStyleTemplateBar === 'function') renderStyleTemplateBar();
       if (typeof renderSceneEvents === 'function') renderSceneEvents();
       if (typeof renderLyricSection === 'function') renderLyricSection();
       if (AppState.result) {
@@ -1801,7 +1835,63 @@ const SFX_BG_PRESETS = [
     build: (dy = 2, dz = 0) =>
       `particleex normal minecraft:glow ~16 ~${dy} ~${dz} 0.95 0.72 0.96 1 0 0.01 0 20 5 10 40 140 "vx,vy,vz=sin(t*0.1+dy)*0.018,0.012,cos(t*0.1+dx)*0.018" 1.0 null`,
   },
+  {
+    id: 'beat_gate',
+    name: '🚪 节拍光门（end_rod·推荐）',
+    desc: '每小节在前方 16 格竖起半径 3 的 YZ 光环并轻柔外扩，矿车穿门律动感极强',
+    build: (dy = 2, dz = 0) =>
+      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy - 0.4)} ~${dz} 1 0.95 0.89 1 0 0 0 0 6.2832 'x,y,z=0,3*sin(t),3*cos(t)' 0.21 40 'vy,vz=y*0.02,z*0.02' 1 null`,
+  },
+  {
+    id: 'starfield',
+    name: '🌌 星河闪烁（end_rod）',
+    desc: '头顶大范围稀疏冷白星点错相微闪，适合前奏 / 间奏 / 尾声',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:end_rod ~16 ~${sfxNum(dy + 5)} ~${dz} 0.85 0.9 1 1 0 0 0 12 2 8 10 160 'vy=0.002;alpha=0.5+0.5*sin(age*0.4+dx*7)' 1 null`,
+  },
+  {
+    id: 'aurora_curtain',
+    name: '🟢 极光光帘（end_rod·薄荷）',
+    desc: '在路线侧方 6 格立起起伏的薄荷绿光帘，适合副歌铺底',
+    build: (dy = 2, dz = 0) =>
+      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy + 1)} ~${sfxNum(dz + 6)} 0.55 1 0.78 1 0 0 0 0 24 'x,y,z=t,0.6*sin(t*0.5),0.8*sin(t*0.3)' 0.3 140 'vy=0.01*sin(age*0.1+x)' 1 null`,
+  },
 ];
+
+// 按乐器家族配色表（end_rod 审美配色方案：同屏克制、低饱和高辨识度；打击乐不配触发粒子）
+const INSTRUMENT_PARTICLE_COLORS = [
+  { role: 'melody',     color: '1 0.82 0.45 1',  nameZh: '暖金', nameEn: 'Warm Gold' },   // 0 Harp
+  { role: 'bass',       color: '1 0.6 0.3 1',    nameZh: '琥珀', nameEn: 'Amber' },       // 1 Bass
+  { role: 'percussion', color: null,             nameZh: '无',   nameEn: 'None' },        // 2 Bass Drum
+  { role: 'percussion', color: null,             nameZh: '无',   nameEn: 'None' },        // 3 Snare
+  { role: 'percussion', color: null,             nameZh: '无',   nameEn: 'None' },        // 4 Hat/Click
+  { role: 'pluck',      color: '0.55 1 0.78 1',  nameZh: '薄荷', nameEn: 'Mint' },        // 5 Guitar
+  { role: 'lead',       color: '1 0.62 0.78 1',  nameZh: '玫粉', nameEn: 'Rose Pink' },   // 6 Flute
+  { role: 'chime',      color: '0.62 0.78 1 1',  nameZh: '月蓝', nameEn: 'Moon Blue' },   // 7 Bell
+  { role: 'chime',      color: '0.62 0.78 1 1',  nameZh: '月蓝', nameEn: 'Moon Blue' },   // 8 Chime
+  { role: 'chime',      color: '0.62 0.78 1 1',  nameZh: '月蓝', nameEn: 'Moon Blue' },   // 9 Xylophone
+  { role: 'chime',      color: '0.62 0.78 1 1',  nameZh: '月蓝', nameEn: 'Moon Blue' },   // 10 Iron Xylophone
+  { role: 'lead',       color: '1 0.62 0.78 1',  nameZh: '玫粉', nameEn: 'Rose Pink' },   // 11 Cow Bell
+  { role: 'bass',       color: '0.55 1 0.78 1',  nameZh: '薄荷', nameEn: 'Mint' },        // 12 Didgeridoo
+  { role: 'lead',       color: '0.62 0.78 1 1',  nameZh: '月蓝', nameEn: 'Moon Blue' },   // 13 Bit
+  { role: 'pluck',      color: '0.55 1 0.78 1',  nameZh: '薄荷', nameEn: 'Mint' },        // 14 Banjo
+  { role: 'melody',     color: '1 0.82 0.45 1',  nameZh: '暖金', nameEn: 'Warm Gold' },   // 15 Pling
+];
+function instrumentParticleSpec(instId) {
+  return INSTRUMENT_PARTICLE_COLORS[instId] || { role: 'default', color: '1 0.95 0.89 1', nameZh: '暖白', nameEn: 'Warm White' };
+}
+// 替换标准 particleex 尾参开头的 4 位 RGBA 颜色（rgbaparameter 无颜色头则原样返回）
+function replaceSfxCmdColor(head, tail, rgba) {
+  if (!rgba || typeof tail !== 'string') return tail;
+  if (typeof head === 'string' && /rgba/i.test(head)) return tail;
+  const toks = tail.trim().split(/\s+/);
+  if (toks.length < 4) return tail;
+  const nums = toks.slice(0, 4).map(Number);
+  if (!nums.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) return tail;
+  const colToks = String(rgba).trim().split(/\s+/);
+  if (colToks.length !== 4) return tail;
+  return [...colToks, ...toks.slice(4)].join(' ');
+}
 
 // ===== V4：曲目段落与能量自动分析（纯函数）=====
 function analyzeSongSections(song) {
@@ -2158,13 +2248,30 @@ const sfxPresetSave = (list) => {
   try { localStorage.setItem(SFX_PRESET_KEY, JSON.stringify(list || [])); } catch (e) { /* 存储满/隐私模式：忽略，下次 load 回退 */ }
 };
 const sfxPresetByName = (name) => sfxPresetLoad().find(p => p.name === name) || null;
-// 内置预设（2026-10-05）：用户内置命令改版（圆环）为默认模板后，旧默认（dis=1 平面螺旋「螺旋展开」）
-//   保留为可点选预设，随库渲染注入（不在库里的才补，库里有同名的以库为准；删除内置项后下次渲染自动补回）。
+// 内置触发型预设库（保留旧版「螺旋展开」+ 新增 5 种 end_rod 审美品种）
 const SFX_BUILTIN_PRESETS = (() => {
-  const cmd = "particleex polarparameter minecraft:end_rod ~ ~2 ~ 1 0.95 0.89 1 0 0 0 -10 10 'dis=1;s1=2*t;s2=0' 0.1 20 'i=0.1;(vx,vy,vz)=((i)*cos(s1),0,(i)*sin(s1))' 1.0 null";
-  const f = sfxNormParticleCmd(cmd);
-  return f ? [{ name: '螺旋展开', params: f }] : [];
+  const defs = [
+    ['螺旋展开', "particleex polarparameter minecraft:end_rod ~ ~2 ~ 1 0.95 0.89 1 0 0 0 -10 10 'dis=1;s1=2*t;s2=0' 0.1 20 'i=0.1;(vx,vy,vz)=((i)*cos(s1),0,(i)*sin(s1))' 1.0 null"],
+    ['星芒Sparkle', "particleex conditional minecraft:end_rod ~ ~2 ~ 1 0.97 0.86 1 0 0 0 0 0.6 0.6 'abs(y*z)<0.004' 0.04 16 'vy,vz=y*0.06,z*0.06;alpha=1-age/16' 1 null"],
+    ['涟漪Ripple', "particleex polarparameter minecraft:end_rod ~ ~2 ~ 1 0.6 0.3 1 0 0 0 0 6.2832 'dis=0.3;s1=t;s2=0' 0.157 24 '(vx,vy,vz)=(0.18*exp(0-(t+0.5)/6)*cos(s1),0,0.18*exp(0-(t+0.5)/6)*sin(s1))' 1 null"],
+    ['升腾萤火Mote', "particleex normal minecraft:end_rod ~ ~2 ~ 1 0.82 0.45 1 0 0.02 0 0.15 0.1 0.15 6 30 'vx,vz=sin(age*0.3+dx*9)*0.01,cos(age*0.3+dz*9)*0.01' 1 null"],
+    ['绽放Bloom', "particleex parameter minecraft:end_rod ~ ~2 ~ 1 0.62 0.78 1 0 0 0 0 3.1416 'x,y,z=0,0.6*cos(3*t)*sin(t),0.6*cos(3*t)*cos(t)' 0.05 20 'vy,vz=y*0.05,z*0.05' 1 null"],
+    ['流星Comet', "particleex rgbaparameter minecraft:end_rod ~ ~2 ~ 0 0 0 0 1 'x,y,z,cr,cg,cb=0-t*0.8,t*0.3,0,1,1-t*0.3,1-t*0.6' 0.08 14 'vx=0.2*exp(0-age/4)' 1 null"],
+  ];
+  const out = [];
+  for (const [name, cmd] of defs) {
+    const f = sfxNormParticleCmd(cmd);
+    if (f) out.push({ name, params: f });
+  }
+  return out;
 })();
+
+// 连接型审美预设（一键回填颜色 / 寿命 / 直线或弧线）
+const SFX_CONNECT_PRESETS = [
+  { id: 'silk',       name: '丝线（暖白默认）', nameEn: 'Silk (Warm White)', params: { particle: 'minecraft:end_rod', color: '1 0.95 0.89 1', m: 10, alpha: 0, style: 'line', lift: 0.15, p: 1.4 } },
+  { id: 'moonlight',  name: '月光弦（月蓝柔弧）', nameEn: 'Moonlight Arc (Blue)', params: { particle: 'minecraft:end_rod', color: '0.62 0.78 1 1', m: 16, alpha: 0, style: 'arc', lift: 0.08, p: 1.0 } },
+  { id: 'golden_arc', name: '金色抛物（暖金大弧）', nameEn: 'Golden Arc (High Lift)', params: { particle: 'minecraft:end_rod', color: '1 0.82 0.45 1', m: 6, alpha: 0, style: 'arc', lift: 0.3, p: 1.8 } },
+];
 
 // ===== ⑩ 粒子歌词（2026-10-06 用户定：LRC/纯文本导入 → 逐句 particleex image 粒子显示）=====
 // NBS 无歌词字段（实测）→ 歌词外部输入。解析纯函数 lyricParse：
@@ -2587,22 +2694,42 @@ const SFX_VANISH_PROTO = [
 //   并入专用保险组 `nbs2sfx_vanish_<t>`（组位按 | 分拆注册/移除，模组 GroupUtil 源码实锤）——
 //   演奏 tick t 的 function 发 `particleex group remove nbs2sfx_vanish_<t>` 兜底清除：age 正常时
 //   粒子已自灭（no-op），异常残留时保险生效；用户组与保险组并存不冲突
+const SFX_VANISH_PROTOS = [
+  { id: 'cube',   name: '#Cube 立方体（默认）', nameEn: '#Cube Frame (Default)' },
+  { id: 'ring',   name: '收拢光环（蓄力→释放）', nameEn: 'Converging Ring' },
+  { id: 'meteor', name: '坠星（上方 6 格落点）', nameEn: 'Falling Star (6b drop)' },
+];
 const sfxVanishCmd = (dx, dy, dz, N, v, t) => {
   const p = (v && v.particle) ? v.particle : SFX_VANISH_DEFAULTS.particle;
   const color = (v && v.color) ? v.color : SFX_VANISH_DEFAULTS.color;
+  const proto = (v && (v.proto === 'ring' || v.proto === 'meteor')) ? v.proto : 'cube';
+  const grp = (t !== undefined)
+    ? ((v && v.group) ? `${v.group}|nbs2sfx_vanish_${t}` : `nbs2sfx_vanish_${t}`)
+    : ((v && v.group) ? v.group : 'null');
+  if (proto === 'ring') {
+    const spd = sfxNum(1.5 / Math.max(1, N));
+    return [
+      'particleex polarparameter', p, `~${dx}`, `~${dy}`, `~${dz}`,
+      color, '0 0 0', '0', '6.2832', "'dis=1.5;s1=t;s2=0'",
+      '0.2094', String(N), `'(vx,vy,vz)=(0-${spd}*cos(s1),0,0-${spd}*sin(s1))'`, '1', grp,
+    ].join(' ');
+  }
+  if (proto === 'meteor') {
+    const vy = sfxNum(6 / Math.max(1, N));
+    return [
+      'particleex normal', p, `~${dx}`, `~${sfxNum(dy + 6)}`, `~${dz}`,
+      color, '0 0 0', '0.05 0.05 0.05', '3', String(N),
+      `'vy=0-${vy}'`, '1', grp,
+    ].join(' ');
+  }
   const a = SFX_VANISH_PROTO.slice();
   a[1] = p; a[2] = `~${dx}`; a[3] = `~${dy}`; a[4] = `~${dz}`;
   a[5] = color; a[10] = String(N);   // age 字段（原型第 11 元素 '20'），寿命 = 实际 N
-  if (t !== undefined) {
-    const ins = `nbs2sfx_vanish_${t}`;
-    a[13] = (v && v.group) ? `${v.group}|${ins}` : ins;
-  } else {
-    a[13] = (v && v.group) ? v.group : 'null';   // 组位（2026-09-10 开放为车道级可选组名）
-  }
+  a[13] = grp;
   return a.join(' ');
 };
-// 归一化车道级消失型模板：3 字段全合法才返回完整对象，否则 undefined（= 缺省默认）。
-//   可选 group（粒子组名，单 token）：合法 3 字段基础上附加；空/多 token/非字符串 → 忽略（不存）。
+// 归一化车道级消失型模板：3 基础字段全合法才返回完整对象，否则 undefined（= 缺省默认）。
+//   可选 group（粒子组名，单 token）与 proto（'ring' | 'meteor'；'cube' 缺省不写以保持旧存档兼容）。
 function normVanishParams(p) {
   if (!p || typeof p !== 'object') return undefined;
   const parts = String(p.color || '').split(/\s+/).filter(Boolean);
@@ -2611,6 +2738,7 @@ function normVanishParams(p) {
     || parts.length !== 4 || !c.every(x => Number.isFinite(x) && x >= 0 && x <= 1)
     || !Number.isInteger(p.ahead) || p.ahead < 0) return undefined;
   const out = { particle: p.particle.trim(), color: c.join(' '), ahead: p.ahead };
+  if (p.proto === 'ring' || p.proto === 'meteor') out.proto = p.proto;
   if (p.group !== undefined) {
     const g = typeof p.group === 'string' ? p.group.trim() : '';
     if (g === '') return out;
@@ -6835,6 +6963,34 @@ function renderSfxLaneParams(lane, li) {
   tip2.textContent = '仅影响本车道成员：相邻演奏 tick A→B 画一条线段，笔尖恰在 B 的触发 tick 抵达 B。风格：直线 = 笔尖与链同速；弧线 = 抛物线拱 + 近 B 端减速。此处调视觉：粒子、颜色（R G B A 四值 0~1）、m 寿命（≥ 2Δt = 整线停留再消融，< 2Δt = 彗星尾）、漂移 α（0 = 静止）、组名（可选，留空 = null）。弧线参数：弧高比 lift（0 = 退化为直线）、阻力指数 p（越大近 B 端越慢）——仅弧线风格生效。任一项留空 → 回默认。';
   box.appendChild(tip2);
   const conn = normConnectParams(lane.sfxParams ? lane.sfxParams.connect : null) || SFX_CONNECT_DEFAULTS;
+  const rowConnPreset = document.createElement('div');
+  rowConnPreset.className = 'sfx-pf-preset';
+  const lbCp = document.createElement('label');
+  lbCp.textContent = getLang() === 'en' ? 'Connect Preset' : '连线审美预设';
+  const selCp = document.createElement('select');
+  selCp.className = 'sfx-connect-preset';
+  const optCp0 = document.createElement('option');
+  optCp0.value = '';
+  optCp0.textContent = getLang() === 'en' ? 'Choose connect preset…' : '一键套用连接型预设…';
+  selCp.appendChild(optCp0);
+  for (const cp of SFX_CONNECT_PRESETS) {
+    const o = document.createElement('option');
+    o.value = cp.id;
+    o.textContent = getLang() === 'en' ? cp.nameEn : cp.name;
+    selCp.appendChild(o);
+  }
+  selCp.addEventListener('change', () => {
+    const cp = SFX_CONNECT_PRESETS.find(x => x.id === selCp.value);
+    if (!cp) return;
+    const base = (lane.sfxParams && typeof lane.sfxParams === 'object') ? { ...lane.sfxParams } : {};
+    if (cp.id === 'silk') delete base.connect;
+    else base.connect = { ...cp.params };
+    lane.sfxParams = Object.keys(base).length > 0 ? base : undefined;
+    scheduleStateSave();
+    renderSfxEffectLanes();
+  });
+  rowConnPreset.appendChild(lbCp); rowConnPreset.appendChild(selCp);
+  box.appendChild(rowConnPreset);
   const rowConn = document.createElement('div');
   rowConn.className = 'sfx-pf-coord';
   // 风格行（2026-09-28）：直线 / 弧线（抛物线拱 + 轻阻力）；弧线态显示 lift/p 两输入
@@ -6953,6 +7109,20 @@ function renderSfxLaneParams(lane, li) {
   const vanish = normVanishParams(lane.sfxParams ? lane.sfxParams.vanish : null) || SFX_VANISH_DEFAULTS;
   const rowVanish = document.createElement('div');
   rowVanish.className = 'sfx-pf-coord';
+  const lbVp = document.createElement('label');
+  lbVp.textContent = getLang() === 'en' ? 'Prototype' : '原型';
+  const selVp = document.createElement('select');
+  selVp.className = 'sfx-vanish-proto';
+  selVp.title = getLang() === 'en' ? 'Vanish shape prototype: #Cube, Converging Ring, or Falling Star' : '消失型几何原型：#Cube 立方体 / 收拢光环（蓄力→释放）/ 坠星';
+  SFX_VANISH_PROTOS.forEach(pr => {
+    const o = document.createElement('option');
+    o.value = pr.id;
+    o.textContent = getLang() === 'en' ? pr.nameEn : pr.name;
+    selVp.appendChild(o);
+  });
+  selVp.value = vanish.proto || 'cube';
+  selVp.addEventListener('change', (e) => onSfxVanishEdit(li, 'proto', e.target.value));
+  rowVanish.appendChild(lbVp); rowVanish.appendChild(selVp);
   [['particle', '粒子', vanish.particle, '如 minecraft:end_rod / minecraft:heart'],
    ['color', '颜色 R G B A', vanish.color, '4 个 0~1 小数，如 1 0.95 0.89 1'],
    ['ahead', '提前量 N (tick)', String(vanish.ahead), '提前出现的 tick 数，默认 500；寿命自动 = N'],
@@ -7020,7 +7190,9 @@ function onSfxPresetSelect(li, name) {
   if (!lane || !name) return;
   const pr = sfxPresetByName(name) || SFX_BUILTIN_PRESETS.find(p => p.name === name);
   if (!pr) return;
-  const out = { ...pr.params };
+  const base = (lane.sfxParams && typeof lane.sfxParams === 'object') ? { ...lane.sfxParams } : {};
+  delete base.group;
+  const out = { ...base, ...pr.params };
   if (typeof out.group !== 'string' || out.group === '') delete out.group;
   lane.sfxParams = out;
   scheduleStateSave();
@@ -7092,10 +7264,12 @@ function onSfxVanishEdit(li, k, v) {
   const val = (k === 'ahead') ? (cur === '' ? cur : Number(cur)) : cur;
   const p = { ...src, [k]: val };
   if (k === 'group' && cur === '') delete p.group;
+  if (k === 'proto' && (cur === '' || cur === 'cube')) delete p.proto;
   const van = normVanishParams(p) || SFX_VANISH_DEFAULTS;
   const base = (lane.sfxParams && typeof lane.sfxParams === 'object') ? { ...lane.sfxParams } : {};
-  // 默认判定：3 基础字段全 = 默认 且 group 未填 → 不存键（载荷保持旧形状）
+  // 默认判定：3 基础字段全 = 默认 且 group/proto 未填 → 不存键（载荷保持旧形状）
   const cmpV = { particle: van.particle, color: van.color, ahead: van.ahead };
+  if (typeof van.proto === 'string') cmpV.proto = van.proto;
   if (typeof van.group === 'string') cmpV.group = van.group;
   const isDefault = JSON.stringify(cmpV) === JSON.stringify(SFX_VANISH_DEFAULTS);
   if (isDefault) delete base.vanish; else base.vanish = van;
@@ -10150,7 +10324,14 @@ window.__NBS2SCHEMATIC = {
   sfxNormSoundId, sfxPlaysoundCmd,
   LISTENER_TAG, LISTENER_ANCHOR_TAG, LISTENER_BUTTON_STATE, LISTENER_FOLLOW_CB_STATE, LISTENER_VEHICLES, buildListenerFunctions, buildUtilityFunctions,
   I18N, getLang, t, applyLang, INSTRUMENT_NAMES_EN,
-  SFX_BG_PRESETS, analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
+  SFX_BG_PRESETS, INSTRUMENT_PARTICLE_COLORS, instrumentParticleSpec, replaceSfxCmdColor, SFX_CONNECT_PRESETS, SFX_VANISH_PROTOS,
+  get STYLE_TEMPLATE_FORMAT() { return STYLE_TEMPLATE_FORMAT; },
+  get STYLE_TEMPLATE_VERSION() { return STYLE_TEMPLATE_VERSION; },
+  get STYLE_TEMPLATE_KEY() { return STYLE_TEMPLATE_KEY; },
+  get BUILTIN_STYLE_TEMPLATES() { return BUILTIN_STYLE_TEMPLATES; },
+  validateStyleTemplate, styleTemplatesLoad, styleTemplatesSave, getAllStyleTemplates, findStyleTemplate,
+  captureStyleTemplate, applyStyleTemplate, autoColorRefLanesByInstrument, importStyleTemplateText,
+  analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
   SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
   NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap,
   readZipAsync, patchZipEntries, buildReplayModTimeline, buildShowBundleZip,
@@ -10189,7 +10370,9 @@ async function generate() {
   clearError();
   const song = AppState.song;
   const lanes = AppState.lanes.filter(l => l.tracks.length > 0);
-  const refLanes = AppState.refLanes.filter(l => l.tracks.length > 0);
+  const refLanes = AppState.refLanes.filter(l => l.tracks.length > 0
+    || (l.sfxParams && typeof l.sfxParams.background === 'string' && l.sfxParams.background.trim() !== ''
+      && (!Array.isArray(l.effects) || l.effects.includes('background'))));
   if (lanes.length === 0 && refLanes.length === 0) { showError('没有可生成的车道（请先勾选音轨分配车道，或勾选「节奏参考」分配参考车道）'); return; }
   const { warnings, errors } = layoutEditor ? layoutEditor.validate() : { warnings: [], errors: [] };
   if (errors.length > 0) { showError('布局错误：' + errors.join('；')); return; }
@@ -10358,7 +10541,8 @@ async function generate() {
     setStage('数据包打包中…', 90, 100, 0);
     const noteLightOn = !!(AppState.settings && AppState.settings.noteLight && AppState.settings.noteLight.enabled);
     const sceneEvtOn = !!(AppState.settings && Array.isArray(AppState.settings.sceneEvents) && AppState.settings.sceneEvents.length > 0);
-    if (AppState.refLayers.size > 0 || lyricPng.lyricPngs.size > 0 || listenerOn || noteLightOn || sceneEvtOn) {
+    const hasSfxTicks = !!(result.sfxTickList && result.sfxTickList.length > 0);
+    if (AppState.refLayers.size > 0 || hasSfxTicks || lyricPng.lyricPngs.size > 0 || listenerOn || noteLightOn || sceneEvtOn) {
       const extraDp = {
         includeUtility: true,
         tempo: song.tempo,
@@ -11047,6 +11231,545 @@ function assignBgPresetsByLayer() {
   renderRefLaneSection();
   scheduleStateSave();
 }
+
+// ===== 整套演出风格模板系统（.nbsstyle.json：内置 end_rod 审美模板 + 保存 / 导出 / 导入 / 一键套用）=====
+const STYLE_TEMPLATE_FORMAT = 'nbs2schematic-style';
+const STYLE_TEMPLATE_VERSION = 1;
+const STYLE_TEMPLATE_KEY = 'nbs2schematic:styletemplates';
+
+const BUILTIN_STYLE_TEMPLATES = [
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_starlight_show',
+    builtin: true,
+    name: '✨ 星夜极光 · end_rod 旗舰演出',
+    nameEn: '✨ Starlight Aurora · end_rod Flagship',
+    desc: 'end_rod 分层美学：旋律绽放+月光弦+收拢光环、低音涟漪、高音星芒、小节节拍光门+路线萤火虫+星河、动态光源与自动日落→午夜→黎明转场',
+    descEn: 'Layered end_rod aesthetic: melody bloom + moonlight arcs + converging ring, bass ripples, chime sparkles, beat gate + fireflies + starfield, dynamic lights & sunset→midnight→sunrise cues.',
+    sfxPitchStep: 1,
+    autoColorByInstrument: true,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '绽放Bloom',     connect: 'moonlight',  vanish: { proto: 'ring', ahead: 30 }, effects: ['trigger', 'connect', 'vanish'] },
+      bass:    { trigger: '涟漪Ripple',    connect: 'silk',       effects: ['trigger'] },
+      chime:   { trigger: '星芒Sparkle',   connect: 'golden_arc', effects: ['trigger', 'connect'] },
+      lead:    { trigger: '升腾萤火Mote',  connect: 'moonlight',  effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '流星Comet',     connect: 'silk',       effects: ['trigger', 'connect'] },
+      default: { trigger: '升腾萤火Mote',  connect: 'silk',       effects: ['trigger', 'connect'] },
+    },
+    backgroundLayers: [
+      { presetId: 'beat_gate', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'firefly_gold', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'starfield', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 14, duration: 4, placement: 'side' },
+    sceneRule: 'auto-sections',
+    sceneEvents: [],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'cinematic', interp: 'catmull-rom' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_moonlight_minimal',
+    builtin: true,
+    name: '🌙 静谧月光 · end_rod 轻量极简',
+    nameEn: '🌙 Quiet Moonlight · end_rod Minimal',
+    desc: '低粒子预算克制美学：升腾萤火 + 月光弦柔弧 + 头顶星河闪烁，适合抒情钢琴曲或低配设备',
+    descEn: 'Low-particle minimalist end_rod look: rising motes + moonlight arcs + overhead starfield; ideal for piano ballads or low-end PCs.',
+    sfxPitchStep: 0.8,
+    autoColorByInstrument: true,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '升腾萤火Mote', connect: 'moonlight', effects: ['trigger', 'connect'] },
+      bass:    { trigger: '涟漪Ripple',   connect: 'silk',      effects: ['trigger'] },
+      chime:   { trigger: '星芒Sparkle',  connect: 'moonlight', effects: ['trigger'] },
+      lead:    { trigger: '升腾萤火Mote', connect: 'moonlight', effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '升腾萤火Mote', connect: 'silk',      effects: ['trigger'] },
+      default: { trigger: '升腾萤火Mote', connect: 'moonlight', effects: ['trigger'] },
+    },
+    backgroundLayers: [
+      { presetId: 'starfield', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 12, duration: 5, placement: 'side' },
+    sceneRule: 'auto-sections',
+    sceneEvents: [],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'follow', interp: 'catmull-rom' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 24, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_golden_stage',
+    builtin: true,
+    name: '🔥 炽金副歌 · end_rod 舞台爆发',
+    nameEn: '🔥 Golden Chorus · end_rod Stage Burst',
+    desc: '高能舞台观感：绽放+星芒+金色抛物弧线+收拢光环/坠星预告+节拍光门+极光光帘+满级动态光源',
+    descEn: 'High-energy stage show: Bloom + Sparkle + Golden Arcs + Converging Ring/Falling Star vanish + Beat Gate + Aurora Curtain + Level 15 lights.',
+    sfxPitchStep: 1.2,
+    autoColorByInstrument: true,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '绽放Bloom',    connect: 'golden_arc', vanish: { proto: 'ring', ahead: 26 },   effects: ['trigger', 'connect', 'vanish'] },
+      bass:    { trigger: '涟漪Ripple',   connect: 'silk',       effects: ['trigger'] },
+      chime:   { trigger: '星芒Sparkle',  connect: 'golden_arc', vanish: { proto: 'meteor', ahead: 24 }, effects: ['trigger', 'connect', 'vanish'] },
+      lead:    { trigger: '星芒Sparkle',  connect: 'moonlight',  effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '流星Comet',    connect: 'golden_arc', effects: ['trigger', 'connect'] },
+      default: { trigger: '绽放Bloom',    connect: 'golden_arc', effects: ['trigger', 'connect'] },
+    },
+    backgroundLayers: [
+      { presetId: 'beat_gate', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'aurora_curtain', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'firefly_gold', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 15, duration: 4, placement: 'side' },
+    sceneRule: 'auto-sections',
+    sceneEvents: [],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'cinematic', interp: 'cubic-spline' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+];
+
+function validateStyleTemplate(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.format !== STYLE_TEMPLATE_FORMAT) return null;
+  const ver = Number(raw.formatVersion);
+  if (!Number.isInteger(ver) || ver < 1 || ver > STYLE_TEMPLATE_VERSION) return null;
+  const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 60) : '';
+  if (!name) return null;
+  const id = (typeof raw.id === 'string' && /^[A-Za-z0-9_.\-]{1,64}$/.test(raw.id.trim()))
+    ? raw.id.trim()
+    : ('custom_' + sanitizeFilename(name).slice(0, 32) + '_' + Date.now().toString(36));
+  const out = {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id,
+    builtin: false,
+    name,
+    nameEn: typeof raw.nameEn === 'string' && raw.nameEn.trim() ? raw.nameEn.trim().slice(0, 60) : name,
+    desc: typeof raw.desc === 'string' ? raw.desc.trim().slice(0, 240) : '',
+    descEn: typeof raw.descEn === 'string' ? raw.descEn.trim().slice(0, 240) : '',
+    sfxPitchStep: (Number.isFinite(Number(raw.sfxPitchStep)) && Number(raw.sfxPitchStep) >= 0 && Number(raw.sfxPitchStep) <= 8)
+      ? Math.round(Number(raw.sfxPitchStep) * 1000) / 1000 : 1,
+    autoColorByInstrument: raw.autoColorByInstrument !== false,
+    skipPercussionTriggers: raw.skipPercussionTriggers !== false,
+    laneType: raw.laneType === 'bound' ? 'bound' : 'independent',
+    rolePresets: (raw.rolePresets && typeof raw.rolePresets === 'object' && !Array.isArray(raw.rolePresets))
+      ? JSON.parse(JSON.stringify(raw.rolePresets)) : null,
+    backgroundLayers: [],
+    customRefLaneTemplates: [],
+    noteLight: raw.noteLight ? normNoteLightSettings(raw.noteLight) : null,
+    sceneRule: (raw.sceneRule === 'auto-sections' || raw.sceneRule === 'custom' || raw.sceneRule === 'keep') ? raw.sceneRule : 'keep',
+    sceneEvents: [],
+    listener: null,
+    replay: null,
+    lyricStyle: null,
+  };
+  if (Array.isArray(raw.backgroundLayers)) {
+    for (const bg of raw.backgroundLayers) {
+      if (!bg || typeof bg !== 'object') continue;
+      const presetId = typeof bg.presetId === 'string' && SFX_BG_PRESETS.some(p => p.id === bg.presetId) ? bg.presetId : null;
+      const cmd = typeof bg.cmd === 'string' && bg.cmd.trim() ? bg.cmd.trim() : null;
+      if (!presetId && !cmd) continue;
+      out.backgroundLayers.push({
+        ...(presetId ? { presetId } : {}),
+        ...(cmd ? { cmd } : {}),
+        dyOffset: Number.isFinite(Number(bg.dyOffset)) ? Number(bg.dyOffset) : 0,
+        dzOffset: Number.isFinite(Number(bg.dzOffset)) ? Number(bg.dzOffset) : 0,
+      });
+    }
+  }
+  if (Array.isArray(raw.customRefLaneTemplates)) {
+    for (const lt of raw.customRefLaneTemplates) {
+      if (!lt || typeof lt !== 'object') continue;
+      const cleanEffects = Array.isArray(lt.effects)
+        ? lt.effects.filter(k => ['trigger', 'connect', 'background', 'vanish'].includes(k))
+        : undefined;
+      const sp = sfxParamsPayload({ sfxParams: lt.sfxParams });
+      out.customRefLaneTemplates.push({
+        type: lt.type === 'bound' ? 'bound' : 'independent',
+        ...(cleanEffects ? { effects: cleanEffects } : {}),
+        ...(sp ? { sfxParams: sp } : {}),
+      });
+    }
+  }
+  if (Array.isArray(raw.sceneEvents)) {
+    for (const ev of raw.sceneEvents) {
+      const n = normSceneEvent(ev);
+      if (n && sceneEventToCommand(n)) out.sceneEvents.push(n);
+    }
+  }
+  if (raw.listener && typeof raw.listener === 'object') {
+    const veh = LISTENER_VEHICLES[raw.listener.vehicle] ? raw.listener.vehicle : 'item_display';
+    out.listener = {
+      enabled: raw.listener.enabled !== false,
+      vehicle: veh,
+      bossbar: !!raw.listener.bossbar,
+      loop: !!raw.listener.loop,
+    };
+  }
+  if (raw.replay && typeof raw.replay === 'object') {
+    const pre = ['cinematic', 'follow', 'side_pan', 'overhead'].includes(raw.replay.preset) ? raw.replay.preset : 'cinematic';
+    const itp = ['catmull-rom', 'cubic-spline', 'linear'].includes(raw.replay.interp) ? raw.replay.interp : 'catmull-rom';
+    out.replay = { preset: pre, interp: itp };
+  }
+  if (raw.lyricStyle && typeof raw.lyricStyle === 'object') {
+    const ls = raw.lyricStyle;
+    out.lyricStyle = {
+      particle: typeof ls.particle === 'string' && ls.particle.trim() ? ls.particle.trim() : LYRIC_DEFAULTS.particle,
+      size: [16, 24, 32, 48, 64].includes(Number(ls.size)) ? Number(ls.size) : LYRIC_DEFAULTS.size,
+      gap: Number.isFinite(Number(ls.gap)) ? Math.max(0, Math.min(16, Math.round(Number(ls.gap)))) : LYRIC_DEFAULTS.gap,
+      maxChars: Number.isFinite(Number(ls.maxChars)) ? Math.max(1, Math.min(64, Math.round(Number(ls.maxChars)))) : LYRIC_DEFAULTS.maxChars,
+      rotate: [0, 90, 180, 270].includes(Number(ls.rotate)) ? Number(ls.rotate) : 0,
+      pitch: [0, 90, 180, 270].includes(Number(ls.pitch)) ? Number(ls.pitch) : 0,
+    };
+  }
+  return out;
+}
+
+function styleTemplatesLoad() {
+  let raw;
+  try { raw = localStorage.getItem(STYLE_TEMPLATE_KEY); } catch (e) { return []; }
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const item of arr) {
+      const v = validateStyleTemplate(item);
+      if (v && !out.some(x => x.id === v.id)) out.push(v);
+    }
+    return out;
+  } catch (e) { return []; }
+}
+function styleTemplatesSave(list) {
+  try { localStorage.setItem(STYLE_TEMPLATE_KEY, JSON.stringify(list || [])); } catch (e) {}
+}
+function getAllStyleTemplates() {
+  const custom = styleTemplatesLoad();
+  return [...BUILTIN_STYLE_TEMPLATES, ...custom];
+}
+function findStyleTemplate(id) {
+  return getAllStyleTemplates().find(x => x.id === id) || null;
+}
+
+function captureStyleTemplate(rawName, rawDesc = '') {
+  const name = String(rawName || '').trim().slice(0, 60) || ((AppState.song && AppState.song.songName) ? `${AppState.song.songName} 风格` : '自定义风格');
+  const desc = String(rawDesc || '').trim().slice(0, 240) || `从当前项目保存的整套演出风格模板（${new Date().toLocaleDateString()}）`;
+  const customRefLaneTemplates = [];
+  const backgroundLayers = [];
+  for (const lane of (AppState.refLanes || [])) {
+    const sp = sfxParamsPayload(lane);
+    if ((!lane.tracks || lane.tracks.length === 0) && sp && typeof sp.background === 'string' && sp.background.trim()) {
+      backgroundLayers.push({ cmd: sp.background.trim(), dyOffset: 0, dzOffset: 0 });
+    } else {
+      customRefLaneTemplates.push({
+        type: lane.type === 'bound' ? 'bound' : 'independent',
+        ...(Array.isArray(lane.effects) ? { effects: [...lane.effects] } : {}),
+        ...(sp ? { sfxParams: sp } : {}),
+      });
+    }
+  }
+  const st = AppState.settings || {};
+  const sceneEvs = Array.isArray(st.sceneEvents) ? st.sceneEvents.map(e => ({ ...e })) : [];
+  const lyr = st.lyric || LYRIC_DEFAULTS;
+  return validateStyleTemplate({
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'custom_' + sanitizeFilename(name).slice(0, 28) + '_' + Date.now().toString(36),
+    name,
+    nameEn: name,
+    desc,
+    descEn: desc,
+    sfxPitchStep: Number.isFinite(st.sfxPitchStep) ? st.sfxPitchStep : 1,
+    autoColorByInstrument: false,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: null,
+    backgroundLayers,
+    customRefLaneTemplates,
+    noteLight: normNoteLightSettings(st.noteLight),
+    sceneRule: sceneEvs.length > 0 ? 'custom' : 'keep',
+    sceneEvents: sceneEvs,
+    listener: st.listener ? { ...st.listener } : { enabled: true, vehicle: 'item_display', bossbar: false, loop: false },
+    replay: {
+      preset: ($('replayPresetSel') && $('replayPresetSel').value) || 'cinematic',
+      interp: ($('replayInterpSel') && $('replayInterpSel').value) || 'catmull-rom',
+    },
+    lyricStyle: {
+      particle: lyr.particle || LYRIC_DEFAULTS.particle,
+      size: lyr.size || LYRIC_DEFAULTS.size,
+      gap: lyr.gap != null ? lyr.gap : LYRIC_DEFAULTS.gap,
+      maxChars: lyr.maxChars || LYRIC_DEFAULTS.maxChars,
+      rotate: lyr.rotate || 0,
+      pitch: lyr.pitch || 0,
+    },
+  });
+}
+
+function buildRoleLaneSfxParams(roleSpec, rgbaColor) {
+  const out = {};
+  if (roleSpec && roleSpec.trigger) {
+    const trig = sfxPresetByName(roleSpec.trigger) || SFX_BUILTIN_PRESETS.find(p => p.name === roleSpec.trigger);
+    if (trig && trig.params) {
+      out.head = trig.params.head;
+      out.x = trig.params.x; out.y = trig.params.y; out.z = trig.params.z;
+      out.tail = rgbaColor ? replaceSfxCmdColor(trig.params.head, trig.params.tail, rgbaColor) : trig.params.tail;
+      if (trig.params.group) out.group = trig.params.group;
+    }
+  }
+  out.extra = ''; // 风格预设保持清爽，不叠加旧版默认立方体追加命令
+  if (roleSpec && roleSpec.connect) {
+    const cp = SFX_CONNECT_PRESETS.find(c => c.id === roleSpec.connect);
+    if (cp && cp.id !== 'silk') {
+      out.connect = { ...cp.params };
+    } else if (rgbaColor && roleSpec.connect === 'silk') {
+      out.connect = { ...SFX_CONNECT_DEFAULTS, color: rgbaColor };
+    }
+  }
+  if (roleSpec && roleSpec.vanish && typeof roleSpec.vanish === 'object') {
+    const vp = normVanishParams({
+      particle: 'minecraft:end_rod',
+      color: rgbaColor || SFX_VANISH_DEFAULTS.color,
+      ahead: Number.isInteger(roleSpec.vanish.ahead) ? roleSpec.vanish.ahead : 30,
+      proto: roleSpec.vanish.proto || 'ring',
+    });
+    if (vp) out.vanish = vp;
+  }
+  return out;
+}
+
+function autoColorRefLanesByInstrument() {
+  const song = AppState.song;
+  if (!song || !Array.isArray(AppState.refLanes) || AppState.refLanes.length === 0) return 0;
+  let tinted = 0;
+  for (const lane of AppState.refLanes) {
+    if (!lane.tracks || lane.tracks.length === 0) continue;
+    // 取该参考车道音符最多的音轨的主导乐器
+    let bestLayer = null, bestCnt = -1;
+    for (const ti of lane.tracks) {
+      const ly = song.layers[ti];
+      if (ly && ly.notes.size > bestCnt) { bestCnt = ly.notes.size; bestLayer = ly; }
+    }
+    if (!bestLayer || bestCnt <= 0) continue;
+    const spec = instrumentParticleSpec(dominantInstrument(bestLayer));
+    if (!spec || !spec.color) continue;
+    const sp = (lane.sfxParams && typeof lane.sfxParams === 'object') ? { ...lane.sfxParams } : { ...SFX_PARTICLE_FIELDS };
+    if (sp.head && sp.tail) sp.tail = replaceSfxCmdColor(sp.head, sp.tail, spec.color);
+    const conn = normConnectParams(sp.connect) || { ...SFX_CONNECT_DEFAULTS };
+    sp.connect = { ...conn, color: spec.color };
+    if (sp.vanish) {
+      const van = normVanishParams(sp.vanish);
+      if (van) sp.vanish = { ...van, color: spec.color };
+    }
+    lane.sfxParams = sp;
+    tinted++;
+  }
+  if (tinted > 0) {
+    renderSfxEffectLanes();
+    scheduleStateSave();
+  }
+  return tinted;
+}
+
+function applyStyleTemplate(tpl, song = AppState.song) {
+  if (!tpl || !song) return null;
+  if (typeof UndoManager !== 'undefined' && UndoManager) UndoManager.capture();
+  const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
+  const activeIndices = [];
+  song.layers.forEach((l, i) => {
+    if (l && l.notes.size > 0 && AppState.selectedLayers.has(i)) activeIndices.push(i);
+  });
+  if (activeIndices.length === 0) {
+    song.layers.forEach((l, i) => { if (l && l.notes.size > 0) activeIndices.push(i); });
+  }
+
+  // 1) 构建参考车道（按 rolePresets 智能分组，或复用保存的 customRefLaneTemplates）
+  const newRefLanes = [];
+  const newRefLayers = new Map();
+  const laneType = tpl.laneType === 'bound' ? 'bound' : 'independent';
+
+  if (tpl.rolePresets && typeof tpl.rolePresets === 'object' && (!tpl.customRefLaneTemplates || tpl.customRefLaneTemplates.length === 0)) {
+    const byRole = new Map();
+    for (const ti of activeIndices) {
+      const ly = song.layers[ti];
+      const inst = dominantInstrument(ly);
+      const spec = instrumentParticleSpec(inst);
+      if (tpl.skipPercussionTriggers && spec.role === 'percussion') continue;
+      const role = tpl.rolePresets[spec.role] ? spec.role : 'default';
+      if (!byRole.has(role)) byRole.set(role, { tracks: [], color: spec.color });
+      byRole.get(role).tracks.push(ti);
+    }
+    // 兜底：若整首曲子全是打击乐，仍保留最多 2 条参考轨
+    if (byRole.size === 0 && activeIndices.length > 0) {
+      byRole.set('default', { tracks: activeIndices.slice(0, 3), color: '1 0.95 0.89 1' });
+    }
+    for (const [role, grp] of byRole) {
+      const roleSpec = tpl.rolePresets[role] || tpl.rolePresets.default || {};
+      const color = tpl.autoColorByInstrument ? grp.color : null;
+      const packed = packLanesNoConflict(song, grp.tracks);
+      for (const trs of packed) {
+        for (const ti of trs) newRefLayers.set(ti, { type: laneType, sound: true });
+        newRefLanes.push({
+          tracks: trs,
+          type: laneType,
+          start: laneType === 'independent' ? { dz: 0, dy: 0 } : undefined,
+          effects: Array.isArray(roleSpec.effects) ? [...roleSpec.effects] : ['trigger', 'connect'],
+          sfxParams: buildRoleLaneSfxParams(roleSpec, color),
+        });
+      }
+    }
+  } else if (Array.isArray(tpl.customRefLaneTemplates) && tpl.customRefLaneTemplates.length > 0) {
+    // 将当前参考成员（若无则取活跃非打击乐音轨）均匀分配给保存的模板车道
+    let pool = [...AppState.refLayers.keys()].filter(i => song.layers[i] && song.layers[i].notes.size > 0);
+    if (pool.length === 0) {
+      pool = activeIndices.filter(i => !tpl.skipPercussionTriggers || instrumentParticleSpec(dominantInstrument(song.layers[i])).role !== 'percussion');
+    }
+    const nTpl = tpl.customRefLaneTemplates.length;
+    const buckets = Array.from({ length: nTpl }, () => []);
+    pool.forEach((ti, idx) => buckets[idx % nTpl].push(ti));
+    tpl.customRefLaneTemplates.forEach((lt, idx) => {
+      const trs = buckets[idx];
+      const tType = lt.type === 'bound' ? 'bound' : 'independent';
+      for (const ti of trs) newRefLayers.set(ti, { type: tType, sound: true });
+      newRefLanes.push({
+        tracks: trs,
+        type: tType,
+        start: tType === 'independent' ? { dz: 0, dy: 0 } : undefined,
+        ...(Array.isArray(lt.effects) ? { effects: [...lt.effects] } : {}),
+        ...(lt.sfxParams ? { sfxParams: JSON.parse(JSON.stringify(lt.sfxParams)) } : {}),
+      });
+    });
+  }
+
+  // 2) 添加背景氛围层（自动对齐玩家行进走廊）
+  let bgAdded = 0;
+  for (const bg of (tpl.backgroundLayers || [])) {
+    let cmd = bg.cmd || '';
+    if (!cmd && bg.presetId) {
+      const bp = SFX_BG_PRESETS.find(p => p.id === bg.presetId);
+      if (bp) cmd = bp.build(2 - (r0.dy || 0) + (bg.dyOffset || 0), -(r0.dz || 0) + (bg.dzOffset || 0));
+    }
+    if (!cmd) continue;
+    newRefLanes.push({
+      tracks: [],
+      type: 'independent',
+      start: { dz: 0, dy: 0 },
+      effects: ['background'],
+      sfxParams: { background: cmd },
+    });
+    bgAdded++;
+  }
+
+  if (newRefLanes.length > 0) {
+    AppState.refLayers = newRefLayers;
+    AppState.refLanes = newRefLanes;
+    AppState.sfxLanesOpen = new Set();
+    syncRefLaneStarts();
+  }
+
+  // 3) 套用全局视觉设置（pitchStep / noteLight / listener / replay / lyric / sceneEvents）
+  if (Number.isFinite(tpl.sfxPitchStep)) AppState.settings.sfxPitchStep = tpl.sfxPitchStep;
+  if (tpl.noteLight) AppState.settings.noteLight = normNoteLightSettings(tpl.noteLight);
+  if (tpl.listener) {
+    AppState.settings.listener = {
+      enabled: !!tpl.listener.enabled,
+      vehicle: LISTENER_VEHICLES[tpl.listener.vehicle] ? tpl.listener.vehicle : 'item_display',
+      bossbar: !!tpl.listener.bossbar,
+      loop: !!tpl.listener.loop,
+    };
+  }
+  if (tpl.replay) {
+    if ($('replayPresetSel')) $('replayPresetSel').value = tpl.replay.preset;
+    if ($('replayInterpSel')) $('replayInterpSel').value = tpl.replay.interp;
+  }
+  if (tpl.lyricStyle) {
+    const curLyr = AppState.settings.lyric || { ...LYRIC_DEFAULTS, pos: { ...LYRIC_DEFAULTS.pos } };
+    AppState.settings.lyric = normLyricSettings({ ...curLyr, ...tpl.lyricStyle });
+  }
+  if (tpl.sceneRule === 'auto-sections') {
+    const secInfo = analyzeSongSections(song);
+    const auto = [{ tick: 0, kind: 'time', value: 'sunset' }];
+    const firstChorus = secInfo.sections.find(s => s.kind === 'chorus');
+    if (firstChorus) {
+      if (firstChorus.startTick >= 15) auto.push({ tick: Math.max(0, firstChorus.startTick - 10), kind: 'effect', value: 'darkness:2' });
+      auto.push({ tick: firstChorus.startTick, kind: 'time', value: 'midnight' });
+    }
+    const outro = [...secInfo.sections].reverse().find(s => s.kind === 'outro');
+    if (outro && outro.startTick > 0) auto.push({ tick: outro.startTick, kind: 'time', value: 'sunrise' });
+    AppState.settings.sceneEvents = auto;
+  } else if (tpl.sceneRule === 'custom') {
+    AppState.settings.sceneEvents = (tpl.sceneEvents || []).map(e => ({ ...e }));
+  }
+
+  renderLayerList();
+  renderSettings();
+  renderRefLaneSection();
+  renderSceneEvents();
+  renderLyricSection();
+  scheduleStateSave();
+  return {
+    refLanes: AppState.refLanes.length,
+    bgLanes: bgAdded,
+    sceneEvents: (AppState.settings.sceneEvents || []).length,
+  };
+}
+
+function renderStyleTemplateBar(selectId = null) {
+  const sel = $('styleTemplateSel');
+  if (!sel || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+  const prev = selectId || sel.value;
+  const isEn = getLang() === 'en';
+  const all = getAllStyleTemplates();
+  sel.innerHTML = '';
+  for (const tpl of all) {
+    const o = document.createElement('option');
+    o.value = tpl.id;
+    o.textContent = (isEn ? (tpl.nameEn || tpl.name) : tpl.name) + (tpl.builtin ? (isEn ? ' (Built-in)' : '（内置）') : '');
+    o.title = isEn ? (tpl.descEn || tpl.desc || '') : (tpl.desc || '');
+    sel.appendChild(o);
+  }
+  if (prev && all.some(x => x.id === prev)) sel.value = prev;
+  else if (all.length > 0) sel.value = all[0].id;
+}
+
+function exportStyleTemplateJson(tpl) {
+  if (!tpl) return;
+  const clean = { ...tpl };
+  delete clean.builtin;
+  const text = JSON.stringify(clean, null, 2);
+  const bytes = new TextEncoder().encode(text);
+  triggerBlobDownload(bytes, `${sanitizeFilename(clean.name || 'show_style')}.nbsstyle.json`, 'application/json;charset=utf-8');
+}
+
+function importStyleTemplateText(rawText, applyNow = true) {
+  let parsed;
+  try { parsed = JSON.parse(String(rawText || '')); }
+  catch (e) { throw new Error(getLang() === 'en' ? 'Invalid JSON style file' : '风格预设 JSON 解析失败'); }
+  const tpl = validateStyleTemplate(parsed);
+  if (!tpl) throw new Error(getLang() === 'en' ? 'Not a valid NBS2schematic style template (.nbsstyle.json)' : '不是合法的 NBS2schematic 风格模板（format 须为 nbs2schematic-style）');
+  // 若导入 ID 与内置冲突则自动派生自定义 ID
+  if (BUILTIN_STYLE_TEMPLATES.some(b => b.id === tpl.id)) {
+    tpl.id = tpl.id + '_imported_' + Date.now().toString(36);
+  }
+  const list = styleTemplatesLoad().filter(x => x.id !== tpl.id);
+  list.push(tpl);
+  styleTemplatesSave(list);
+  renderStyleTemplateBar(tpl.id);
+  let applied = null;
+  if (applyNow && AppState.song) applied = applyStyleTemplate(tpl, AppState.song);
+  return { template: tpl, applied };
+}
 function refreshScenePresetSelect() {
   const isEn = getLang() === 'en';
   const kindSel = $('sceneKindSel'), preSel = $('scenePresetSel'), cusIn = $('sceneCustomInput');
@@ -11126,6 +11849,8 @@ const CmdPalette = {
       { title: '📐 Switch to 2D Views', key: '2D', run: () => activatePreviewTab('2d') },
       { title: '📦 Export Full Show Bundle (.zip)', key: 'Bundle', run: () => downloadShowBundle() },
       { title: '🎬 Export ReplayMod Camera (timelines.json)', key: 'ReplayMod', run: () => downloadReplayModTimeline() },
+      { title: '✨ Apply Starlight Aurora (end_rod Show Style)', key: 'Style', run: () => AppState.song && applyStyleTemplate(BUILTIN_STYLE_TEMPLATES[0], AppState.song) },
+      { title: '📥 Import Show Style Preset (.nbsstyle.json)', key: 'Style', run: () => $('styleImportInput') && $('styleImportInput').click() },
       { title: '✨ Add Firefly Path Background Layer', key: 'Firefly', run: () => addFireflyBackgroundLane() },
       { title: '🎵 Import Note Block Sound Pack', key: 'SoundPack', run: () => $('soundPackInput') && $('soundPackInput').click() },
       { title: '↶ Undo Last Edit', key: 'Ctrl+Z', run: () => UndoManager.undo() },
@@ -11144,6 +11869,8 @@ const CmdPalette = {
       { title: '📐 切换到 2D 三视图', key: '2D', run: () => activatePreviewTab('2d') },
       { title: '📦 一键导出演出整包 (.zip)', key: 'Bundle', run: () => downloadShowBundle() },
       { title: '🎬 导出 ReplayMod 摄像机轨迹 (timelines.json)', key: 'ReplayMod', run: () => downloadReplayModTimeline() },
+      { title: '✨ 一键套用「星夜极光 · end_rod 旗舰演出」风格', key: 'Style', run: () => AppState.song && applyStyleTemplate(BUILTIN_STYLE_TEMPLATES[0], AppState.song) },
+      { title: '📥 导入整套风格预设 (.nbsstyle.json)', key: 'Style', run: () => $('styleImportInput') && $('styleImportInput').click() },
       { title: '✨ 一键添加行进路线萤火虫背景层', key: 'Firefly', run: () => addFireflyBackgroundLane() },
       { title: '🎵 导入音符盒材质包 / 音色包', key: 'SoundPack', run: () => $('soundPackInput') && $('soundPackInput').click() },
       { title: '↶ 撤销上一步编辑', key: 'Ctrl+Z', run: () => UndoManager.undo() },
@@ -11636,13 +12363,32 @@ $('dropzone').addEventListener('drop', (e) => {
   e.preventDefault();
   dz.classList.remove('dragover');
   const f = e.dataTransfer.files[0];
-  if (f && (f.name.toLowerCase().endsWith('.nbs') || f.name.toLowerCase().endsWith('.nbsproj'))) loadFile(f);
-  else showError('请拖入 .nbs 文件或 .nbsproj 工程文件');
+  if (!f) return;
+  const low = f.name.toLowerCase();
+  if (low.endsWith('.nbs') || low.endsWith('.nbsproj') || low.endsWith('.json')) loadFile(f);
+  else showError('请拖入 .nbs 曲目、.nbsproj 工程或 .nbsstyle.json 风格预设文件');
 });
 
 function loadFile(file) {
   clearError();
-  const isProject = file.name.toLowerCase().endsWith('.nbsproj');
+  const lowName = file.name.toLowerCase();
+  if (lowName.endsWith('.json')) {
+    const reader = new FileReader();
+    reader.onerror = () => showError('读取风格预设文件失败');
+    reader.onload = () => {
+      try {
+        const res = importStyleTemplateText(String(reader.result || ''), true);
+        showToast(getLang() === 'en'
+          ? `🎭 Imported style "${res.template.name}"${res.applied ? ' and applied' : ''}`
+          : `🎭 已导入风格「${res.template.name}」${res.applied ? '并已套用到当前曲目' : '（载入 NBS 后点击「套用风格」即可生效）'}`);
+      } catch (err) {
+        showError(err.message || String(err));
+      }
+    };
+    reader.readAsText(file);
+    return;
+  }
+  const isProject = lowName.endsWith('.nbsproj');
   // 规模上限前置：NBS 是 KB~MB 级小文件，readAsArrayBuffer 整读之前先拒超大文件（防内存打爆）
   if (file.size > NBS_MAX_FILE_BYTES) { showError(`文件 ${(file.size / 1024 / 1024).toFixed(0)}MB 超过 256MB 上限，不像 NBS 文件（NBS 通常为 KB~MB 级），请确认选择了 ${isProject ? '.nbsproj 工程文件' : '.nbs 文件'}`); return; }
   // 工程文件导入会整体覆盖当前项目状态 → 先二次确认（NBS 正常载入也覆盖，但那是既有语义，此处只针对新入口）
@@ -11995,9 +12741,83 @@ if ($('replayMcprInput')) $('replayMcprInput').addEventListener('change', (e) =>
   if (f) injectReplayModMcpr(f);
   if (e.target) e.target.value = '';
 });
-// V4 一键萤火虫 & 差异化背景模板
+// V4 一键萤火虫 & 差异化背景模板 & 整套演出风格模板（保存 / 导出 / 导入 / 套用）
 if ($('addFireflyLaneBtn')) $('addFireflyLaneBtn').addEventListener('click', addFireflyBackgroundLane);
 if ($('assignBgByLayerBtn')) $('assignBgByLayerBtn').addEventListener('click', assignBgPresetsByLayer);
+renderStyleTemplateBar();
+if ($('styleApplyBtn')) $('styleApplyBtn').addEventListener('click', () => {
+  if (!AppState.song) { showError(getLang() === 'en' ? 'Please load an .nbs song first' : '请先载入 .nbs 曲目'); return; }
+  const id = $('styleTemplateSel') ? $('styleTemplateSel').value : BUILTIN_STYLE_TEMPLATES[0].id;
+  const tpl = findStyleTemplate(id) || BUILTIN_STYLE_TEMPLATES[0];
+  const res = applyStyleTemplate(tpl, AppState.song);
+  if (res) {
+    showToast(getLang() === 'en'
+      ? `✨ Applied "${tpl.nameEn || tpl.name}" (${res.refLanes} ref lanes · ${res.sceneEvents} scene cues)`
+      : `✨ 已套用风格「${tpl.name}」（${res.refLanes} 条参考车道 · ${res.sceneEvents} 个场景转场）`);
+  }
+});
+if ($('styleAutoColorBtn')) $('styleAutoColorBtn').addEventListener('click', () => {
+  const n = autoColorRefLanesByInstrument();
+  showToast(n > 0
+    ? (getLang() === 'en' ? `🎨 Auto-colored ${n} reference lanes by instrument` : `🎨 已按主导乐器为 ${n} 条参考车道自动配色`)
+    : (getLang() === 'en' ? 'No track-bearing reference lanes to color' : '当前没有含音轨的参考车道可配色'));
+});
+if ($('styleSaveBtn')) $('styleSaveBtn').addEventListener('click', () => {
+  const defName = (AppState.song && AppState.song.songName) ? `${AppState.song.songName} 风格` : '我的演出风格';
+  const name = (typeof prompt === 'function')
+    ? prompt(getLang() === 'en' ? 'Name for this show style template:' : '请输入要保存的风格模板名称：', defName)
+    : defName;
+  if (name === null) return;
+  const tpl = captureStyleTemplate(name);
+  if (!tpl) return;
+  const list = styleTemplatesLoad().filter(x => x.name !== tpl.name);
+  list.push(tpl);
+  styleTemplatesSave(list);
+  renderStyleTemplateBar(tpl.id);
+  showToast(getLang() === 'en' ? `💾 Saved style "${tpl.name}" to library` : `💾 已保存风格模板「${tpl.name}」到本地库`);
+});
+if ($('styleExportBtn')) $('styleExportBtn').addEventListener('click', () => {
+  const selId = $('styleTemplateSel') ? $('styleTemplateSel').value : '';
+  const picked = findStyleTemplate(selId);
+  // 若当前已加载曲目且有自定义改动，导出当前工作台完整状态；否则导出下拉中选中的模板
+  const tpl = AppState.song
+    ? captureStyleTemplate((AppState.song.songName || 'my_show') + ' 风格')
+    : (picked || BUILTIN_STYLE_TEMPLATES[0]);
+  exportStyleTemplateJson(tpl);
+  showToast(getLang() === 'en' ? `⬇ Exported "${tpl.name}.nbsstyle.json"` : `⬇ 已导出风格模板「${tpl.name}.nbsstyle.json」`);
+});
+if ($('styleImportBtn')) $('styleImportBtn').addEventListener('click', () => $('styleImportInput') && $('styleImportInput').click());
+if ($('styleImportInput')) $('styleImportInput').addEventListener('change', (e) => {
+  const f = e.target && e.target.files && e.target.files[0];
+  if (e.target) e.target.value = '';
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onerror = () => showError('读取风格预设文件失败');
+  reader.onload = () => {
+    try {
+      clearError();
+      const res = importStyleTemplateText(String(reader.result || ''), true);
+      showToast(getLang() === 'en'
+        ? `📥 Imported "${res.template.name}"${res.applied ? ' & applied' : ''}`
+        : `📥 已导入风格「${res.template.name}」${res.applied ? '并已套用到当前曲目' : ''}`);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  };
+  reader.readAsText(f);
+});
+if ($('styleDelBtn')) $('styleDelBtn').addEventListener('click', () => {
+  const id = $('styleTemplateSel') ? $('styleTemplateSel').value : '';
+  const tpl = findStyleTemplate(id);
+  if (!tpl) return;
+  if (tpl.builtin) {
+    showToast(getLang() === 'en' ? 'Built-in style templates cannot be deleted' : '内置风格模板不可删除（可导出修改后导入为自定义风格）');
+    return;
+  }
+  styleTemplatesSave(styleTemplatesLoad().filter(x => x.id !== id));
+  renderStyleTemplateBar();
+  showToast(getLang() === 'en' ? `Deleted style "${tpl.name}"` : `已删除自定义风格「${tpl.name}」`);
+});
 // V6 场景变化编排
 if ($('sceneKindSel')) $('sceneKindSel').addEventListener('change', refreshScenePresetSelect);
 if ($('scenePresetSel')) $('scenePresetSel').addEventListener('change', (e) => {

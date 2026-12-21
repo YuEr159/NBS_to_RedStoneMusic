@@ -4148,6 +4148,35 @@ try {
   if (!w10Ok) {
     console.log(`FAIL W10 3D红石简化与视锥剔除：wireFaces=${mWire.faceCount} mats=${wireMat0}/${wireMat1} full=${mFullRed.faceCount} eco=${mEcoRed.faceCount} frIn=${frIn} frOut=${frOut}`); ok = false;
   } else console.log(`PASS W10 3D 原版简化红石/中继器与视锥剔除（红石线 1 面/格+4向连接 ${wireMat0}/${wireMat1}，低配模式减面 ${mFullRed.faceCount}→${mEcoRed.faceCount}，6平面视锥剔除通过）`);
+
+  // W11：end_rod 首轮审美品种（触发/连线/背景/消失型新原型）+ 整套风格模板校验与导入（含 examples/*.nbsstyle.json）
+  const {
+    SFX_BUILTIN_PRESETS: sbpW, SFX_CONNECT_PRESETS: scpW, SFX_BG_PRESETS: sbgW, SFX_VANISH_PROTOS: svpW,
+    sfxVanishCmd: svcW, normVanishParams: nvpW, replaceSfxCmdColor: rccW,
+    BUILTIN_STYLE_TEMPLATES: bstW, validateStyleTemplate: vstW,
+  } = api;
+  const vRing = svcW(0, 2, 0, 30, { particle: 'minecraft:end_rod', color: '1 0.82 0.45 1', ahead: 30, proto: 'ring' }, 50);
+  const vMet = svcW(0, 2, 0, 20, { particle: 'minecraft:end_rod', color: '0.62 0.78 1 1', ahead: 20, proto: 'meteor' }, 60);
+  const vCube = svcW(0, 2, 0, 20, { particle: 'minecraft:end_rod', color: '1 0.95 0.89 1', ahead: 20, proto: 'cube' });
+  const nvpRing = nvpW({ particle: 'minecraft:end_rod', color: '1 0.82 0.45 1', ahead: 30, proto: 'ring' });
+  const nvpCube = nvpW({ particle: 'minecraft:end_rod', color: '1 0.95 0.89 1', ahead: 500, proto: 'cube' });
+  const recolored = rccW('particleex parameter minecraft:end_rod', '1 0.95 0.89 1 0 0 0', '0.62 0.78 1 1');
+  const rgbaKeep = rccW('particleex rgbaparameter minecraft:end_rod', '0 0 0 0 1', '0.62 0.78 1 1');
+  const exPath = path.join(__dirname, '..', 'examples', 'endrod_starlight_show.nbsstyle.json');
+  const exTpl = vstW(JSON.parse(readFileSync(exPath, 'utf8')));
+  const badTpl = vstW({ format: 'wrong', formatVersion: 1, name: 'x' });
+  const w11Ok = sbpW.length >= 6 && scpW.length >= 3 && sbgW.length >= 10 && svpW.length === 3
+    && sbgW.some(b => b.id === 'beat_gate') && sbgW.some(b => b.id === 'starfield') && sbgW.some(b => b.id === 'aurora_curtain')
+    && vRing.startsWith('particleex polarparameter minecraft:end_rod') && vRing.includes('0-0.05*cos(s1)') && vRing.endsWith('nbs2sfx_vanish_50')
+    && vMet.startsWith('particleex normal minecraft:end_rod ~0 ~8 ~0') && vMet.includes("'vy=0-0.3'") && vMet.endsWith('nbs2sfx_vanish_60')
+    && vCube.startsWith('particleex conditional minecraft:end_rod')
+    && nvpRing && nvpRing.proto === 'ring' && nvpCube && nvpCube.proto === undefined
+    && recolored.startsWith('0.62 0.78 1 1 0 0 0') && rgbaKeep === '0 0 0 0 1'
+    && bstW.length >= 3 && bstW.every(b => !!vstW(b))
+    && exTpl && exTpl.rolePresets && exTpl.backgroundLayers.length === 3 && badTpl === null;
+  if (!w11Ok) {
+    console.log(`FAIL W11 end_rod审美预设与风格模板：trig=${sbpW.length} conn=${scpW.length} bg=${sbgW.length} ring=${vRing} met=${vMet} ex=${!!exTpl}`); ok = false;
+  } else console.log(`PASS W11 end_rod 审美预设库（触发 ${sbpW.length}/连线 ${scpW.length}/背景 ${sbgW.length}/消失原型 ${svpW.length}）与整套风格模板（内置 ${bstW.length} 套 + examples/*.nbsstyle.json 校验通过）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

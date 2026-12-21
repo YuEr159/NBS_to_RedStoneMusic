@@ -1,0 +1,93 @@
+{
+  "format": "nbs2schematic-style",
+  "formatVersion": 1,
+  "id": "endrod_starlight_show_v1",
+  "name": "星夜极光 · end_rod 旗舰演出",
+  "nameEn": "Starlight Aurora · end_rod Flagship",
+  "desc": "基于 AnotherColorBlock (particleex) 的 end_rod 审美首轮测试模板：主旋律绽放+月光弦+收拢光环预告、低音琥珀涟漪、高音月蓝星芒、小节节拍光门+暖金萤火虫+头顶星河、动态隐形光源、免资源包 item_display 隐形载具与自动日落→午夜→黎明场景转场。",
+  "descEn": "Round 1 end_rod show aesthetic template for AnotherColorBlock (particleex): melody bloom + moonlight arcs + converging ring vanish, amber bass ripples, moon-blue chime sparkles, beat gate + warm fireflies + starfield, dynamic lights, invisible item_display listener, and automatic sunset→midnight→sunrise cues.",
+  "sfxPitchStep": 1,
+  "autoColorByInstrument": true,
+  "skipPercussionTriggers": true,
+  "laneType": "independent",
+  "rolePresets": {
+    "melody": {
+      "trigger": "绽放Bloom",
+      "connect": "moonlight",
+      "vanish": {
+        "proto": "ring",
+        "ahead": 30
+      },
+      "effects": ["trigger", "connect", "vanish"]
+    },
+    "bass": {
+      "trigger": "涟漪Ripple",
+      "connect": "silk",
+      "effects": ["trigger"]
+    },
+    "chime": {
+      "trigger": "星芒Sparkle",
+      "connect": "golden_arc",
+      "effects": ["trigger", "connect"]
+    },
+    "lead": {
+      "trigger": "升腾萤火Mote",
+      "connect": "moonlight",
+      "effects": ["trigger", "connect"]
+    },
+    "pluck": {
+      "trigger": "流星Comet",
+      "connect": "silk",
+      "effects": ["trigger", "connect"]
+    },
+    "default": {
+      "trigger": "升腾萤火Mote",
+      "connect": "silk",
+      "effects": ["trigger", "connect"]
+    }
+  },
+  "backgroundLayers": [
+    {
+      "presetId": "beat_gate",
+      "dyOffset": 0,
+      "dzOffset": 0
+    },
+    {
+      "presetId": "firefly_gold",
+      "dyOffset": 0,
+      "dzOffset": 0
+    },
+    {
+      "presetId": "starfield",
+      "dyOffset": 0,
+      "dzOffset": 0
+    }
+  ],
+  "customRefLaneTemplates": [],
+  "noteLight": {
+    "enabled": true,
+    "level": 14,
+    "duration": 4,
+    "placement": "side"
+  },
+  "sceneRule": "auto-sections",
+  "sceneEvents": [],
+  "listener": {
+    "enabled": true,
+    "vehicle": "item_display",
+    "bossbar": true,
+    "loop": false
+  },
+  "replay": {
+    "preset": "cinematic",
+    "interp": "catmull-rom"
+  },
+  "lyricStyle": {
+    "particle": "minecraft:end_rod",
+    "size": 32,
+    "gap": 2,
+    "maxChars": 16,
+    "rotate": 0,
+    "pitch": 0
+  }
+}
