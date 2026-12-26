@@ -5,6 +5,11 @@
 ## 2026-12
 
 ### 新增
+- 全面升级**16 套宏大可复制场景建筑模板**、**屏障方块隐形红石基底**与**17 款中英文歌词字体库**：
+  - **16 套独立宏大场景建筑模板（`STAGE_PRESETS` + `STAGE_SCALES`）**：在原有 6 套基础上全面重构为宏大三档规模（`紧凑轻量` / `宏大巨构（推荐）` / `史诗奇观（超大）`，支持 `16/24/32/48` 跨距、首尾凯旋门、外侧阶梯翼台与纵向天际脊梁），新增 10 套高辨识度主题，凑齐 **16 套**（星光玻璃天桥、赛博霓虹光廊、东方朱廊花径、黄金音乐厅长廊、深海晶殿隧道、浮空晶石星岛、哥特圣殿穹廊、紫禁琉璃御道、极地冰晶回廊、沙海太阳神殿、熔岩黑石要塞、云端天空圣域、翡翠精灵古林、蒸汽铜铁高架桥、星环天体观测台、末地紫珀圣城），全部严格采用 MC 1.19.4–1.21.11 通用安全方块并自动匹配成品地图存档天色 `DayTime`。
+  - **模块化可复制导出（`buildStageBayModule`）**：新增交互式「🏛 16 主题建筑画廊」、一键「📦 导出可复制单跨 .litematic」（可在任意世界用 Litematica / WorldEdit `//stack` 无限平铺复制）与「📋 复制建筑配置」。
+  - **红石线路基底可选屏障方块（`settings.baseBlock`）**：除经典雪块（`minecraft:snow_block`）外新增 `minecraft:barrier`（隐形悬浮线路），覆盖中继器、红石粉、轨道 0 导轨、沙子托底与竖琴音符盒基底，100% 兼容原版红石规则并持久化进工程与风格模板。
+  - **中英文歌词字体库扩至 17 款（`LYRIC_FONT_CATALOG`）**：按「中文字体 / 英文字体 / 自定义上传」分组，新增思源宋体、思源黑体、马善政毛笔楷书、站酷快乐体、系统宋/黑/仿宋，以及英文 Cinzel、Playfair Display、Orbitron、Pacifico、Classic Serif、Modern Sans、Tech Mono，支持按需懒加载与中英文样例实时预览。
 - 新增**一键直出 Minecraft 成品存档（`🗺 成品地图 .zip`）**，彻底打通 `.nbs` → 可直接游玩的单人世界工作流（免装 Litematica、免粘贴投影、免手敲 `/tick rate`）：
   - 零依赖内置标准 Anvil 1.16+ 区块编码器（`packAnvilBlockStates`、`buildAnvilChunkNbt`、`buildAnvilRegionFile`、`buildLevelDatNbt`、`buildMinecraftWorldZip`），基于浏览器原生 `CompressionStream('deflate')` 输出标准 `level.dat`（超平坦虚空星空夜景、创造和平、自动启用内置数据包 `file/nbs2sfx.zip`，并兼容 MC 1.21.9+ `spawn` 复合结构将出生点精准对准启动按钮正前方 3 × 3 石英平台）与全部 `region/r.*.mca` 区域文件及世界坐标命令方块实体。
   - 数据包新增 `autoLoadWorld` 挂载模式（`minecraft:load` 标签 + `nbs2sfx:welcome`），进入世界即自动执行 `/tick rate` 并弹出就绪提示，按下眼前启动按钮即可立刻乘坐观演；同步在 `testdata/validate.mjs` 补齐 Anvil 二进制往返校验 `W13`。

@@ -4179,8 +4179,8 @@ try {
     console.log(`FAIL W11 end_rod审美预设与风格模板：trig=${sbpW.length} conn=${scpW.length} bg=${sbgW.length} ring=${vRing} met=${vMet} ex=${!!exTpl}`); ok = false;
   } else console.log(`PASS W11 end_rod 审美预设库（触发 ${sbpW.length}/连线 ${scpW.length}/背景 ${sbgW.length}/消失原型 ${svpW.length}）与整套风格模板（内置 ${bstW.length} 套 + examples/*.nbsstyle.json 校验通过）`);
 
-  // W12：AnotherColorBlock 源码级规范校验（零失效 age 变量）+ 6 套场景背景建筑红石/音符盒零冲突实测
-  const { STAGE_PRESETS: stgList, normStageSettings: nssW } = api;
+  // W12：AnotherColorBlock 源码级规范校验（零失效 age 变量）+ 16 套宏大场景建筑红石/音符盒零冲突实测 + 可复制单跨模块验证
+  const { STAGE_PRESETS: stgList, normStageSettings: nssW, buildStageBayModule: bsbmW } = api;
   const noBrokenAgeInPresets = sbpW.every(p => !/\bage\b/.test(p.params.tail))
     && sbgW.every(b => !/\bage\b/.test(b.build(2, 0)));
   const vYz = svcW(0, 2, 0, 20, { particle: 'minecraft:end_rod', color: '1 0.72 0.86 1', ahead: 20, proto: 'yz_ring' }, 70);
@@ -4188,7 +4188,7 @@ try {
   const exFiles = ['endrod_starlight_show.nbsstyle.json', 'endrod_sakura_blossom.nbsstyle.json', 'endrod_cyber_neon.nbsstyle.json'];
   const allExValid = exFiles.every(fn => !!vstW(JSON.parse(readFileSync(path.join(__dirname, '..', 'examples', fn), 'utf8'))));
   const baseNoStage = runE2E('demo_song.nbs', { settings: { listener: { enabled: true, vehicle: 'item_display', bossbar: false, loop: false } } });
-  let stageSafetyOk = stgList.length === 7 && noBrokenAgeInPresets && allExValid
+  let stageSafetyOk = stgList.length === 17 && noBrokenAgeInPresets && allExValid
     && vYz.includes('x,y,z=0,1.4*sin(t),1.4*cos(t)') && vSpi.includes('0-dx*0.04-z*0.09');
   const stageCounts = [];
   for (const sp of stgList) {
@@ -4196,7 +4196,7 @@ try {
     const e2eS = runE2E('demo_song.nbs', {
       settings: {
         listener: { enabled: true, vehicle: 'item_display', bossbar: false, loop: false },
-        stage: nssW({ preset: sp.id, spacing: 24, floor: true, arches: true, lights: true }),
+        stage: nssW({ preset: sp.id, scale: 'grand', spacing: 24, floor: true, arches: true, lights: true, gates: true }),
       },
     });
     const rS = e2eS.result;
@@ -4206,10 +4206,12 @@ try {
     const circuitIntact = rS.stats.notesPlaced === baseNoStage.result.stats.notesPlaced
       && rS.stats.repeaters === baseNoStage.result.stats.repeaters
       && rS.stats.stageBlocks > 0;
-    // 2) 全网格逐格检查：任意 note_block 正上方 y+1 必为空气（零静音）+ 禁用 1.21.10 改名块 minecraft:chain / 1.19.4 不存在块 cherry_leaves
+    // 2) 全网格逐格检查：任意 note_block 正上方 y+1 必为空气（零静音）+ 禁用 1.21.10 改名块 minecraft:chain / 1.19.4 不存在块 cherry_*/bamboo_*/pale_oak_*/tuff_bricks/copper_bulb
     let mutedNote = 0, badVerBlock = 0;
     for (let s of palS) {
-      if (s.startsWith('minecraft:chain') || s.startsWith('minecraft:cherry_')) badVerBlock++;
+      if (s.startsWith('minecraft:chain') || s.startsWith('minecraft:cherry_') || s.startsWith('minecraft:bamboo_')
+        || s.startsWith('minecraft:pale_oak_') || s.startsWith('minecraft:tuff_bricks') || s.startsWith('minecraft:copper_bulb')
+        || s.startsWith('minecraft:water') || s.startsWith('minecraft:lava')) badVerBlock++;
     }
     for (let y = 0; y < gS.sy - 1; y++) {
       for (let z = 0; z < gS.sz; z++) {
@@ -4222,15 +4224,22 @@ try {
         }
       }
     }
-    stageCounts.push(`${sp.id}:${rS.stats.stageBlocks}`);
-    if (!(circuitIntact && mutedNote === 0 && badVerBlock === 0)) {
+    // 3) 校验可复制单跨建筑模块导出与 Litematica 二进制自检
+    const bayMod = bsbmW(sp.id, { scale: 'grand', spacing: 24, floor: true, arches: true, lights: true }, { bays: 1, gates: false });
+    const bayVer = api.verifyLitematic(bayMod.nbtBytes, {
+      grid: bayMod.grid, palette: bayMod.palette, size: bayMod.size, totalBlocks: bayMod.stageBlocks,
+      dataVersion: bayMod.dataVersion, packed: bayMod.packed, tileEntities: [], entities: [],
+    });
+    const bayOk = bayMod.size.x === 24 && bayMod.stageBlocks > 0 && bayVer && bayVer.ok;
+    stageCounts.push(`${sp.id}:${rS.stats.stageBlocks}(bay:${bayMod.stageBlocks})`);
+    if (!(circuitIntact && mutedNote === 0 && badVerBlock === 0 && bayOk)) {
       stageSafetyOk = false;
-      console.log(`FAIL W12 阶段 ${sp.id}: intact=${circuitIntact} blocks=${rS.stats.stageBlocks} muted=${mutedNote} badVer=${badVerBlock}`);
+      console.log(`FAIL W12 阶段 ${sp.id}: intact=${circuitIntact} blocks=${rS.stats.stageBlocks} muted=${mutedNote} badVer=${badVerBlock} bayOk=${bayOk}`);
     }
   }
   if (!stageSafetyOk) {
-    console.log(`FAIL W12 场景背景建筑与源码规范校验：noAge=${noBrokenAgeInPresets} ex=${allExValid}`); ok = false;
-  } else console.log(`PASS W12 6 套场景背景建筑全红石/音符盒零冲突实测 + 零失效 age 表达式（${stageCounts.join(' / ')}）`);
+    console.log(`FAIL W12 16 套宏大场景背景建筑与源码规范校验：len=${stgList.length} noAge=${noBrokenAgeInPresets} ex=${allExValid}`); ok = false;
+  } else console.log(`PASS W12 16 套宏大场景建筑全红石/音符盒零冲突 + 可复制单跨模块 .litematic 二进制校验通过（${stageCounts.slice(0, 6).join(' / ')} … 共 16 套）`);
 
   // W13：直出 Minecraft Anvil 成品世界存档二进制往返校验（level.dat gzip+NBT / .mca 4KB 扇区+zlib+区块 NBT / 自动启用数据包）
   const { buildMinecraftWorldZip, buildSfxDatapackZip: bsdpW, readZip: rzW, NbtReader: NrW } = api;
@@ -4289,6 +4298,51 @@ try {
   if (!w13Ok) {
     console.log(`FAIL W13 成品地图导出校验：lvl=${!!lvlData} chunkOk=${chunkOk} teFound=${teFound} chunks=${worldRes.chunkCount}`); ok = false;
   } else console.log(`PASS W13 直出 Minecraft Anvil 成品世界存档二进制往返通过（${worldRes.chunkCount} 区块 / ${worldRes.regionCount} .mca / ${teFound} 命令方块 / 自动启用数据包）`);
+
+  // W14：基础红石线路基底方块选择屏障方块 minecraft:barrier 校验（中继器/红石粉/轨道0导轨/竖琴底座/沙子托底全切换，非竖琴乐器底座保真）
+  const e2eBarrier = runE2E('demo_song.nbs', {
+    settings: { baseBlock: 'minecraft:barrier', listener: { enabled: false, bossbar: false, loop: false } },
+  });
+  const palBar = e2eBarrier.palette;
+  const gBar = e2eBarrier.result.grid;
+  let barCount = 0, snowInBar = 0, repOnBar = 0, repTotal = 0;
+  for (let y = 0; y < gBar.sy; y++) {
+    for (let z = 0; z < gBar.sz; z++) {
+      for (let x = 0; x < gBar.sx; x++) {
+        const st = palBar[gBar.data[(y * gBar.sz + z) * gBar.sx + x]];
+        if (st === 'minecraft:barrier') barCount++;
+        if (st === 'minecraft:snow_block') snowInBar++;
+        if (st.startsWith('minecraft:repeater')) {
+          repTotal++;
+          if (y > 0 && palBar[gBar.data[((y - 1) * gBar.sz + z) * gBar.sx + x]] === 'minecraft:barrier') repOnBar++;
+        }
+      }
+    }
+  }
+  const barVer = api.verifyLitematic(e2eBarrier.nbtBytes, {
+    grid: gBar, palette: palBar, size: e2eBarrier.size, totalBlocks: e2eBarrier.totalBlocks,
+    dataVersion: e2eBarrier.target.dataVersion, packed: e2eBarrier.packed,
+    tileEntities: e2eBarrier.result.tileEntities, entities: e2eBarrier.result.entities,
+  });
+  const w14Ok = barCount > 0 && snowInBar === 0 && repTotal > 0 && repOnBar === repTotal
+    && api.baseBlockFor(0, null, 'minecraft:barrier') === 'minecraft:barrier'
+    && api.baseBlockFor(1, null, 'minecraft:barrier') === 'minecraft:oak_planks'
+    && barVer && barVer.ok;
+  if (!w14Ok) {
+    console.log(`FAIL W14 屏障基底校验：bar=${barCount} snow=${snowInBar} repOnBar=${repOnBar}/${repTotal} ver=${barVer && barVer.ok}`); ok = false;
+  } else console.log(`PASS W14 屏障方块红石基底全链路校验通过（barrier=${barCount} / snow=0 / 中继器全托底=${repOnBar}/${repTotal}）`);
+
+  // W15：中英歌词字体库扩展校验（17 款中英文 + 上传字体归一、样式族、语言分类）
+  const { LYRIC_FONT_CATALOG: lfcW, normLyricSettings: nlsW, lyricFontFamily: lffW, lyricFontMeta: lfmW } = api;
+  const zhFonts = lfcW.filter(f => f.lang === 'zh');
+  const enFonts = lfcW.filter(f => f.lang === 'en');
+  const w15Ok = lfcW.length === 17 && zhFonts.length >= 9 && enFonts.length >= 7
+    && lfcW.every(f => nlsW({ font: f.id }).font === f.id && typeof lffW(f.id) === 'string' && lffW(f.id).length > 4)
+    && nlsW({ font: 'nonexistent_font' }).font === 'lxgw'
+    && lfmW('en_cinzel').lang === 'en' && lfmW('noto_serif_sc').lang === 'zh';
+  if (!w15Ok) {
+    console.log(`FAIL W15 中英歌词字体扩展校验：total=${lfcW.length} zh=${zhFonts.length} en=${enFonts.length}`); ok = false;
+  } else console.log(`PASS W15 中英歌词字体库扩展校验通过（共 ${lfcW.length} 款：中文 ${zhFonts.length} / 英文 ${enFonts.length} / 本地上传 1）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

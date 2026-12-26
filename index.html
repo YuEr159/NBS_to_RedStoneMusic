@@ -334,6 +334,19 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
   border: 1px solid var(--border); flex-wrap: wrap; }
 .setting-row label { color: var(--text); font-weight: 500; min-width: 136px; font-size: 13px; }
 .setting-row.inline label { min-width: 0; }
+.stage-gallery { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+  gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.stage-card { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: var(--panel); border: 1px solid var(--border); cursor: pointer; text-align: left;
+  transition: border-color .14s, transform .14s, background .14s, box-shadow .14s; }
+.stage-card:hover { border-color: var(--accent); background: var(--panel3); transform: translateY(-1px); }
+.stage-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.stage-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 12.5px; color: var(--text); }
+.stage-card-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--panel2); color: var(--text-dim); white-space: nowrap; }
+.stage-card-desc { font-size: 11px; color: var(--text-dim); line-height: 1.35; }
+.stage-card-swatches { display: flex; gap: 3px; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.stage-card-swatches i { flex: 1; display: block; }
 
 /* ---- 画布 ---- */
 #layoutCanvas, #refLaneCanvas, #lyricCanvas { display: block; width: 100%; height: 420px;
@@ -777,6 +790,14 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
       <span class="info-tip" tabindex="0" data-i18n-tip="tip.targetVer" title="选择目标 Minecraft / Litematica 版本，自动匹配 DataVersion、数据包 pack_format 与目录结构（function/ 或 functions/）。">?</span>
     </div>
     <div class="setting-row">
+      <label data-i18n="lbl.baseBlock">红石线路基底</label>
+      <select id="circuitBaseBlock" style="min-width:210px">
+        <option value="minecraft:snow_block" data-i18n="opt.baseSnow">❄️ 雪块（minecraft:snow_block · 经典默认）</option>
+        <option value="minecraft:barrier" data-i18n="opt.baseBarrier">🚫 屏障方块（minecraft:barrier · 隐形悬浮）</option>
+      </select>
+      <span class="info-tip" tabindex="0" data-i18n-tip="tip.baseBlock" title="中继器、红石粉、轨道 0 导轨、沙子托底与竖琴音符盒的支撑基底方块。\n选择「屏障方块」可让基础红石线路在游戏内完全隐形悬浮（原版红石粉/中继器/竖琴音色/沙子托底均完全兼容，创造模式手持屏障可见）。">?</span>
+    </div>
+    <div class="setting-row">
       <label data-i18n="lbl.pitchStep">音高 Z 步长</label>
       <input type="number" id="sfxPitchStep" min="0" max="8" step="0.1" value="1">
       <span class="info-tip" tabindex="0" data-i18n-tip="tip.pitchStep" title="独立式（MIDI式）参考声道：粒子中心 Z 偏移 =（音高 − 中心音高）× 步长（格/半音），支持 0.1 小数步进。">?</span>
@@ -813,7 +834,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
     </div>
     <div class="setting-row">
       <label data-i18n="lbl.stage">背景建筑舞台</label>
-      <select id="stagePresetSel" style="min-width:190px">
+      <select id="stagePresetSel" style="min-width:210px">
         <option value="none" data-i18n="opt.stageNone">无背景建筑（纯红石电路）</option>
         <option value="starlight_bridge" data-i18n="opt.stageStar">✨ 星光玻璃天桥</option>
         <option value="cyber_tunnel" data-i18n="opt.stageCyber">💠 赛博霓虹光廊</option>
@@ -821,20 +842,43 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         <option value="concert_hall" data-i18n="opt.stageHall">🎻 黄金音乐厅长廊</option>
         <option value="ocean_cathedral" data-i18n="opt.stageOcean">🌊 深海晶殿隧道</option>
         <option value="void_floating" data-i18n="opt.stageVoid">🌌 浮空晶石星岛</option>
+        <option value="gothic_cathedral" data-i18n="opt.stageGothic">⛪ 哥特圣殿穹廊</option>
+        <option value="imperial_palace" data-i18n="opt.stageImperial">🏯 紫禁琉璃御道</option>
+        <option value="glacier_palace" data-i18n="opt.stageGlacier">❄️ 极地冰晶回廊</option>
+        <option value="desert_temple" data-i18n="opt.stageDesert">🏜 沙海太阳神殿</option>
+        <option value="nether_citadel" data-i18n="opt.stageNether">🔥 熔岩黑石要塞</option>
+        <option value="sky_sanctuary" data-i18n="opt.stageSky">☁️ 云端天空圣域</option>
+        <option value="emerald_forest" data-i18n="opt.stageForest">🌿 翡翠精灵古林</option>
+        <option value="steampunk_viaduct" data-i18n="opt.stageSteampunk">⚙️ 蒸汽铜铁高架桥</option>
+        <option value="astral_observatory" data-i18n="opt.stageAstral">🔭 星环天体观测台</option>
+        <option value="end_citadel" data-i18n="opt.stageEnd">🔮 末地紫珀圣城</option>
       </select>
-      <span class="info-tip" tabindex="0" data-i18n-tip="tip.stage" title="在 .litematic 投影中自动沿整曲程序化包裹 100% 不干扰红石与音符盒发声的舞台背景建筑。\n全部方块兼容 MC 1.19.4–1.21.11，自动避让电路与音符盒正上方 y+1，并保持听者视线畅通。">?</span>
+      <button id="stageGalleryToggleBtn" type="button" class="ghost" data-i18n="btn.stageGallery">🏛 16 主题建筑画廊</button>
+      <span class="info-tip" tabindex="0" data-i18n-tip="tip.stage" title="内置 16 套不同主题的宏大模块化背景建筑（星空/科幻/和风/古典/深海/虚空/哥特/宫廷/冰雪/沙漠/地狱/天空/精灵林/蒸汽朋克/星环天文/末地圣城）。\n全部采用 MC 1.19.4–1.21.11 通用方块，严守电路 2 格隔离带与音符盒 y+1 零遮挡；支持单独导出可平铺复制的单跨建筑 .litematic！">?</span>
       <span id="stageSubOpts" class="listener-subopts" hidden>
+        <label><span data-i18n="lbl.stageScale">规模</span>
+          <select id="stageScale">
+            <option value="compact" data-i18n="opt.stageCompact">紧凑轻量</option>
+            <option value="grand" selected data-i18n="opt.stageGrand">宏大巨构（推荐）</option>
+            <option value="epic" data-i18n="opt.stageEpic">史诗奇观（超大）</option>
+          </select>
+        </label>
         <label><span data-i18n="lbl.stageSpacing">跨距</span>
           <select id="stageSpacing">
             <option value="16">16</option>
             <option value="24" selected>24</option>
             <option value="32">32</option>
+            <option value="48">48</option>
           </select>
         </label>
-        <label><input type="checkbox" id="stageFloor" checked> <span data-i18n="lbl.stageFloor">步道/底板</span></label>
-        <label><input type="checkbox" id="stageArches" checked> <span data-i18n="lbl.stageArches">拱门/立柱</span></label>
+        <label><input type="checkbox" id="stageFloor" checked> <span data-i18n="lbl.stageFloor">步道/翼台</span></label>
+        <label><input type="checkbox" id="stageArches" checked> <span data-i18n="lbl.stageArches">穹拱/巨塔</span></label>
         <label><input type="checkbox" id="stageLights" checked> <span data-i18n="lbl.stageLights">建筑灯饰</span></label>
+        <label><input type="checkbox" id="stageGates" checked> <span data-i18n="lbl.stageGates">首尾凯旋门</span></label>
+        <button id="stageExportBayBtn" type="button" class="ghost" data-i18n="btn.stageExportBay" data-i18n-title="tip.stageExportBay" title="仅导出当前主题的 1 跨标准可平铺建筑模块（.litematic），可在任意世界用 Litematica / WorldEdit //stack 无限复制拼接">📦 导出可复制单跨 .litematic</button>
+        <button id="stageCopyCfgBtn" type="button" class="ghost" data-i18n="btn.stageCopyCfg" data-i18n-title="tip.stageCopyCfg" title="复制当前场景建筑配置 JSON，方便分享或粘贴进风格模板">📋 复制建筑配置</button>
       </span>
+      <div id="stageGallery" class="stage-gallery" hidden></div>
     </div>
     <div class="replay-box" id="replayBox">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1045,14 +1089,34 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
     </div>
     <div class="setting-row">
       <label data-i18n="lbl.lyricFont">字体</label>
-      <select id="lyricFont">
-        <option value="lxgw" data-i18n="opt.fontLxgw">CDN LXGW 文楷（推荐）</option>
-        <option value="system" data-i18n="opt.fontSys">系统楷体（KaiTi）</option>
-        <option value="upload" data-i18n="opt.fontUp">上传字体（ttf/otf）</option>
+      <select id="lyricFont" style="min-width:230px">
+        <optgroup label="中文字体 · Chinese" data-i18n-label="optgrp.fontZh">
+          <option value="lxgw" data-i18n="opt.fontLxgw">霞鹜文楷 LXGW WenKai（CDN 推荐）</option>
+          <option value="noto_serif_sc" data-i18n="opt.fontNotoSerifSc">思源宋体 Noto Serif SC（CDN 典雅诗意）</option>
+          <option value="noto_sans_sc" data-i18n="opt.fontNotoSansSc">思源黑体 Noto Sans SC（CDN 现代清晰）</option>
+          <option value="mashan" data-i18n="opt.fontMaShan">马善政毛笔楷书 Ma Shan Zheng（CDN 国风书法）</option>
+          <option value="zcool_kuaile" data-i18n="opt.fontZcool">站酷快乐体 ZCOOL KuaiLe（CDN 圆润萌系）</option>
+          <option value="system" data-i18n="opt.fontSys">系统楷体（KaiTi · 离线）</option>
+          <option value="sys_song" data-i18n="opt.fontSysSong">系统宋体（SimSun / Songti · 离线）</option>
+          <option value="sys_hei" data-i18n="opt.fontSysHei">系统黑体（微软雅黑 / 苹方 · 离线）</option>
+          <option value="sys_fangsong" data-i18n="opt.fontSysFang">系统仿宋（FangSong · 离线清秀）</option>
+        </optgroup>
+        <optgroup label="英文字体 · English" data-i18n-label="optgrp.fontEn">
+          <option value="en_cinzel" data-i18n="opt.fontEnCinzel">Cinzel（CDN 史诗罗马衬线）</option>
+          <option value="en_playfair" data-i18n="opt.fontEnPlayfair">Playfair Display（CDN 古典艺术衬线）</option>
+          <option value="en_orbitron" data-i18n="opt.fontEnOrbitron">Orbitron（CDN 未来赛博几何）</option>
+          <option value="en_pacifico" data-i18n="opt.fontEnPacifico">Pacifico（CDN 浪漫手写连笔）</option>
+          <option value="en_serif" data-i18n="opt.fontEnSerif">English Classic Serif（Georgia · 离线）</option>
+          <option value="en_sans" data-i18n="opt.fontEnSans">English Modern Sans（Segoe / Helvetica · 离线）</option>
+          <option value="en_mono" data-i18n="opt.fontEnMono">English Tech Mono（Consolas · 离线等宽）</option>
+        </optgroup>
+        <optgroup label="自定义字体 · Custom" data-i18n-label="optgrp.fontCustom">
+          <option value="upload" data-i18n="opt.fontUp">上传本地字体（ttf / otf / woff2）</option>
+        </optgroup>
       </select>
       <span id="lyricFontSample" data-i18n-title="tip.fontSample" title="当前字体预览">我的世界</span>
       <button id="lyricFontUploadBtn" data-i18n="btn.fontUpload">上传 ttf/otf</button>
-      <input type="file" id="lyricFontFileInput" accept=".ttf,.otf" hidden>
+      <input type="file" id="lyricFontFileInput" accept=".ttf,.otf,.woff2" hidden>
       <span class="hint" id="lyricFontStatus"></span>
     </div>
     <div class="layout-tools" style="margin-top:8px">
@@ -1245,6 +1309,10 @@ const I18N = {
     'sec.settings.h': '设置', 'sec.settings.sub': '版本 · 监听载具 · 光源 · ReplayMod',
     'lbl.customInst': '自定义乐器映射', 'lbl.targetVer': '目标版本',
     'tip.targetVer': '选择目标 Minecraft / Litematica 版本，自动匹配 DataVersion、数据包 pack_format 与目录结构（function/ 或 functions/）。',
+    'lbl.baseBlock': '红石线路基底',
+    'opt.baseSnow': '❄️ 雪块（minecraft:snow_block · 经典默认）',
+    'opt.baseBarrier': '🚫 屏障方块（minecraft:barrier · 隐形悬浮）',
+    'tip.baseBlock': '中继器、红石粉、轨道 0 导轨、沙子托底与竖琴音符盒的支撑基底方块。\n选择「屏障方块」可让基础红石线路在游戏内完全隐形悬浮（原版红石粉/中继器/竖琴音色/沙子托底均完全兼容，创造模式手持屏障可见）。',
     'lbl.pitchStep': '音高 Z 步长',
     'tip.pitchStep': '独立式（MIDI式）参考声道：粒子中心 Z 偏移 =（音高 − 中心音高）× 步长（格/半音），支持 0.1 小数步进。',
     'lbl.listener': '监听系统（载具收音）',
@@ -1261,8 +1329,15 @@ const I18N = {
     'lbl.stage': '背景建筑舞台',
     'opt.stageNone': '无背景建筑（纯红石电路）', 'opt.stageStar': '✨ 星光玻璃天桥', 'opt.stageCyber': '💠 赛博霓虹光廊',
     'opt.stageSakura': '🌸 东方朱廊花径', 'opt.stageHall': '🎻 黄金音乐厅长廊', 'opt.stageOcean': '🌊 深海晶殿隧道', 'opt.stageVoid': '🌌 浮空晶石星岛',
-    'tip.stage': '在 .litematic 投影中自动沿整曲程序化包裹 100% 不干扰红石与音符盒发声的舞台背景建筑。\n全部方块兼容 MC 1.19.4–1.21.11，自动避让电路与音符盒正上方 y+1，并保持听者视线畅通。',
-    'lbl.stageSpacing': '跨距', 'lbl.stageFloor': '步道/底板', 'lbl.stageArches': '拱门/立柱', 'lbl.stageLights': '建筑灯饰',
+    'opt.stageGothic': '⛪ 哥特圣殿穹廊', 'opt.stageImperial': '🏯 紫禁琉璃御道', 'opt.stageGlacier': '❄️ 极地冰晶回廊', 'opt.stageDesert': '🏜 沙海太阳神殿',
+    'opt.stageNether': '🔥 熔岩黑石要塞', 'opt.stageSky': '☁️ 云端天空圣域', 'opt.stageForest': '🌿 翡翠精灵古林', 'opt.stageSteampunk': '⚙️ 蒸汽铜铁高架桥',
+    'opt.stageAstral': '🔭 星环天体观测台', 'opt.stageEnd': '🔮 末地紫珀圣城',
+    'btn.stageGallery': '🏛 16 主题建筑画廊', 'btn.stageExportBay': '📦 导出可复制单跨 .litematic', 'btn.stageCopyCfg': '📋 复制建筑配置',
+    'tip.stageExportBay': '仅导出当前主题的 1 跨标准可平铺建筑模块（.litematic），可在任意世界用 Litematica / WorldEdit //stack 无限复制拼接',
+    'tip.stageCopyCfg': '复制当前场景建筑配置 JSON，方便分享或粘贴进风格模板',
+    'lbl.stageScale': '规模', 'opt.stageCompact': '紧凑轻量', 'opt.stageGrand': '宏大巨构（推荐）', 'opt.stageEpic': '史诗奇观（超大）',
+    'tip.stage': '内置 16 套不同主题的宏大模块化背景建筑（星空/科幻/和风/古典/深海/虚空/哥特/宫廷/冰雪/沙漠/地狱/天空/精灵林/蒸汽朋克/星环天文/末地圣城）。\n全部采用 MC 1.19.4–1.21.11 通用方块，严守电路 2 格隔离带与音符盒 y+1 零遮挡；支持单独导出可平铺复制的单跨建筑 .litematic！',
+    'lbl.stageSpacing': '跨距', 'lbl.stageFloor': '步道/翼台', 'lbl.stageArches': '穹拱/巨塔', 'lbl.stageLights': '建筑灯饰', 'lbl.stageGates': '首尾凯旋门',
     'lbl.replayTitle': '🎬 ReplayMod 摄像机轨迹',
     'tip.replayBox': '与收音载具解耦：按 Litematica 粘贴原点 (X,Y,Z) 生成平滑摄像机 timelines.json，或直接选择已录制的 .mcpr 文件无损注入轨迹（不重压缩录像主体）。',
     'lbl.originX': '原点 X', 'lbl.startSec': '起始(s)', 'lbl.camPreset': '风格', 'lbl.camInterp': '插值',
@@ -1305,7 +1380,17 @@ const I18N = {
     'btn.lyricFile': '选择 LRC / TXT', 'btn.parse': '解析', 'ph.lyric': '粘贴 LRC（[00:12.35]歌词…）或纯文本（按非空行均分全曲）',
     'btn.lyricAdd': '＋ 添加句', 'lbl.lyricParticle': '粒子', 'lbl.lyricSize': '字号', 'lbl.lyricGap': '字距',
     'lbl.lyricWrap': '换行', 'lbl.lyricRot': '旋转', 'lbl.lyricPitch': '俯仰', 'tip.lyricPosX': '歌词水平居中 X 偏移（格）',
-    'lbl.lyricFont': '字体', 'opt.fontLxgw': 'CDN LXGW 文楷（推荐）', 'opt.fontSys': '系统楷体（KaiTi）', 'opt.fontUp': '上传字体（ttf/otf）',
+    'lbl.lyricFont': '字体',
+    'opt.fontLxgw': '霞鹜文楷 LXGW WenKai（CDN 推荐）', 'opt.fontNotoSerifSc': '思源宋体 Noto Serif SC（CDN 典雅诗意）',
+    'opt.fontNotoSansSc': '思源黑体 Noto Sans SC（CDN 现代清晰）', 'opt.fontMaShan': '马善政毛笔楷书 Ma Shan Zheng（CDN 国风书法）',
+    'opt.fontZcool': '站酷快乐体 ZCOOL KuaiLe（CDN 圆润萌系）',
+    'opt.fontSys': '系统楷体（KaiTi · 离线）', 'opt.fontSysSong': '系统宋体（SimSun / Songti · 离线）',
+    'opt.fontSysHei': '系统黑体（微软雅黑 / 苹方 · 离线）', 'opt.fontSysFang': '系统仿宋（FangSong · 离线清秀）',
+    'opt.fontEnCinzel': 'Cinzel（CDN 史诗罗马衬线）', 'opt.fontEnPlayfair': 'Playfair Display（CDN 古典艺术衬线）',
+    'opt.fontEnOrbitron': 'Orbitron（CDN 未来赛博几何）', 'opt.fontEnPacifico': 'Pacifico（CDN 浪漫手写连笔）',
+    'opt.fontEnSerif': 'English Classic Serif（Georgia · 离线）', 'opt.fontEnSans': 'English Modern Sans（Segoe / Helvetica · 离线）',
+    'opt.fontEnMono': 'English Tech Mono（Consolas · 离线等宽）',
+    'opt.fontUp': '上传本地字体（ttf / otf / woff2）',
     'tip.fontSample': '当前字体预览', 'btn.fontUpload': '上传 ttf/otf', 'lbl.lyricPos': '歌词位置（Y-Z 截面拖拽）',
     'sec.gen.h': '生成与预览', 'sec.gen.sub': '统计 · BOM · 2D/3D 投影',
     'lbl.bomHint': '展开备料表', 'btn.bomCsv': '⬇ 导出 CSV', 'lbl.bomUnit': '1 组 = 64 个',
@@ -1373,6 +1458,10 @@ const I18N = {
     'sec.settings.h': 'Settings', 'sec.settings.sub': 'Version · Listener · Lights · ReplayMod',
     'lbl.customInst': 'Custom Instruments', 'lbl.targetVer': 'Target Version',
     'tip.targetVer': 'Target Minecraft / Litematica version. Automatically matches DataVersion, datapack pack_format, and function/ directory name.',
+    'lbl.baseBlock': 'Circuit Base Block',
+    'opt.baseSnow': '❄️ Snow Block (minecraft:snow_block · Classic)',
+    'opt.baseBarrier': '🚫 Barrier Block (minecraft:barrier · Invisible)',
+    'tip.baseBlock': 'Structural support block under repeaters, redstone dust, Rail 0 guide, falling sand, and harp note blocks.\nChoose Barrier Block to make the entire base redstone spine invisible & floating in-game (100% vanilla redstone & harp compatible).',
     'lbl.pitchStep': 'Pitch Z Step',
     'tip.pitchStep': 'Independent (MIDI) reference lane Z spread per semitone (blocks). Supports 0.1 decimal steps.',
     'lbl.listener': 'Listener Vehicle',
@@ -1387,10 +1476,17 @@ const I18N = {
     'lbl.lightLevel': 'Level', 'lbl.lightDur': 'Ticks', 'lbl.lightPos': 'Placement',
     'opt.lightSide': 'Beside (auto-avoid)', 'opt.lightAbove2': '2 blocks above',
     'lbl.stage': 'Scenic Stage',
-    'opt.stageNone': 'None (Redstone Only)', 'opt.stageStar': '✨ Starlight Skybridge', 'opt.stageCyber': '💠 Cyber Neon Tunnel',
+    'opt.stageNone': 'None (Redstone Only)', 'opt.stageStar': '✨ Starlight Skybridge', 'opt.stageCyber': '💠 Cyber Neon Megatunnel',
     'opt.stageSakura': '🌸 Eastern Blossom Corridor', 'opt.stageHall': '🎻 Grand Concert Hall', 'opt.stageOcean': '🌊 Abyssal Prismarine Vault', 'opt.stageVoid': '🌌 Floating Crystal Islets',
-    'tip.stage': 'Procedurally generates redstone-safe decorative architecture wrapping the entire song inside .litematic.\n100% compatible with MC 1.19.4–1.21.11; never touches circuits, note block air clearance (y+1), or listener sightline.',
-    'lbl.stageSpacing': 'Bay Gap', 'lbl.stageFloor': 'Walkway', 'lbl.stageArches': 'Arches/Pillars', 'lbl.stageLights': 'Lanterns',
+    'opt.stageGothic': '⛪ Gothic Cathedral Nave', 'opt.stageImperial': '🏯 Imperial Golden Palace', 'opt.stageGlacier': '❄️ Frost Glacier Palace', 'opt.stageDesert': '🏜 Sunfire Desert Temple',
+    'opt.stageNether': '🔥 Obsidian Nether Citadel', 'opt.stageSky': '☁️ Celestial Sky Sanctuary', 'opt.stageForest': '🌿 Elven Emerald Canopy', 'opt.stageSteampunk': '⚙️ Steampunk Copper Viaduct',
+    'opt.stageAstral': '🔭 Astral Orbital Observatory', 'opt.stageEnd': '🔮 End Purpur Citadel',
+    'btn.stageGallery': '🏛 16-Theme Gallery', 'btn.stageExportBay': '📦 Export Tileable Bay .litematic', 'btn.stageCopyCfg': '📋 Copy Stage JSON',
+    'tip.stageExportBay': 'Export a standalone 1-bay tileable .litematic module of the current theme to paste or WorldEdit //stack infinitely in any world.',
+    'tip.stageCopyCfg': 'Copy current stage architecture JSON config to share or reuse in style templates.',
+    'lbl.stageScale': 'Scale', 'opt.stageCompact': 'Compact', 'opt.stageGrand': 'Grand (Rec)', 'opt.stageEpic': 'Epic Megastructure',
+    'tip.stage': '16 monumental, modular scenic architecture themes (100% MC 1.19.4–1.21.11 safe). Keeps a 2-block redstone buffer, never mutes note blocks (y+1), and exports tileable single-bay .litematic modules.',
+    'lbl.stageSpacing': 'Bay Gap', 'lbl.stageFloor': 'Walkways', 'lbl.stageArches': 'Vaults/Towers', 'lbl.stageLights': 'Lanterns', 'lbl.stageGates': 'Triumphal Gates',
     'lbl.replayTitle': '🎬 ReplayMod Camera Path',
     'tip.replayBox': 'Decoupled from the audio-capture vehicle: generates smooth ReplayStudio timelines.json from your Litematica paste origin, or patches an existing .mcpr archive losslessly.',
     'lbl.originX': 'Origin X', 'lbl.startSec': 'Start(s)', 'lbl.camPreset': 'Style', 'lbl.camInterp': 'Spline',
@@ -1433,7 +1529,17 @@ const I18N = {
     'btn.lyricFile': 'Load LRC / TXT', 'btn.parse': 'Parse', 'ph.lyric': 'Paste LRC ([00:12.35]Lyrics...) or plain text (split evenly across song)',
     'btn.lyricAdd': '+ Add Line', 'lbl.lyricParticle': 'Particle', 'lbl.lyricSize': 'Size', 'lbl.lyricGap': 'Gap',
     'lbl.lyricWrap': 'Wrap', 'lbl.lyricRot': 'Rot', 'lbl.lyricPitch': 'Pitch', 'tip.lyricPosX': 'Horizontal center X offset (blocks)',
-    'lbl.lyricFont': 'Font', 'opt.fontLxgw': 'CDN LXGW WenKai (Rec)', 'opt.fontSys': 'System KaiTi', 'opt.fontUp': 'Upload Font (ttf/otf)',
+    'lbl.lyricFont': 'Font',
+    'opt.fontLxgw': 'LXGW WenKai (CDN · CN Rec)', 'opt.fontNotoSerifSc': 'Noto Serif SC (CDN · Classical CN)',
+    'opt.fontNotoSansSc': 'Noto Sans SC (CDN · Modern CN)', 'opt.fontMaShan': 'Ma Shan Zheng (CDN · CN Brush)',
+    'opt.fontZcool': 'ZCOOL KuaiLe (CDN · Cute CN)',
+    'opt.fontSys': 'System KaiTi (Offline CN)', 'opt.fontSysSong': 'System SimSun / Songti (Offline CN)',
+    'opt.fontSysHei': 'System YaHei / PingFang (Offline CN)', 'opt.fontSysFang': 'System FangSong (Offline CN)',
+    'opt.fontEnCinzel': 'Cinzel (CDN · Epic Roman EN)', 'opt.fontEnPlayfair': 'Playfair Display (CDN · Editorial EN)',
+    'opt.fontEnOrbitron': 'Orbitron (CDN · Sci-Fi Cyber EN)', 'opt.fontEnPacifico': 'Pacifico (CDN · Script EN)',
+    'opt.fontEnSerif': 'Classic Serif (Georgia · Offline EN)', 'opt.fontEnSans': 'Modern Sans (Segoe / Helvetica · Offline EN)',
+    'opt.fontEnMono': 'Tech Mono (Consolas · Offline EN)',
+    'opt.fontUp': 'Upload Local Font (ttf / otf / woff2)',
     'tip.fontSample': 'Font preview', 'btn.fontUpload': 'Upload ttf/otf', 'lbl.lyricPos': 'Lyrics Anchor (Y-Z Drag)',
     'sec.gen.h': 'Export & Preview', 'sec.gen.sub': 'Stats · BOM · 2D/3D Preview',
     'lbl.bomHint': 'Toggle survival checklist', 'btn.bomCsv': '⬇ Export CSV', 'lbl.bomUnit': '1 stack = 64',
@@ -1508,6 +1614,7 @@ function applyLang(lang, persist = false) {
     if (lb) lb.textContent = t('btn.langToggle');
     const tb = $('themeBtn');
     if (tb) tb.textContent = THEME === THEMES.light ? t('btn.themeLight') : t('btn.themeDark');
+    if (typeof renderStageGallery === 'function') renderStageGallery();
     if (typeof audioPreview !== 'undefined' && audioPreview) {
       audioPreview.refreshUI();
       audioPreview.refreshSoundPackUI();
@@ -1594,6 +1701,7 @@ const INSTRUMENT_NAMES = [
 // 预览配色（块名 → 颜色）
 const PREVIEW_COLORS = {
   'minecraft:snow_block':      '#f0f2f5',
+  'minecraft:barrier':         '#ff4d6d',
   'minecraft:oak_planks':      '#a9814f',
   'minecraft:stone':           '#8f8f8f',
   'minecraft:sand':            '#dbd3a0',
@@ -1654,6 +1762,42 @@ const PREVIEW_COLORS = {
   'minecraft:purple_stained_glass': '#8c52cc',
   'minecraft:pink_stained_glass': '#eb88b8',
   'minecraft:white_stained_glass': '#dce4f0',
+  'minecraft:blue_stained_glass': '#3b6fe0',
+  'minecraft:magenta_stained_glass': '#d64fd6',
+  'minecraft:red_stained_glass': '#d94848',
+  'minecraft:yellow_stained_glass': '#f2d95c',
+  'minecraft:orange_stained_glass': '#eb8c34',
+  'minecraft:lime_stained_glass': '#7ad64b',
+  'minecraft:brown_stained_glass': '#8c6244',
+  'minecraft:chiseled_quartz_block': '#e8e3d8',
+  'minecraft:chiseled_stone_bricks': '#85888e',
+  'minecraft:mossy_stone_bricks': '#697a63',
+  'minecraft:crimson_planks': '#7c3650',
+  'minecraft:red_concrete': '#a62626',
+  'minecraft:yellow_terracotta': '#c79634',
+  'minecraft:terracotta': '#9c6248',
+  'minecraft:blue_ice': '#6ea8f7',
+  'minecraft:smooth_sandstone': '#e2d39c',
+  'minecraft:cut_sandstone': '#d9c88e',
+  'minecraft:chiseled_sandstone': '#d4c181',
+  'minecraft:red_sandstone': '#b86432',
+  'minecraft:shroomlight': '#f5a642',
+  'minecraft:gilded_blackstone': '#59472a',
+  'minecraft:polished_basalt': '#52525c',
+  'minecraft:nether_bricks': '#3b1e24',
+  'minecraft:obsidian': '#1c1429',
+  'minecraft:magma_block': '#c95620',
+  'minecraft:moss_block': '#5d8c3a',
+  'minecraft:dark_oak_log': '#4a3520',
+  'minecraft:oak_leaves': '#4d823b',
+  'minecraft:oxidized_cut_copper': '#4f9e8c',
+  'minecraft:cut_copper': '#c46f50',
+  'minecraft:copper_block': '#cc7652',
+  'minecraft:iron_bars': '#9aa3ad',
+  'minecraft:lapis_block': '#274fa8',
+  'minecraft:purpur_block': '#aa78b5',
+  'minecraft:purpur_pillar': '#b584c0',
+  'minecraft:end_stone_bricks': '#e3e4a8',
   'minecraft:air':             'rgba(0,0,0,0)',
 };
 // 音符盒按乐器上色（覆盖 note_block 的默认棕色）
@@ -2073,40 +2217,103 @@ function analyzeSongSections(song) {
   };
 }
 
-// ===== V3b：游戏场景地图背景建筑结构生成（100% 红石安全 · 音符盒 y+1 零遮挡 · MC 1.19.4–1.21.11 通用）=====
+// ===== V3b：16 套宏大可复制场景地图背景建筑模板（100% 红石安全 · 音符盒 y+1 零遮挡 · MC 1.19.4–1.21.11 通用）=====
+const STAGE_SCALES = {
+  compact: { padYDown: 2, padYUp: 10, padZ: 6,  archExtraH: 7,  wingZ: 2,  outerOff: 4,  label: '紧凑轻量', labelEn: 'Compact' },
+  grand:   { padYDown: 4, padYUp: 18, padZ: 14, archExtraH: 14, wingZ: 6,  outerOff: 9,  label: '宏大巨构（推荐）', labelEn: 'Grand (Rec)' },
+  epic:    { padYDown: 6, padYUp: 26, padZ: 22, archExtraH: 21, wingZ: 11, outerOff: 15, label: '史诗奇观（超大）', labelEn: 'Epic Megastructure' },
+};
 const STAGE_PRESETS = [
-  { id: 'none',             name: '无背景建筑（纯红石电路）', nameEn: 'None (Redstone Only)' },
-  { id: 'starlight_bridge', name: '✨ 星光玻璃天桥',         nameEn: '✨ Starlight Skybridge' },
-  { id: 'cyber_tunnel',     name: '💠 赛博霓虹光廊',         nameEn: '💠 Cyber Neon Tunnel' },
-  { id: 'sakura_corridor',  name: '🌸 东方朱廊花径',         nameEn: '🌸 Eastern Blossom Corridor' },
-  { id: 'concert_hall',     name: '🎻 黄金音乐厅长廊',       nameEn: '🎻 Grand Concert Hall' },
-  { id: 'ocean_cathedral',  name: '🌊 深海晶殿隧道',         nameEn: '🌊 Abyssal Prismarine Vault' },
-  { id: 'void_floating',    name: '🌌 浮空晶石星岛',         nameEn: '🌌 Floating Crystal Islets' },
+  { id: 'none', name: '无背景建筑（纯红石电路）', nameEn: 'None (Redstone Only)', tag: '纯电路', tagEn: 'Circuit', dayTime: 13500, swatches: [], desc: '仅生成红石音乐电路', descEn: 'Redstone circuit only' },
+  { id: 'starlight_bridge', name: '✨ 星光玻璃天桥', nameEn: '✨ Starlight Skybridge', tag: '星空', tagEn: 'Starlight', dayTime: 15000,
+    swatches: ['#242936','#464d5c','#66b2e8','#b4f0ec','#fff6db'],
+    desc: '斜拉悬索玻璃跨桥 · 双排灯塔柱 · 星穹抛物拱与悬垂星灯', descEn: 'Cable-stayed glass skybridge, twin beacon pylons & celestial vault' },
+  { id: 'cyber_tunnel', name: '💠 赛博霓虹光廊', nameEn: '💠 Cyber Neon Megatunnel', tag: '科幻', tagEn: 'Sci-Fi', dayTime: 18000,
+    swatches: ['#181a22','#363b47','#38a3b8','#8c52cc','#d64fd6'],
+    desc: '八角赛博巨构隧道 · 散热光鳍 · 纵向数据光带与霓虹龙门', descEn: 'Octagonal neon megatunnel, luminous wing fins & holo portals' },
+  { id: 'sakura_corridor', name: '🌸 东方朱廊花径', nameEn: '🌸 Eastern Blossom Corridor', tag: '和风', tagEn: 'Eastern', dayTime: 12500,
+    swatches: ['#6f1d28','#4b331d','#eb88b8','#d678b0','#f5b84c'],
+    desc: '宏大朱红千本鸟居 · 翘角双檐 · 外侧樱冠灯笼庭院与牌坊', descEn: 'Grand vermilion torii gates, upturned eaves & blossom lantern flanks' },
+  { id: 'concert_hall', name: '🎻 黄金音乐厅长廊', nameEn: '🎻 Grand Concert Hall', tag: '古典', tagEn: 'Classical', dayTime: 13500,
+    swatches: ['#725232','#ebe6dc','#e2ddd2','#f2c94c','#d9a441'],
+    desc: '金色大厅双层科林斯柱廊 · 藻井穹顶 · 悬垂黄金巨型吊灯', descEn: 'Vienna-inspired fluted quartz colonnade, coffered vault & gold chandeliers' },
+  { id: 'ocean_cathedral', name: '🌊 深海晶殿隧道', nameEn: '🌊 Abyssal Prismarine Vault', tag: '深海', tagEn: 'Ocean', dayTime: 14000,
+    swatches: ['#2e5d56','#58a89c','#66b2e8','#9c6be0','#b4f0ec'],
+    desc: '亚特兰蒂斯海晶巨拱 · 珊瑚紫晶飞扶壁 · 透光海底玻璃长廊', descEn: 'Atlantis prismarine vault, amethyst reef buttresses & sea-lantern monoliths' },
+  { id: 'void_floating', name: '🌌 浮空晶石星岛', nameEn: '🌌 Floating Crystal Islets', tag: '虚空', tagEn: 'Void', dayTime: 18000,
+    swatches: ['#181a22','#3a2258','#9c6be0','#5ce1e6','#fff6db'],
+    desc: '多层倒锥悬浮黑石巨岛 · 紫水晶尖塔阵 · 虚空裂隙光柱', descEn: 'Tiered inverted-cone floating blackstone islets & amethyst spires' },
+  { id: 'gothic_cathedral', name: '⛪ 哥特圣殿穹廊', nameEn: '⛪ Gothic Cathedral Nave', tag: '哥特', tagEn: 'Gothic', dayTime: 16000,
+    swatches: ['#2b2833','#363b47','#8c52cc','#d94848','#5ce1e6'],
+    desc: '高耸尖顶肋拱穹顶 · 双层外置飞扶壁 · 彩绘花窗与尖塔群', descEn: 'Soaring pointed rib vaults, double flying buttresses & stained-glass lancets' },
+  { id: 'imperial_palace', name: '🏯 紫禁琉璃御道', nameEn: '🏯 Imperial Golden Palace', tag: '宫廷', tagEn: 'Imperial', dayTime: 23200,
+    swatches: ['#ebe6dc','#a62626','#c79634','#f2c94c','#f5b84c'],
+    desc: '重檐琉璃金顶宫殿长廊 · 汉白玉丹陛栏杆 · 朱漆巨柱与华表阵', descEn: 'Double-eave golden imperial pavilion corridor, marble balustrades & huabiao pillars' },
+  { id: 'glacier_palace', name: '❄️ 极地冰晶回廊', nameEn: '❄️ Frost Glacier Palace', tag: '冰雪', tagEn: 'Glacier', dayTime: 13800,
+    swatches: ['#6ea8f7','#9ad0f2','#f0f2f5','#b4f0ec','#fff6db'],
+    desc: '锯齿冰川水晶穹顶 · 蓝冰棱柱塔阵 · 悬垂冰锥与极光天幕', descEn: 'Jagged blue-ice crystal vaults, prism towers & suspended icicle chandeliers' },
+  { id: 'desert_temple', name: '🏜 沙海太阳神殿', nameEn: '🏜 Sunfire Desert Temple', tag: '沙漠', tagEn: 'Desert', dayTime: 12200,
+    swatches: ['#e2d39c','#b86432','#9c6248','#f2c94c','#f5a642'],
+    desc: '巨型方尖碑圣柱厅 · 阶梯金字塔侧翼 · 鎏金日轮与圣火火盆', descEn: 'Colossal sandstone obelisks, stepped pyramid wings & sunlit fire braziers' },
+  { id: 'nether_citadel', name: '🔥 熔岩黑石要塞', nameEn: '🔥 Obsidian Nether Citadel', tag: '地狱', tagEn: 'Nether', dayTime: 17000,
+    swatches: ['#2b2833','#59472a','#3b1e24','#c95620','#f5a642'],
+    desc: '嵌金黑石城垛巨堡 · 哭泣黑曜石裂纹拱 · 熔岩哨塔与魂灯阵', descEn: 'Gilded blackstone fortress battlements, crying-obsidian arches & magma bastions' },
+  { id: 'sky_sanctuary', name: '☁️ 云端天空圣域', nameEn: '☁️ Celestial Sky Sanctuary', tag: '天空', tagEn: 'Celestial', dayTime: 1500,
+    swatches: ['#e4e7ec','#ebe6dc','#f2c94c','#66b2e8','#fff6db'],
+    desc: '白玉鎏金天使翼展拱门 · 外侧漂浮白云露台 · 圣光方尖塔', descEn: 'Quartz & gold angelic wing-arches, drifting cloud islands & radiant spires' },
+  { id: 'emerald_forest', name: '🌿 翡翠精灵古林', nameEn: '🌿 Elven Emerald Canopy', tag: '森林', tagEn: 'Forest', dayTime: 3000,
+    swatches: ['#4a3520','#5d8c3a','#4d823b','#d678b0','#b6f0c2'],
+    desc: '参天古树巨干拱门 · 层叠精灵花木树冠穹顶 · 悬藤灯笼栈道', descEn: 'Ancient giant tree-trunk arches, lush blossom canopy dome & hanging vine lanterns' },
+  { id: 'steampunk_viaduct', name: '⚙️ 蒸汽铜铁高架桥', nameEn: '⚙️ Steampunk Copper Viaduct', tag: '蒸汽朋克', tagEn: 'Steampunk', dayTime: 12600,
+    swatches: ['#4f9e8c','#c46f50','#464d5c','#9aa3ad','#f5b84c'],
+    desc: '氧化铜与红铜铆接桁架巨桥 · 侧翼巨型齿轮环 · 工业煤气灯塔', descEn: 'Oxidized & raw copper truss viaduct, flanking giant cogwheels & gaslamp towers' },
+  { id: 'astral_observatory', name: '🔭 星环天体观测台', nameEn: '🔭 Astral Orbital Observatory', tag: '天文', tagEn: 'Astral', dayTime: 18000,
+    swatches: ['#363b47','#274fa8','#f2c94c','#b4f0ec','#fff6db'],
+    desc: '完整 360° 浑天仪巨型星环交错 · 深板岩星轨桁架 · 悬浮发光星球', descEn: 'Full 360-degree armillary orbital rings, equatorial trusses & floating star orbs' },
+  { id: 'end_citadel', name: '🔮 末地紫珀圣城', nameEn: '🔮 End Purpur Citadel', tag: '末地', tagEn: 'End', dayTime: 18000,
+    swatches: ['#e3e4a8','#aa78b5','#1c1429','#d64fd6','#fff6db'],
+    desc: '末地城紫珀悬挑双塔 · 末地烛螺旋灯柱 · 紫罗兰琉璃天桥与龙门', descEn: 'End-City purpur cantilevered twin towers, spiral end-rod beacons & magenta skybridges' },
 ];
-const STAGE_DEFAULTS = { preset: 'none', spacing: 24, floor: true, arches: true, lights: true };
+const STAGE_DEFAULTS = { preset: 'none', scale: 'grand', spacing: 24, floor: true, arches: true, lights: true, gates: true };
 function normStageSettings(p) {
   if (!p || typeof p !== 'object') return { ...STAGE_DEFAULTS };
   const preset = STAGE_PRESETS.some(x => x.id === p.preset) ? p.preset : 'none';
+  const scale = STAGE_SCALES[p.scale] ? p.scale : STAGE_DEFAULTS.scale;
   const spRaw = Number(p.spacing);
-  const spacing = [16, 24, 32].includes(spRaw) ? spRaw : 24;
+  const spacing = [16, 24, 32, 48].includes(spRaw) ? spRaw : 24;
   return {
     preset,
+    scale,
     spacing,
     floor: p.floor !== false,
     arches: p.arches !== false,
     lights: p.lights !== false,
+    gates: p.gates !== false,
   };
 }
-// 纯函数：在红石电路全部写入后生成场景背景结构，严守 4 条安全红线：
+function stagePresetMeta(id) {
+  return STAGE_PRESETS.find(x => x.id === id) || STAGE_PRESETS[0];
+}
+function stagePaddingFor(cfg) {
+  const st = normStageSettings(cfg);
+  if (st.preset === 'none') return { padYDown: 0, padYUp: 0, padZ: 0 };
+  const sc = STAGE_SCALES[st.scale] || STAGE_SCALES.grand;
+  return {
+    padYDown: st.floor ? sc.padYDown : Math.min(2, sc.padYDown),
+    padYUp: st.arches ? sc.padYUp : Math.min(6, sc.padYUp),
+    padZ: sc.padZ,
+  };
+}
+// 纯函数：在红石电路全部写入后生成 16 主题宏大模块化场景背景结构，严守 4 条安全红线：
 //   1) 仅写入空气格（绝不覆盖任何电路/监听方块）
 //   2) 绝不落入任意音符盒正上方 y+1（防静音）
-//   3) 严守电路外侧 2 格空气隔离带（不传电不串扰）
-//   4) 保持听者行进视线通道 (z∈[zOff-2..zOff+2], y∈[yOffset..yOffset+3]) 畅通无阻
+//   3) 严守电路 2 格空气隔离带（z∈[zInnerMin-2..zInnerMax+2] 且 y∈(yFloor..yCircuitMax+1] 禁入，绝不传电串扰）
+//   4) 保持听者行进视线通道 (|z-zListener|≤2, y∈[yListener..yListener+4]) 畅通无阻
 function buildScenicStage(grid, bounds, cfg) {
   const st = normStageSettings(cfg);
   if (!grid || st.preset === 'none') return 0;
+  const sc = STAGE_SCALES[st.scale] || STAGE_SCALES.grand;
   const { xStart, xEnd, yFloor, yCircuitMax, zInnerMin, zInnerMax, zListener, yListener } = bounds;
-  // 预建 id→state 查表，校验下方格非 note_block
   const idToState = new Array(grid.nextId);
   for (const [name, id] of grid.stateIds) idToState[id] = name;
   const isNoteBlockAt = (gx, gy, gz) => {
@@ -2116,153 +2323,870 @@ function buildScenicStage(grid, bounds, cfg) {
   };
   let placed = 0;
   const placeSafe = (gx, gy, gz, block) => {
+    gx = Math.round(gx); gy = Math.round(gy); gz = Math.round(gz);
     if (!block || !grid.inBounds(gx, gy, gz)) return false;
     if (grid.data[grid.idx(gx, gy, gz)] !== 0) return false;
+    // 红线 2：禁止压住任何音符盒 y+1
     if (gy > 0 && isNoteBlockAt(gx, gy - 1, gz)) return false;
-    // 听者视廊保护：不在玩家面前阻挡视线
-    if (Math.abs(gz - zListener) <= 2 && gy >= yListener && gy <= yListener + 3) return false;
+    // 红线 3：电路 2 格空气隔离区（yFloor 以下的景观步道与 yCircuitMax+2 以上的宏大穹拱允许）
+    if (gz >= zInnerMin - 2 && gz <= zInnerMax + 2 && gy > yFloor && gy <= yCircuitMax + 1) return false;
+    // 红线 4：听者宽阔视廊保护
+    if (Math.abs(gz - zListener) <= 2 && gy >= yListener && gy <= yListener + 4) return false;
     grid.set(gx, gy, gz, block);
     placed++;
     return true;
   };
-  const zLeft = Math.max(1, zInnerMin - 3);
-  const zRight = Math.min(grid.sz - 2, zInnerMax + 3);
-  const zMid = Math.round((zLeft + zRight) * 0.5);
-  const archTop = Math.min(grid.sy - 2, yCircuitMax + 7);
-  const step = st.spacing;
+  const fillBox = (x0, y0, z0, x1, y1, z1, blk) => {
+    const xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+    const ya = Math.min(y0, y1), yb = Math.max(y0, y1);
+    const za = Math.min(z0, z1), zb = Math.max(z0, z1);
+    for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++) for (let z = za; z <= zb; z++) placeSafe(x, y, z, blk);
+  };
+  const col = (gx, y0, y1, gz, blk, capBlk, baseBlk, thick = false) => {
+    for (let y = y0; y <= y1; y++) {
+      const b = (y === y0 && baseBlk) ? baseBlk : (y === y1 && capBlk) ? capBlk : blk;
+      placeSafe(gx, y, gz, b);
+      if (thick) {
+        placeSafe(gx + 1, y, gz, b);
+        if (y === y0 || y === y1) {
+          placeSafe(gx, y, gz - 1, baseBlk || blk);
+          placeSafe(gx, y, gz + 1, baseBlk || blk);
+        }
+      }
+    }
+  };
+  const drawChandelier = (gx, yTop, gz, drop, stemBlk, lampBlk, haloBlk) => {
+    if (!st.lights) return;
+    for (let i = 1; i <= drop; i++) {
+      const yy = yTop - i;
+      if (yy <= yCircuitMax + 2) break;
+      placeSafe(gx, yy, gz, i === drop ? lampBlk : stemBlk);
+      if (i === drop && haloBlk) {
+        placeSafe(gx - 1, yy, gz, haloBlk); placeSafe(gx + 1, yy, gz, haloBlk);
+        placeSafe(gx, yy, gz - 1, haloBlk); placeSafe(gx, yy, gz + 1, haloBlk);
+        placeSafe(gx, yy - 1, gz, stemBlk);
+      }
+    }
+  };
+  const drawIslet = (cx, cy, cz, rx, rz, depth, topBlk, bodyBlk, tipBlk, spireBlk) => {
+    for (let dy = 0; dy >= -depth; dy--) {
+      const frac = Math.max(0.15, 1 + dy / (depth + 1));
+      const rxi = Math.max(0, Math.round(rx * frac));
+      const rzi = Math.max(0, Math.round(rz * frac));
+      const blk = dy === 0 ? topBlk : (dy === -depth ? tipBlk : bodyBlk);
+      for (let dx = -rxi; dx <= rxi; dx++) {
+        for (let dz = -rzi; dz <= rzi; dz++) {
+          if (rxi > 0 && rzi > 0 && (dx * dx) / ((rxi + 0.4) ** 2) + (dz * dz) / ((rzi + 0.4) ** 2) > 1.05) continue;
+          placeSafe(cx + dx, cy + dy, cz + dz, blk);
+        }
+      }
+    }
+    if (spireBlk) {
+      const sh = Math.max(3, Math.round(depth * 1.1));
+      for (let sy = 1; sy <= sh; sy++) placeSafe(cx, cy + sy, cz, sy === sh && st.lights ? tipBlk : spireBlk);
+      if (st.lights) placeSafe(cx, cy + sh + 1, cz, 'minecraft:end_rod');
+    }
+  };
+  const drawRing360 = (gx, cy, cz, ry, rz, blk, accBlk, tiltX = 0) => {
+    const steps = Math.max(36, Math.round(Math.max(ry, rz) * 7));
+    for (let i = 0; i < steps; i++) {
+      const ang = (i / steps) * Math.PI * 2;
+      const py = cy + Math.sin(ang) * ry;
+      const pz = cz + Math.cos(ang) * rz;
+      const px = gx + Math.cos(ang) * tiltX;
+      const isAcc = st.lights && (i % Math.max(4, Math.round(steps / 12)) === 0);
+      placeSafe(px, py, pz, isAcc ? accBlk : blk);
+    }
+  };
 
-  // 各主题跨版本材质方案（100% 兼容 MC 1.19.4–1.21.11）
+  // 宏大坐标体系：内柱廊 (zLeft/zRight) + 外翼巨塔 (zOutL/zOutR) + 穹顶 (archTop)
+  const zLeft = Math.max(2, zInnerMin - 3);
+  const zRight = Math.min(grid.sz - 3, zInnerMax + 3);
+  const zMid = Math.round((zLeft + zRight) * 0.5);
+  const zOutL = Math.max(1, zLeft - sc.outerOff);
+  const zOutR = Math.min(grid.sz - 2, zRight + sc.outerOff);
+  const baseY = Math.max(0, yFloor);
+  const archSpring = Math.min(grid.sy - 5, yCircuitMax + 4);
+  const archTop = Math.min(grid.sy - 2, yCircuitMax + sc.archExtraH);
+  const step = st.spacing;
+  const isGrand = st.scale !== 'compact';
+  const isEpic = st.scale === 'epic';
+
+  // 16 套跨版本全安全材质方案（MC 1.19.4–1.21.11）
   const palettes = {
     starlight_bridge: {
-      walkA: 'minecraft:black_stained_glass', walkB: 'minecraft:tinted_glass',
+      walkA: 'minecraft:black_stained_glass', walkB: 'minecraft:tinted_glass', wing: 'minecraft:polished_deepslate',
       edge: 'minecraft:polished_deepslate', trim: 'minecraft:pearlescent_froglight',
       pillar: 'minecraft:polished_deepslate', arch: 'minecraft:deepslate_tiles',
-      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:light_blue_stained_glass',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:light_blue_stained_glass', accent: 'minecraft:blue_stained_glass',
     },
     cyber_tunnel: {
-      walkA: 'minecraft:black_concrete', walkB: 'minecraft:deepslate_tiles',
+      walkA: 'minecraft:black_concrete', walkB: 'minecraft:deepslate_tiles', wing: 'minecraft:polished_blackstone_bricks',
       edge: 'minecraft:polished_blackstone_bricks', trim: 'minecraft:sea_lantern',
       pillar: 'minecraft:black_concrete', arch: 'minecraft:deepslate_tiles',
-      crown: 'minecraft:sea_lantern', spire: 'minecraft:cyan_stained_glass', glass: 'minecraft:purple_stained_glass',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:cyan_stained_glass', accent: 'minecraft:magenta_stained_glass',
     },
     sakura_corridor: {
-      walkA: 'minecraft:dark_oak_planks', walkB: 'minecraft:calcite',
+      walkA: 'minecraft:dark_oak_planks', walkB: 'minecraft:calcite', wing: 'minecraft:smooth_quartz',
       edge: 'minecraft:red_nether_bricks', trim: 'minecraft:pearlescent_froglight',
-      pillar: 'minecraft:red_nether_bricks', arch: 'minecraft:red_nether_bricks',
-      crown: 'minecraft:lantern', spire: 'minecraft:flowering_azalea_leaves[persistent=true]', glass: 'minecraft:pink_stained_glass',
+      pillar: 'minecraft:red_nether_bricks', arch: 'minecraft:crimson_planks',
+      crown: 'minecraft:lantern', spire: 'minecraft:flowering_azalea_leaves[persistent=true]', glass: 'minecraft:pink_stained_glass', accent: 'minecraft:red_nether_bricks',
     },
     concert_hall: {
-      walkA: 'minecraft:spruce_planks', walkB: 'minecraft:smooth_quartz',
+      walkA: 'minecraft:spruce_planks', walkB: 'minecraft:smooth_quartz', wing: 'minecraft:smooth_quartz',
       edge: 'minecraft:quartz_pillar', trim: 'minecraft:ochre_froglight',
       pillar: 'minecraft:quartz_pillar', arch: 'minecraft:smooth_quartz',
-      crown: 'minecraft:ochre_froglight', spire: 'minecraft:gold_block', glass: 'minecraft:white_stained_glass',
+      crown: 'minecraft:ochre_froglight', spire: 'minecraft:gold_block', glass: 'minecraft:white_stained_glass', accent: 'minecraft:yellow_stained_glass',
     },
     ocean_cathedral: {
-      walkA: 'minecraft:dark_prismarine', walkB: 'minecraft:prismarine_bricks',
+      walkA: 'minecraft:dark_prismarine', walkB: 'minecraft:prismarine_bricks', wing: 'minecraft:dark_prismarine',
       edge: 'minecraft:prismarine_bricks', trim: 'minecraft:verdant_froglight',
       pillar: 'minecraft:dark_prismarine', arch: 'minecraft:prismarine_bricks',
-      crown: 'minecraft:sea_lantern', spire: 'minecraft:amethyst_block', glass: 'minecraft:light_blue_stained_glass',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:amethyst_block', glass: 'minecraft:light_blue_stained_glass', accent: 'minecraft:cyan_stained_glass',
     },
     void_floating: {
-      walkA: null, walkB: null,
+      walkA: null, walkB: null, wing: null,
       edge: 'minecraft:polished_deepslate', trim: 'minecraft:soul_lantern',
       pillar: 'minecraft:polished_deepslate', arch: 'minecraft:crying_obsidian',
-      crown: 'minecraft:amethyst_block', spire: 'minecraft:end_rod', glass: 'minecraft:purple_stained_glass',
+      crown: 'minecraft:amethyst_block', spire: 'minecraft:end_rod', glass: 'minecraft:purple_stained_glass', accent: 'minecraft:obsidian',
+    },
+    gothic_cathedral: {
+      walkA: 'minecraft:deepslate_tiles', walkB: 'minecraft:polished_blackstone_bricks', wing: 'minecraft:stone_bricks',
+      edge: 'minecraft:polished_deepslate', trim: 'minecraft:soul_lantern',
+      pillar: 'minecraft:polished_blackstone_bricks', arch: 'minecraft:deepslate_tiles',
+      crown: 'minecraft:lantern', spire: 'minecraft:iron_bars', glass: 'minecraft:purple_stained_glass', accent: 'minecraft:red_stained_glass',
+    },
+    imperial_palace: {
+      walkA: 'minecraft:smooth_quartz', walkB: 'minecraft:calcite', wing: 'minecraft:smooth_quartz',
+      edge: 'minecraft:quartz_pillar', trim: 'minecraft:ochre_froglight',
+      pillar: 'minecraft:red_concrete', arch: 'minecraft:yellow_terracotta',
+      crown: 'minecraft:lantern', spire: 'minecraft:gold_block', glass: 'minecraft:yellow_stained_glass', accent: 'minecraft:red_nether_bricks',
+    },
+    glacier_palace: {
+      walkA: 'minecraft:packed_ice', walkB: 'minecraft:snow_block', wing: 'minecraft:packed_ice',
+      edge: 'minecraft:blue_ice', trim: 'minecraft:sea_lantern',
+      pillar: 'minecraft:blue_ice', arch: 'minecraft:packed_ice',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:light_blue_stained_glass', accent: 'minecraft:white_stained_glass',
+    },
+    desert_temple: {
+      walkA: 'minecraft:smooth_sandstone', walkB: 'minecraft:cut_sandstone', wing: 'minecraft:smooth_sandstone',
+      edge: 'minecraft:chiseled_sandstone', trim: 'minecraft:ochre_froglight',
+      pillar: 'minecraft:cut_sandstone', arch: 'minecraft:red_sandstone',
+      crown: 'minecraft:shroomlight', spire: 'minecraft:gold_block', glass: 'minecraft:orange_stained_glass', accent: 'minecraft:terracotta',
+    },
+    nether_citadel: {
+      walkA: 'minecraft:polished_blackstone_bricks', walkB: 'minecraft:nether_bricks', wing: 'minecraft:polished_basalt',
+      edge: 'minecraft:gilded_blackstone', trim: 'minecraft:shroomlight',
+      pillar: 'minecraft:polished_basalt', arch: 'minecraft:polished_blackstone_bricks',
+      crown: 'minecraft:soul_lantern', spire: 'minecraft:crying_obsidian', glass: 'minecraft:orange_stained_glass', accent: 'minecraft:magma_block',
+    },
+    sky_sanctuary: {
+      walkA: 'minecraft:white_concrete', walkB: 'minecraft:smooth_quartz', wing: 'minecraft:calcite',
+      edge: 'minecraft:gold_block', trim: 'minecraft:sea_lantern',
+      pillar: 'minecraft:quartz_pillar', arch: 'minecraft:smooth_quartz',
+      crown: 'minecraft:ochre_froglight', spire: 'minecraft:end_rod', glass: 'minecraft:white_stained_glass', accent: 'minecraft:light_blue_stained_glass',
+    },
+    emerald_forest: {
+      walkA: 'minecraft:spruce_planks', walkB: 'minecraft:mossy_stone_bricks', wing: 'minecraft:moss_block',
+      edge: 'minecraft:dark_oak_log', trim: 'minecraft:verdant_froglight',
+      pillar: 'minecraft:dark_oak_log', arch: 'minecraft:oak_leaves[persistent=true]',
+      crown: 'minecraft:lantern', spire: 'minecraft:flowering_azalea_leaves[persistent=true]', glass: 'minecraft:lime_stained_glass', accent: 'minecraft:azalea_leaves[persistent=true]',
+    },
+    steampunk_viaduct: {
+      walkA: 'minecraft:deepslate_tiles', walkB: 'minecraft:polished_deepslate', wing: 'minecraft:oxidized_cut_copper',
+      edge: 'minecraft:cut_copper', trim: 'minecraft:ochre_froglight',
+      pillar: 'minecraft:oxidized_cut_copper', arch: 'minecraft:copper_block',
+      crown: 'minecraft:lantern', spire: 'minecraft:iron_bars', glass: 'minecraft:orange_stained_glass', accent: 'minecraft:iron_block',
+    },
+    astral_observatory: {
+      walkA: 'minecraft:tinted_glass', walkB: 'minecraft:polished_deepslate', wing: 'minecraft:deepslate_tiles',
+      edge: 'minecraft:lapis_block', trim: 'minecraft:sea_lantern',
+      pillar: 'minecraft:polished_deepslate', arch: 'minecraft:gold_block',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:blue_stained_glass', accent: 'minecraft:yellow_stained_glass',
+    },
+    end_citadel: {
+      walkA: 'minecraft:end_stone_bricks', walkB: 'minecraft:purpur_block', wing: 'minecraft:end_stone_bricks',
+      edge: 'minecraft:purpur_pillar', trim: 'minecraft:pearlescent_froglight',
+      pillar: 'minecraft:purpur_pillar', arch: 'minecraft:purpur_block',
+      crown: 'minecraft:end_rod', spire: 'minecraft:amethyst_block', glass: 'minecraft:magenta_stained_glass', accent: 'minecraft:purple_stained_glass',
     },
   };
   const pal = palettes[st.preset] || palettes.starlight_bridge;
 
-  // 1) 底部景观步道（位于电路下方 2 格 yFloor，绝不接触底座/红石；void_floating 刻意留空体现浮空感）
+  // ===== 1) 宏大底部景观步道 + 阶梯翼台 + 纵向边梁与护栏 =====
   if (st.floor && pal.walkA && yFloor >= 0) {
+    const deckW = isGrand ? 3 : 2;
     for (let gx = xStart; gx < xEnd; gx++) {
-      // 听者正下方窄玻璃/木步道（宽 5 格，两侧镶边 + 周期嵌灯）
-      for (let dz = -2; dz <= 2; dz++) {
+      // 中央听者景观长廊大道
+      for (let dz = -deckW; dz <= deckW; dz++) {
         const gz = zListener + dz;
-        let blk = (Math.abs(dz) === 2) ? pal.edge : (((gx + dz) & 3) === 0 ? pal.walkB : pal.walkA);
-        if (st.lights && Math.abs(dz) === 2 && gx % 8 === 0) blk = pal.trim;
+        const isEdge = Math.abs(dz) === deckW;
+        let blk = isEdge ? pal.edge : (((gx + dz) & 3) === 0 ? pal.walkB : pal.walkA);
+        if (st.lights && isEdge && gx % 8 === 0) blk = pal.trim;
         placeSafe(gx, yFloor, gz, blk);
+        // 宏大/史诗模式：中央大道下方加厚结构底梁，透视更厚重
+        if (isGrand && isEdge && yFloor >= 1) placeSafe(gx, yFloor - 1, gz, pal.pillar);
       }
-      // 外侧双轨边梁（承托立柱并勾勒全场长透视）
-      placeSafe(gx, yFloor, zLeft, (st.lights && gx % 16 === 0) ? pal.trim : pal.edge);
-      placeSafe(gx, yFloor, zRight, (st.lights && gx % 16 === 0) ? pal.trim : pal.edge);
+      // 内柱廊双侧连续承重纵梁
+      placeSafe(gx, yFloor, zLeft, (st.lights && gx % 12 === 0) ? pal.trim : pal.edge);
+      placeSafe(gx, yFloor, zRight, (st.lights && gx % 12 === 0) ? pal.trim : pal.edge);
+      if (isGrand && yFloor >= 1) {
+        placeSafe(gx, yFloor - 1, zLeft, pal.pillar);
+        placeSafe(gx, yFloor - 1, zRight, pal.pillar);
+      }
+      // 宏大/史诗模式：外侧阶梯观景翼台（每 2 格留透空或实铺，不压电路）
+      if (isGrand && pal.wing && zOutL < zLeft - 2) {
+        const wingStepY = Math.max(0, yFloor - 1);
+        for (let w = 1; w <= Math.min(sc.wingZ, zLeft - zOutL); w++) {
+          const isOuterRim = (w === Math.min(sc.wingZ, zLeft - zOutL));
+          const bW = isOuterRim ? ((st.lights && gx % 8 === 0) ? pal.trim : pal.edge)
+            : (((gx + w) % 4 === 0) ? pal.glass : pal.wing);
+          if (isOuterRim || gx % 2 === 0) {
+            placeSafe(gx, wingStepY, zLeft - w, bW);
+            placeSafe(gx, wingStepY, zRight + w, bW);
+          }
+        }
+        // 外翼装饰护栏矮柱
+        if (gx % 4 === 0) {
+          const rimL = Math.max(1, zLeft - Math.min(sc.wingZ, zLeft - zOutL));
+          const rimR = Math.min(grid.sz - 2, zRight + Math.min(sc.wingZ, zOutR - zRight));
+          placeSafe(gx, wingStepY + 1, rimL, (st.lights && gx % 16 === 0) ? pal.crown : pal.edge);
+          placeSafe(gx, wingStepY + 1, rimR, (st.lights && gx % 16 === 0) ? pal.crown : pal.edge);
+        }
+      }
     }
   }
 
-  // 2) 周期性拱门 / 柱廊 / 鸟居 / 浮空晶石岛（按 spacing 间隔排列，高压缩、低面数）
-  if (st.arches) {
-    const baseY = Math.max(0, yFloor);
-    for (let gx = xStart + 4; gx < xEnd; gx += step) {
-      if (st.preset === 'void_floating') {
-        // 浮空晶石星岛：左右错落悬浮的黑石/紫水晶棱柱 + 悬灯，不连地也不遮天
-        const sideZ = (((gx / step) | 0) % 2 === 0) ? zLeft : zRight;
-        const altZ = (sideZ === zLeft) ? zRight : zLeft;
-        const hBase = Math.min(grid.sy - 5, yCircuitMax + 2);
-        for (let dy = 0; dy <= 3; dy++) placeSafe(gx, hBase + dy, sideZ, dy === 3 ? pal.crown : pal.pillar);
-        placeSafe(gx, hBase + 1, sideZ + (sideZ === zLeft ? -1 : 1), pal.arch);
-        placeSafe(gx - 1, hBase + 1, sideZ, pal.glass);
-        placeSafe(gx + 1, hBase + 1, sideZ, pal.glass);
-        if (st.lights) placeSafe(gx, hBase + 4, sideZ, pal.spire);
-        // 对侧小型悬浮水晶
-        placeSafe(gx, hBase + 2, altZ, pal.crown);
-        if (st.lights) placeSafe(gx, hBase + 3, altZ, pal.trim);
-        continue;
-      }
-
-      // 两侧立柱
-      for (let gy = baseY; gy <= archTop - 2; gy++) {
-        const isCap = (gy === archTop - 2);
-        placeSafe(gx, gy, zLeft, isCap && st.lights ? pal.trim : pal.pillar);
-        placeSafe(gx, gy, zRight, isCap && st.lights ? pal.trim : pal.pillar);
-        // 赛博/深海额外做外侧光翼鳍片
-        if ((st.preset === 'cyber_tunnel' || st.preset === 'ocean_cathedral') && gy === baseY + 3) {
-          placeSafe(gx, gy, zLeft - 1, pal.glass);
-          placeSafe(gx, gy, zRight + 1, pal.glass);
+  // ===== 2) 纵向天际脊梁与霓虹/星光导轨（把所有跨连成浑然一体的宏大建筑） =====
+  if (st.arches && st.preset !== 'void_floating') {
+    const stringerY = Math.min(grid.sy - 2, archSpring + 2);
+    const crownY = archTop;
+    for (let gx = xStart; gx < xEnd; gx++) {
+      // 两侧纵贯飞檐/桁架梁
+      placeSafe(gx, stringerY, zLeft, (st.lights && gx % 8 === 0) ? pal.trim : pal.edge);
+      placeSafe(gx, stringerY, zRight, (st.lights && gx % 8 === 0) ? pal.trim : pal.edge);
+      if (isGrand) {
+        // 顶部中脊天际光带（保持中空通透，仅 1 格细脊 + 间歇发光）
+        const isRidgeAccent = (gx % 6 === 0);
+        if (st.preset === 'cyber_tunnel' || st.preset === 'starlight_bridge' || st.preset === 'astral_observatory' || st.preset === 'end_citadel') {
+          placeSafe(gx, crownY, zMid, isRidgeAccent && st.lights ? pal.crown : pal.glass);
+        } else if (st.preset === 'emerald_forest') {
+          if (gx % 2 === 0) placeSafe(gx, crownY, zMid, isRidgeAccent ? pal.spire : pal.arch);
+        } else if (st.preset === 'concert_hall' || st.preset === 'imperial_palace' || st.preset === 'sky_sanctuary' || st.preset === 'gothic_cathedral') {
+          placeSafe(gx, crownY, zMid, isRidgeAccent && st.lights ? pal.spire : pal.arch);
         }
       }
+    }
+  }
 
-      // 顶部跨拱 / 横梁
-      if (st.preset === 'sakura_corridor') {
-        // 东方朱红鸟居式双层横梁 + 樱花叶冠 + 悬灯
-        for (let gz = Math.max(0, zLeft - 1); gz <= Math.min(grid.sz - 1, zRight + 1); gz++) {
-          placeSafe(gx, archTop - 1, gz, pal.arch);
-          if (gz >= zLeft && gz <= zRight) placeSafe(gx, archTop - 3, gz, pal.arch);
+  // ===== 3) 16 种独立宏大建筑形制（按 spacing 周期平铺） =====
+  const buildBayAt = (gx, bayIdx, isGrandGate = false) => {
+    const hTop = isGrandGate ? Math.min(grid.sy - 2, archTop + 2) : archTop;
+    const halfSpan = Math.max(2, (zRight - zLeft) * 0.5);
+    const thickPillar = isGrand || isGrandGate;
+
+    switch (st.preset) {
+      case 'starlight_bridge': {
+        // 斜拉悬索玻璃天桥：高耸双灯塔 + 斜拉玻璃星索 + 抛物星穹 + 悬垂星灯
+        const towerTop = Math.min(grid.sy - 2, hTop + (isGrand ? 2 : 0));
+        col(gx, baseY, towerTop, zLeft, pal.pillar, pal.crown, pal.edge, thickPillar);
+        col(gx, baseY, towerTop, zRight, pal.pillar, pal.crown, pal.edge, thickPillar);
+        if (st.lights) {
+          placeSafe(gx, Math.min(grid.sy - 1, towerTop + 1), zLeft, pal.spire);
+          placeSafe(gx, Math.min(grid.sy - 1, towerTop + 1), zRight, pal.spire);
         }
-        // 顶冠两侧翘角 + 花叶点缀
-        placeSafe(gx, archTop, Math.max(0, zLeft - 1), pal.arch);
-        placeSafe(gx, archTop, Math.min(grid.sz - 1, zRight + 1), pal.arch);
-        for (let dx = -1; dx <= 1; dx++) {
-          placeSafe(gx + dx, archTop, zLeft, pal.spire);
-          placeSafe(gx + dx, archTop, zRight, pal.spire);
-          if (dx !== 0) {
-            placeSafe(gx + dx, archTop - 1, zLeft, pal.glass);
-            placeSafe(gx + dx, archTop - 1, zRight, pal.glass);
+        // 斜拉悬索（沿 ±X 优雅拉向桥面）
+        const cableSpan = Math.min(Math.floor(step * 0.42), isGrand ? 9 : 5);
+        for (let k = 1; k <= cableSpan; k++) {
+          const cy = Math.round(towerTop - 1 - (k / (cableSpan + 1)) * (towerTop - baseY - 2));
+          if (cy > yCircuitMax + 1 || zLeft < zInnerMin - 2) {
+            placeSafe(gx + k, cy, zLeft, k % 2 === 0 ? pal.glass : pal.accent);
+            placeSafe(gx - k, cy, zLeft, k % 2 === 0 ? pal.glass : pal.accent);
+            placeSafe(gx + k, cy, zRight, k % 2 === 0 ? pal.glass : pal.accent);
+            placeSafe(gx - k, cy, zRight, k % 2 === 0 ? pal.glass : pal.accent);
           }
+        }
+        // 抛物星穹
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan;
+          const yA = Math.round(archSpring + (1 - u * u) * (hTop - archSpring));
+          placeSafe(gx, yA, gz, Math.abs(gz - zMid) % 3 === 0 ? pal.glass : pal.arch);
+          if (isGrand) placeSafe(gx + 1, yA, gz, pal.glass);
+        }
+        drawChandelier(gx, hTop, zMid, isGrand ? 3 : 2, pal.spire, pal.crown, pal.glass);
+        // 外侧浮空星塔（宏大/史诗）
+        if (isGrand && zOutL < zLeft - 3) {
+          const oy = baseY + 2 + (bayIdx % 2) * 3;
+          col(gx, oy, Math.min(grid.sy - 3, oy + (isEpic ? 12 : 8)), zOutL, pal.pillar, pal.crown, pal.edge, false);
+          col(gx, oy, Math.min(grid.sy - 3, oy + (isEpic ? 12 : 8)), zOutR, pal.pillar, pal.crown, pal.edge, false);
+          if (st.lights) {
+            placeSafe(gx, Math.min(grid.sy - 2, oy + (isEpic ? 13 : 9)), zOutL, pal.spire);
+            placeSafe(gx, Math.min(grid.sy - 2, oy + (isEpic ? 13 : 9)), zOutR, pal.spire);
+          }
+        }
+        break;
+      }
+
+      case 'cyber_tunnel': {
+        // 赛博霓虹巨构隧道：八角折面龙门 + 外翼散热光鳍 + 悬空全息霓虹框
+        const diag = Math.max(3, Math.min(7, Math.round(halfSpan * 0.42)));
+        col(gx, baseY, archSpring + 2, zLeft, pal.pillar, pal.crown, pal.edge, thickPillar);
+        col(gx, baseY, archSpring + 2, zRight, pal.pillar, pal.crown, pal.edge, thickPillar);
+        // 八角斜顶 + 顶部平冠
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const dEdge = Math.min(gz - zLeft, zRight - gz);
+          const yO = dEdge < diag
+            ? Math.round(archSpring + 2 + (dEdge / diag) * (hTop - archSpring - 2))
+            : hTop;
+          const isNeon = (dEdge === diag || Math.abs(gz - zMid) <= 1);
+          placeSafe(gx, yO, gz, isNeon ? (bayIdx % 2 === 0 ? pal.glass : pal.accent) : pal.arch);
+          if (isGrand) placeSafe(gx + 1, yO, gz, isNeon ? pal.crown : pal.pillar);
+        }
+        // 外侧多级散热光鳍（超强科幻轮廓）
+        const finLen = isEpic ? 9 : (isGrand ? 6 : 3);
+        for (let fy = baseY + 3; fy <= hTop - 1; fy += 3) {
+          for (let f = 1; f <= finLen; f++) {
+            const blk = f === finLen && st.lights ? pal.crown : (f % 2 === 0 ? pal.glass : pal.accent);
+            placeSafe(gx, fy, zLeft - f, blk);
+            placeSafe(gx, fy, zRight + f, blk);
+          }
+        }
+        // 外翼全息数据塔
+        if (isGrand && zOutL < zLeft - 3) {
+          col(gx, baseY, hTop - 2, zOutL, pal.pillar, pal.crown, pal.edge, false);
+          col(gx, baseY, hTop - 2, zOutR, pal.pillar, pal.crown, pal.edge, false);
+          for (let hy = baseY + 2; hy < hTop - 2; hy += 4) {
+            placeSafe(gx, hy, zOutL, bayIdx % 2 === 0 ? pal.glass : pal.accent);
+            placeSafe(gx, hy, zOutR, bayIdx % 2 === 0 ? pal.glass : pal.accent);
+          }
+        }
+        break;
+      }
+
+      case 'sakura_corridor': {
+        // 东方朱红千本鸟居 + 双层翘角飞檐 + 外侧樱林灯笼台
+        col(gx, baseY, hTop - 2, zLeft, pal.pillar, pal.edge, pal.edge, thickPillar);
+        col(gx, baseY, hTop - 2, zRight, pal.pillar, pal.edge, pal.edge, thickPillar);
+        const overhang = isGrand ? 4 : 2;
+        const zA = Math.max(0, zLeft - overhang), zB = Math.min(grid.sz - 1, zRight + overhang);
+        // 下枋贯木 + 上笠木飞檐
+        for (let gz = zA; gz <= zB; gz++) {
+          const dSide = Math.min(gz - zA, zB - gz);
+          const lift = dSide === 0 ? 2 : (dSide === 1 ? 1 : 0);
+          placeSafe(gx, hTop - 1 + lift, gz, pal.pillar);
+          if (isGrand) placeSafe(gx + 1, hTop - 1 + lift, gz, pal.arch);
+          if (gz >= zLeft - 1 && gz <= zRight + 1) placeSafe(gx, hTop - 4, gz, pal.pillar);
+        }
+        // 鸟居中央额束牌匾 + 悬灯
+        fillBox(gx, hTop - 3, zMid - 1, gx, hTop - 2, zMid + 1, pal.trim);
+        if (st.lights) {
+          placeSafe(gx, hTop - 5, zLeft + 1, pal.crown);
+          placeSafe(gx, hTop - 5, zRight - 1, pal.crown);
+          placeSafe(gx, hTop - 5, zMid, pal.crown);
+        }
+        // 外侧樱树树冠 + 石灯笼柱（宏大庭院氛围）
+        if (isGrand && zOutL < zLeft - 3) {
+          for (const tz of [zOutL, zOutR]) {
+            const trunkTop = Math.min(grid.sy - 5, baseY + (isEpic ? 12 : 8));
+            col(gx, baseY, trunkTop, tz, 'minecraft:dark_oak_log', 'minecraft:dark_oak_log', 'minecraft:dark_oak_log', false);
+            for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 0; dy <= 2; dy++) {
+              if (Math.abs(dx) + Math.abs(dz) + dy > 4) continue;
+              placeSafe(gx + dx, trunkTop + dy, tz + dz, (dx + dz + dy) % 3 === 0 ? pal.glass : pal.spire);
+            }
+            if (st.lights) placeSafe(gx, trunkTop - 1, tz + (tz === zOutL ? 1 : -1), pal.crown);
+          }
+        }
+        break;
+      }
+
+      case 'concert_hall': {
+        // 黄金音乐厅：双排科林斯石英巨柱 + 藻井穹拱 + 黄金水晶巨型吊灯 + 侧廊包厢
+        col(gx, baseY, hTop - 2, zLeft, pal.pillar, pal.spire, pal.edge, thickPillar);
+        col(gx, baseY, hTop - 2, zRight, pal.pillar, pal.spire, pal.edge, thickPillar);
+        // 藻井双层拱肋
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan;
+          const yA = Math.round(archSpring + (1 - u * u) * (hTop - archSpring));
+          const isGold = Math.abs(gz - zMid) <= 1 || Math.abs(gz - zMid) === Math.round(halfSpan * 0.5);
+          placeSafe(gx, yA, gz, isGold ? pal.spire : pal.arch);
+          if (isGrand) {
+            placeSafe(gx + 1, yA, gz, pal.arch);
+            if (Math.abs(gz - zMid) % 3 === 0) placeSafe(gx, Math.min(grid.sy - 1, yA + 1), gz, pal.glass);
+          }
+        }
+        drawChandelier(gx, hTop, zMid, isGrand ? 4 : 2, pal.spire, pal.crown, pal.accent);
+        // 外排宏大科林斯柱廊 + 二层金色包厢横梁
+        if (isGrand && zOutL < zLeft - 3) {
+          col(gx, baseY, hTop - 3, zOutL, pal.pillar, pal.spire, pal.edge, true);
+          col(gx, baseY, hTop - 3, zOutR, pal.pillar, pal.spire, pal.edge, true);
+          const balcY = Math.round((baseY + hTop) * 0.52);
+          for (let gz = zOutL; gz <= zLeft; gz++) placeSafe(gx, balcY, gz, pal.arch);
+          for (let gz = zRight; gz <= zOutR; gz++) placeSafe(gx, balcY, gz, pal.arch);
+          if (st.lights) {
+            placeSafe(gx, balcY + 1, zOutL + 1, pal.crown);
+            placeSafe(gx, balcY + 1, zOutR - 1, pal.crown);
+          }
+        }
+        break;
+      }
+
+      case 'ocean_cathedral': {
+        // 深海海晶晶殿：宽拱海底隧道 + 外侧紫晶珊瑚飞扶壁 + 悬浮海晶灯柱
+        col(gx, baseY, archSpring + 2, zLeft, pal.pillar, pal.crown, pal.edge, thickPillar);
+        col(gx, baseY, archSpring + 2, zRight, pal.pillar, pal.crown, pal.edge, thickPillar);
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan;
+          const yA = Math.round(archSpring + 1 + Math.sqrt(Math.max(0, 1 - u * u)) * (hTop - archSpring - 1));
+          placeSafe(gx, yA, gz, Math.abs(gz - zMid) % 2 === 0 ? pal.arch : pal.glass);
+          if (isGrand) placeSafe(gx + 1, yA, gz, pal.accent);
+        }
+        drawChandelier(gx, hTop, zMid, isGrand ? 3 : 2, pal.spire, pal.crown, pal.glass);
+        // 外侧倾斜海晶飞扶壁 + 紫水晶簇
+        if (isGrand && zOutL < zLeft - 3) {
+          const span = zLeft - zOutL;
+          for (let s = 1; s <= span; s++) {
+            const by = Math.round(archSpring + 1 - (s / span) * (archSpring - baseY - 1));
+            placeSafe(gx, by, zLeft - s, s % 2 === 0 ? pal.arch : pal.glass);
+            placeSafe(gx, by, zRight + s, s % 2 === 0 ? pal.arch : pal.glass);
+          }
+          col(gx, baseY, baseY + Math.min(10, hTop - baseY - 2), zOutL, pal.pillar, pal.spire, pal.edge, false);
+          col(gx, baseY, baseY + Math.min(10, hTop - baseY - 2), zOutR, pal.pillar, pal.spire, pal.edge, false);
+          if (st.lights) {
+            placeSafe(gx, baseY + Math.min(11, hTop - baseY - 1), zOutL, pal.crown);
+            placeSafe(gx, baseY + Math.min(11, hTop - baseY - 1), zOutR, pal.crown);
+          }
+        }
+        break;
+      }
+
+      case 'void_floating': {
+        // 浮空晶石星岛：巨型错落倒锥黑石岛 + 紫水晶尖塔 + 高空悬浮裂隙晶簇
+        const sideL = (bayIdx % 2 === 0);
+        const mainZ = sideL ? zOutL : zOutR;
+        const altZ = sideL ? zOutR : zOutL;
+        const hBase = Math.min(grid.sy - 8, yCircuitMax + (isGrand ? 4 : 2));
+        drawIslet(gx, hBase, mainZ, isGrand ? 3 : 2, isGrand ? 3 : 2, isGrand ? 6 : 3, pal.arch, pal.pillar, pal.crown, pal.crown);
+        drawIslet(gx, Math.min(grid.sy - 6, hBase + 3), altZ, isGrand ? 2 : 1, isGrand ? 2 : 1, isGrand ? 4 : 2, pal.pillar, pal.accent, pal.trim, pal.glass);
+        // 中央高空漂浮水晶灯簇
+        if (isGrand) {
+          drawIslet(gx, Math.min(grid.sy - 4, hTop - 1), zMid, 1, 2, 2, pal.crown, pal.arch, pal.spire, pal.spire);
+        }
+        // 两侧内缘漂浮阶梯晶石
+        placeSafe(gx, baseY + 1, zLeft, pal.pillar);
+        placeSafe(gx, baseY + 1, zRight, pal.pillar);
+        if (st.lights) {
+          placeSafe(gx, baseY + 2, zLeft, pal.trim);
+          placeSafe(gx, baseY + 2, zRight, pal.trim);
+        }
+        break;
+      }
+
+      case 'gothic_cathedral': {
+        // 哥特圣殿穹廊：尖顶肋拱（Pointed Ogive）+ 双层外置飞扶壁 + 玫瑰彩绘玻璃墙 + 尖塔群
+        col(gx, baseY, hTop - 1, zLeft, pal.pillar, pal.edge, pal.edge, thickPillar);
+        col(gx, baseY, hTop - 1, zRight, pal.pillar, pal.edge, pal.edge, thickPillar);
+        // 尖顶哥特肋拱
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = Math.abs((gz - zMid) / halfSpan);
+          const yG = Math.round(archSpring + (1 - Math.pow(u, 1.3)) * (hTop - archSpring));
+          placeSafe(gx, yG, gz, pal.arch);
+          if (isGrand) placeSafe(gx + 1, yG, gz, pal.pillar);
+          // 顶部玫瑰彩窗填充
+          if (isGrand && yG > archSpring + 2 && Math.abs(gz - zMid) <= Math.round(halfSpan * 0.65)) {
+            placeSafe(gx, yG - 1, gz, (gz % 2 === 0) ? pal.glass : pal.accent);
+          }
+        }
+        // 尖塔 Pinnacles
+        const spireH = isEpic ? 5 : 3;
+        for (let s = 1; s <= spireH; s++) {
+          placeSafe(gx, Math.min(grid.sy - 1, hTop - 1 + s), zLeft, s === spireH ? pal.spire : pal.arch);
+          placeSafe(gx, Math.min(grid.sy - 1, hTop - 1 + s), zRight, s === spireH ? pal.spire : pal.arch);
+        }
+        drawChandelier(gx, hTop, zMid, isGrand ? 4 : 2, pal.spire, pal.crown, pal.trim);
+        // 双层外置飞扶壁（真正哥特灵魂！）
+        if (isGrand && zOutL < zLeft - 3) {
+          col(gx, baseY, hTop - 2, zOutL, pal.pillar, pal.edge, pal.edge, true);
+          col(gx, baseY, hTop - 2, zOutR, pal.pillar, pal.edge, pal.edge, true);
+          const span = zLeft - zOutL;
+          for (const tierOff of [0, -4]) {
+            for (let s = 1; s < span; s++) {
+              const fy = Math.round(hTop - 3 + tierOff - (s / span) * 4);
+              if (fy > baseY + 1) {
+                placeSafe(gx, fy, zLeft - s, pal.arch);
+                placeSafe(gx, fy, zRight + s, pal.arch);
+              }
+            }
+          }
+          if (st.lights) {
+            placeSafe(gx, Math.min(grid.sy - 1, hTop - 1), zOutL, pal.trim);
+            placeSafe(gx, Math.min(grid.sy - 1, hTop - 1), zOutR, pal.trim);
+          }
+        }
+        break;
+      }
+
+      case 'imperial_palace': {
+        // 紫禁琉璃御道：朱漆巨柱 + 鎏金斗拱 + 重檐琉璃金顶 + 汉白玉华表宫灯
+        col(gx, baseY, hTop - 3, zLeft, pal.pillar, pal.spire, pal.walkA, thickPillar);
+        col(gx, baseY, hTop - 3, zRight, pal.pillar, pal.spire, pal.walkA, thickPillar);
+        const overhang = isGrand ? 5 : 2;
+        const zA = Math.max(0, zLeft - overhang), zB = Math.min(grid.sz - 1, zRight + overhang);
+        // 重檐琉璃金顶（下檐宽挑，上檐高起）
+        for (let gz = zA; gz <= zB; gz++) {
+          const u = Math.abs((gz - zMid) / Math.max(2, (zB - zA) * 0.5));
+          const yRoof = Math.round(hTop - 3 + (1 - u) * 3.5 + (u > 0.88 ? 1.5 : 0));
+          placeSafe(gx, yRoof, gz, u < 0.15 ? pal.spire : pal.arch);
+          if (isGrand) placeSafe(gx + 1, yRoof, gz, pal.arch);
+          if (gz >= zLeft && gz <= zRight) placeSafe(gx, hTop - 4, gz, pal.accent);
+        }
+        // 中央正脊金龙宝顶 + 悬宫灯
+        fillBox(gx, hTop, zMid - 1, gx, hTop, zMid + 1, pal.spire);
+        if (st.lights) {
+          placeSafe(gx, hTop - 5, zLeft + 1, pal.crown);
+          placeSafe(gx, hTop - 5, zRight - 1, pal.crown);
+          placeSafe(gx, hTop - 5, zMid, pal.crown);
+        }
+        // 外侧汉白玉华表石柱
+        if (isGrand && zOutL < zLeft - 3) {
+          const hHua = Math.min(grid.sy - 3, hTop - 1);
+          col(gx, baseY, hHua, zOutL, pal.edge, pal.spire, pal.walkA, false);
+          col(gx, baseY, hHua, zOutR, pal.edge, pal.spire, pal.walkA, false);
+          placeSafe(gx, hHua - 2, zOutL - 1, pal.walkA); placeSafe(gx, hHua - 2, zOutL + 1, pal.walkA);
+          placeSafe(gx, hHua - 2, zOutR - 1, pal.walkA); placeSafe(gx, hHua - 2, zOutR + 1, pal.walkA);
+          if (st.lights) {
+            placeSafe(gx, Math.min(grid.sy - 1, hHua + 1), zOutL, pal.trim);
+            placeSafe(gx, Math.min(grid.sy - 1, hHua + 1), zOutR, pal.trim);
+          }
+        }
+        break;
+      }
+
+      case 'glacier_palace': {
+        // 极地冰晶回廊：锯齿冰晶尖拱 + 蓝冰透明冰柱 + 悬垂冰棱刺 + 外侧冰山棱塔
+        col(gx, baseY, archSpring + 2, zLeft, pal.pillar, pal.crown, pal.arch, thickPillar);
+        col(gx, baseY, archSpring + 2, zRight, pal.pillar, pal.crown, pal.arch, thickPillar);
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = Math.abs((gz - zMid) / halfSpan);
+          const saw = (Math.abs(gz - zMid) % 3 === 0) ? 1 : 0;
+          const yI = Math.round(archSpring + 1 + (1 - u) * (hTop - archSpring - 1)) + saw;
+          placeSafe(gx, Math.min(grid.sy - 2, yI), gz, (gz % 2 === 0) ? pal.pillar : pal.glass);
+          // 悬垂冰锥
+          if (st.lights && Math.abs(gz - zMid) % 4 === 2 && yI - 2 > yCircuitMax + 2) {
+            placeSafe(gx, yI - 1, gz, pal.accent);
+            placeSafe(gx, yI - 2, gz, pal.spire);
+          }
+        }
+        drawChandelier(gx, hTop, zMid, isGrand ? 4 : 2, pal.spire, pal.crown, pal.accent);
+        // 外侧高耸蓝冰晶体尖塔
+        if (isGrand && zOutL < zLeft - 3) {
+          for (const tz of [zOutL, zOutR]) {
+            const peak = Math.min(grid.sy - 2, hTop + (bayIdx % 2 === 0 ? 1 : -2));
+            col(gx, baseY, peak, tz, pal.pillar, pal.crown, pal.arch, true);
+            col(gx - 1, baseY, Math.max(baseY + 3, peak - 4), tz, pal.glass, pal.accent, pal.arch, false);
+            col(gx + 2, baseY, Math.max(baseY + 3, peak - 5), tz, pal.arch, pal.glass, pal.arch, false);
+          }
+        }
+        break;
+      }
+
+      case 'desert_temple': {
+        // 沙海太阳神殿：巨型方尖碑柱阵 + 神殿巨石横额 + 阶梯金字塔外翼 + 鎏金圣火火盆
+        col(gx, baseY, hTop - 2, zLeft, pal.pillar, pal.spire, pal.edge, thickPillar);
+        col(gx, baseY, hTop - 2, zRight, pal.pillar, pal.spire, pal.edge, thickPillar);
+        // 古埃及神殿宽阔双层石楣 + 中央金日轮
+        for (let gz = zLeft - 1; gz <= zRight + 1; gz++) {
+          placeSafe(gx, hTop - 2, gz, pal.edge);
+          placeSafe(gx, hTop - 1, gz, Math.abs(gz - zMid) <= 2 ? pal.spire : pal.arch);
+          if (isGrand) placeSafe(gx + 1, hTop - 2, gz, pal.pillar);
         }
         if (st.lights) {
-          placeSafe(gx, archTop - 4, zLeft + 1, pal.crown);
-          placeSafe(gx, archTop - 4, zRight - 1, pal.crown);
+          placeSafe(gx, hTop, zMid, pal.crown);
+          placeSafe(gx, hTop - 3, zMid, pal.trim);
+          placeSafe(gx, hTop, zLeft, pal.crown);
+          placeSafe(gx, hTop, zRight, pal.crown);
         }
-      } else {
-        // 抛物穹拱（星光天桥 / 赛博隧道 / 音乐厅 / 深海晶殿）
-        const halfSpan = Math.max(1, (zRight - zLeft) * 0.5);
-        for (let gz = zLeft; gz <= zRight; gz++) {
-          const u = (gz - zMid) / halfSpan; // [-1, 1]
-          const yArch = Math.round(archTop - 2 + (1 - u * u) * 2.2);
-          const isCenter = Math.abs(gz - zMid) <= 1;
-          let blk = pal.arch;
-          if (st.preset === 'cyber_tunnel' && (Math.abs(gz - zMid) === 2 || isCenter)) blk = pal.glass;
-          if (st.preset === 'ocean_cathedral' && Math.abs(gz - zMid) % 2 === 1) blk = pal.glass;
-          if (st.preset === 'concert_hall' && isCenter) blk = pal.spire;
-          placeSafe(gx, yArch, gz, blk);
-          if (st.lights && isCenter && gz === zMid) {
-            placeSafe(gx, Math.min(grid.sy - 1, yArch + 1), gz, pal.spire);
-            placeSafe(gx, yArch - 1, gz, pal.crown);
+        // 外侧高耸方尖碑（Obelisk）+ 阶梯基座
+        if (isGrand && zOutL < zLeft - 3) {
+          for (const tz of [zOutL, zOutR]) {
+            fillBox(gx - 1, baseY, tz - 1, gx + 1, baseY + 2, tz + 1, pal.arch);
+            const obTop = Math.min(grid.sy - 2, hTop + 1);
+            col(gx, baseY + 3, obTop - 1, tz, pal.pillar, pal.edge, pal.edge, false);
+            placeSafe(gx, obTop, tz, pal.spire);
+            if (st.lights) placeSafe(gx, baseY + 3, tz + (tz === zOutL ? 1 : -1), pal.crown);
           }
         }
+        break;
+      }
+
+      case 'nether_citadel': {
+        // 熔岩黑石要塞：嵌金黑石城垛巨堡 + 哭泣黑曜石裂纹拱 + 熔岩哨塔
+        col(gx, baseY, hTop - 1, zLeft, pal.pillar, pal.edge, pal.edge, thickPillar);
+        col(gx, baseY, hTop - 1, zRight, pal.pillar, pal.edge, pal.edge, thickPillar);
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan;
+          const yN = Math.round(archSpring + (1 - u * u) * (hTop - archSpring - 1));
+          placeSafe(gx, yN, gz, Math.abs(gz - zMid) % 3 === 0 ? pal.spire : pal.arch);
+          // 锯齿堡垒城垛
+          if (Math.abs(gz - zMid) % 2 === 0) placeSafe(gx, Math.min(grid.sy - 2, yN + 1), gz, pal.edge);
+        }
+        if (st.lights) {
+          placeSafe(gx, hTop - 2, zMid, pal.trim);
+          placeSafe(gx, baseY + 2, zLeft + 1, pal.crown);
+          placeSafe(gx, baseY + 2, zRight - 1, pal.crown);
+        }
+        // 外侧熔岩烽火哨塔
+        if (isGrand && zOutL < zLeft - 3) {
+          for (const tz of [zOutL, zOutR]) {
+            const tTop = Math.min(grid.sy - 3, hTop);
+            col(gx, baseY, tTop, tz, pal.arch, pal.edge, pal.pillar, true);
+            for (let by = baseY + 3; by < tTop - 1; by += 3) placeSafe(gx, by, tz + (tz === zOutL ? 1 : -1), pal.accent);
+            if (st.lights) {
+              placeSafe(gx, Math.min(grid.sy - 2, tTop + 1), tz, pal.trim);
+              placeSafe(gx, Math.min(grid.sy - 2, tTop + 1), tz + (tz === zOutL ? -1 : 1), pal.glass);
+            }
+          }
+        }
+        break;
+      }
+
+      case 'sky_sanctuary': {
+        // 云端天空圣域：洁白石英鎏金天使翼展拱门 + 外侧漂浮云团岛 + 圣光方尖塔
+        col(gx, baseY, archSpring + 2, zLeft, pal.pillar, pal.edge, pal.arch, thickPillar);
+        col(gx, baseY, archSpring + 2, zRight, pal.pillar, pal.edge, pal.arch, thickPillar);
+        // 展翼双弧（中间略低两侧高扬的天使之翼轮廓）
+        for (let gz = zLeft - (isGrand ? 4 : 1); gz <= zRight + (isGrand ? 4 : 1); gz++) {
+          const u = Math.abs((gz - zMid) / halfSpan);
+          const wingY = u <= 1
+            ? Math.round(archSpring + 1 + (1 - u * u) * (hTop - archSpring - 2))
+            : Math.round(hTop - 3 + (u - 1) * 5);
+          placeSafe(gx, Math.min(grid.sy - 2, wingY), gz, u > 1 ? pal.glass : (Math.abs(gz - zMid) <= 1 ? pal.edge : pal.arch));
+          if (isGrand && u > 1 && st.lights) placeSafe(gx, Math.min(grid.sy - 1, wingY + 1), gz, pal.spire);
+        }
+        drawChandelier(gx, hTop - 1, zMid, isGrand ? 3 : 2, pal.spire, pal.crown, pal.glass);
+        // 外侧洁白云团浮岛 + 金塔
+        if (isGrand && zOutL < zLeft - 3) {
+          const cy = Math.min(grid.sy - 6, baseY + 5 + (bayIdx % 2) * 3);
+          drawIslet(gx, cy, zOutL, 2, 2, 2, pal.walkA, pal.wing, pal.glass, pal.edge);
+          drawIslet(gx, cy, zOutR, 2, 2, 2, pal.walkA, pal.wing, pal.glass, pal.edge);
+        }
+        break;
+      }
+
+      case 'emerald_forest': {
+        // 翡翠精灵古林：参天巨树干拱门 + 层叠茂密花叶穹顶 + 悬垂藤灯
+        col(gx, baseY, archSpring + 2, zLeft, pal.pillar, pal.pillar, pal.pillar, thickPillar);
+        col(gx, baseY, archSpring + 2, zRight, pal.pillar, pal.pillar, pal.pillar, thickPillar);
+        // 树枝自然弯曲形成穹顶 + 层叠花叶树冠
+        for (let gz = zLeft - 2; gz <= zRight + 2; gz++) {
+          const u = (gz - zMid) / (halfSpan + 2);
+          const yTree = Math.round(archSpring + 1 + (1 - u * u) * (hTop - archSpring - 1));
+          placeSafe(gx, yTree, gz, Math.abs(u) > 0.65 ? pal.pillar : pal.arch);
+          for (let dx = -1; dx <= 1; dx++) {
+            const lf = ((gx + gz + dx) % 5 === 0) ? pal.spire : ((gz % 2 === 0) ? pal.arch : pal.accent);
+            placeSafe(gx + dx, Math.min(grid.sy - 2, yTree + 1), gz, lf);
+            if (isGrand && dx === 0) placeSafe(gx, Math.min(grid.sy - 1, yTree + 2), gz, pal.accent);
+          }
+          // 悬垂发光精灵灯藤
+          if (st.lights && Math.abs(gz - zMid) % 5 === 2 && yTree - 3 > yCircuitMax + 2) {
+            placeSafe(gx, yTree - 1, gz, pal.accent);
+            placeSafe(gx, yTree - 2, gz, pal.crown);
+          }
+        }
+        // 外侧参天精灵古树
+        if (isGrand && zOutL < zLeft - 3) {
+          for (const tz of [zOutL, zOutR]) {
+            const tH = Math.min(grid.sy - 5, hTop - 1);
+            col(gx, baseY, tH, tz, pal.pillar, pal.pillar, pal.pillar, true);
+            for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = -1; dy <= 2; dy++) {
+              if (Math.abs(dx) + Math.abs(dz) + Math.abs(dy) > 4) continue;
+              placeSafe(gx + dx, tH + dy, tz + dz, (dx + dz) % 3 === 0 ? pal.spire : pal.arch);
+            }
+          }
+        }
+        break;
+      }
+
+      case 'steampunk_viaduct': {
+        // 蒸汽铜铁高架桥：氧化铜/红铜工业桁架 + 铁栏斜撑 + 侧翼巨型齿轮轮廓环 + 煤气灯塔
+        col(gx, baseY, hTop - 1, zLeft, pal.pillar, pal.edge, pal.walkB, thickPillar);
+        col(gx, baseY, hTop - 1, zRight, pal.pillar, pal.edge, pal.walkB, thickPillar);
+        // 工业双层拱桁架（下拱 + 上平桁梁 + 铁栏竖撑）
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan;
+          const yLow = Math.round(archSpring + (1 - u * u) * (hTop - archSpring - 2));
+          placeSafe(gx, yLow, gz, pal.arch);
+          placeSafe(gx, hTop - 1, gz, pal.pillar);
+          if (Math.abs(gz - zMid) % 3 === 0) {
+            for (let ty = yLow + 1; ty < hTop - 1; ty++) placeSafe(gx, ty, gz, pal.spire);
+          }
+        }
+        drawChandelier(gx, hTop - 1, zMid, isGrand ? 3 : 2, pal.spire, pal.crown, pal.edge);
+        // 外侧巨型蒸汽齿轮环（围绕 X-Y 平面立在桥梁两侧！）
+        if (isGrand && zOutL < zLeft - 3) {
+          const gearR = isEpic ? 6 : 4;
+          const gearCy = Math.min(grid.sy - gearR - 2, Math.max(baseY + gearR + 1, archSpring));
+          for (const gz of [zOutL, zOutR]) {
+            for (let i = 0; i < 24; i++) {
+              const a = (i / 24) * Math.PI * 2;
+              const px = gx + Math.round(Math.cos(a) * gearR);
+              const py = gearCy + Math.round(Math.sin(a) * gearR);
+              placeSafe(px, py, gz, i % 3 === 0 ? pal.arch : pal.pillar);
+              if (i % 3 === 0) {
+                placeSafe(gx + Math.round(Math.cos(a) * (gearR + 1)), gearCy + Math.round(Math.sin(a) * (gearR + 1)), gz, pal.edge);
+              }
+            }
+            placeSafe(gx, gearCy, gz, st.lights ? pal.trim : pal.accent);
+          }
+        }
+        break;
+      }
+
+      case 'astral_observatory': {
+        // 星环天体观测台：完整 360° 浑天仪光环（交替倾斜）+ 悬浮发光星体 + 深板岩星轨架
+        const ringCy = Math.round((yCircuitMax + 2 + hTop) * 0.5) - 1;
+        const ringRy = Math.max(5, Math.min(hTop - ringCy, ringCy - baseY + 1));
+        const ringRz = Math.max(halfSpan + 1, Math.min(zRight - zMid + (isGrand ? 4 : 1), Math.floor(grid.sz * 0.45)));
+        const tilt = (bayIdx % 2 === 0 ? 1 : -1) * (isGrand ? 3 : 1.5);
+        drawRing360(gx, Math.max(baseY + ringRy, ringCy), zMid, ringRy, ringRz, pal.arch, pal.crown, tilt);
+        if (isGrand) {
+          // 垂直副环
+          drawRing360(gx, Math.max(baseY + ringRy, ringCy), zMid, Math.max(4, ringRy - 2), Math.max(halfSpan, ringRz - 2), pal.pillar, pal.glass, -tilt * 0.6);
+        }
+        // 两侧天文台支柱 + 悬浮发光星球
+        col(gx, baseY, archSpring + 1, zLeft, pal.pillar, pal.crown, pal.edge, false);
+        col(gx, baseY, archSpring + 1, zRight, pal.pillar, pal.crown, pal.edge, false);
+        if (isGrand && zOutL < zLeft - 3) {
+          const orbY = Math.min(grid.sy - 4, archSpring + 4 + (bayIdx % 2) * 3);
+          for (const oz of [zOutL, zOutR]) {
+            placeSafe(gx, orbY, oz, pal.crown);
+            placeSafe(gx, orbY + 1, oz, pal.glass); placeSafe(gx, orbY - 1, oz, pal.glass);
+            placeSafe(gx - 1, orbY, oz, pal.accent); placeSafe(gx + 1, orbY, oz, pal.accent);
+            if (st.lights) placeSafe(gx, orbY + 2, oz, pal.spire);
+          }
+        }
+        break;
+      }
+
+      case 'end_citadel': {
+        // 末地紫珀圣城：末地城式悬挑紫珀双塔 + 末地烛螺旋灯 + 紫罗兰琉璃天桥
+        const topT = Math.min(grid.sy - 2, hTop + (isGrand ? 1 : 0));
+        col(gx, baseY, topT - 3, zLeft, pal.pillar, pal.walkA, pal.walkA, thickPillar);
+        col(gx, baseY, topT - 3, zRight, pal.pillar, pal.walkA, pal.walkA, thickPillar);
+        // 末地城经典悬挑顶舱（外扩 1 格的方形顶楼 + 锯齿紫珀冠）
+        for (const tz of [zLeft, zRight]) {
+          fillBox(gx - 1, topT - 3, tz - 1, gx + 1, topT - 3, tz + 1, pal.walkA);
+          for (const [dx, dz] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+            placeSafe(gx + dx, topT - 2, tz + dz, pal.arch);
+            placeSafe(gx + dx, topT - 1, tz + dz, pal.pillar);
+            if (st.lights) placeSafe(gx + dx, topT, tz + dz, pal.crown);
+          }
+        }
+        // 高空连接紫罗兰琉璃桥
+        for (let gz = zLeft + 1; gz <= zRight - 1; gz++) {
+          placeSafe(gx, topT - 3, gz, Math.abs(gz - zMid) % 2 === 0 ? pal.arch : pal.glass);
+          if (Math.abs(gz - zMid) === 1 && st.lights) placeSafe(gx, topT - 2, gz, pal.crown);
+        }
+        // 外侧悬浮紫珀哨塔
+        if (isGrand && zOutL < zLeft - 3) {
+          const fy = baseY + 3 + (bayIdx % 2) * 3;
+          for (const oz of [zOutL, zOutR]) {
+            col(gx, fy, Math.min(grid.sy - 3, fy + (isEpic ? 11 : 7)), oz, pal.arch, pal.spire, pal.walkA, false);
+            if (st.lights) placeSafe(gx, Math.min(grid.sy - 2, fy + (isEpic ? 12 : 8)), oz, pal.crown);
+          }
+        }
+        break;
+      }
+    }
+  };
+
+  // 主周期循环
+  if (st.arches) {
+    let bayIdx = 0;
+    const xFirst = bounds.bayPhaseZero ? xStart : (xStart + 4);
+    for (let gx = xFirst; gx < xEnd; gx += step) {
+      buildBayAt(gx, bayIdx++, false);
+    }
+  }
+
+  // ===== 4) 宏大首尾凯旋门 / 入口巨型牌坊（gates: true，可自由开关；单跨模块导出时关闭以保证无缝平铺） =====
+  if (st.gates && st.arches && (xEnd - xStart) >= 20) {
+    const gatePositions = [xStart + 2, xEnd - 4];
+    for (let gi = 0; gi < gatePositions.length; gi++) {
+      const gx = gatePositions[gi];
+      buildBayAt(gx, gi * 2, true);
+      // 双柱加厚凯旋门框 + 顶端华冠
+      const gateTop = Math.min(grid.sy - 2, archTop + 2);
+      col(gx - 1, baseY, gateTop - 1, zLeft, pal.edge, pal.crown, pal.pillar, false);
+      col(gx + 1, baseY, gateTop - 1, zLeft, pal.edge, pal.crown, pal.pillar, false);
+      col(gx - 1, baseY, gateTop - 1, zRight, pal.edge, pal.crown, pal.pillar, false);
+      col(gx + 1, baseY, gateTop - 1, zRight, pal.edge, pal.crown, pal.pillar, false);
+      if (st.lights) {
+        placeSafe(gx, Math.min(grid.sy - 1, gateTop), zLeft, pal.spire);
+        placeSafe(gx, Math.min(grid.sy - 1, gateTop), zRight, pal.spire);
+        placeSafe(gx, Math.min(grid.sy - 1, gateTop), zMid, pal.crown);
       }
     }
   }
+
   return placed;
+}
+
+// ===== 独立可复制单跨建筑模块构建器（不依赖 NBS 曲目，一键导出供 Litematica / WorldEdit //stack 无限平铺）=====
+function buildStageBayModule(presetId, cfg = {}, opts = {}) {
+  const st = normStageSettings({ ...cfg, preset: presetId || (cfg && cfg.preset) || 'starlight_bridge', gates: !!opts.gates });
+  if (st.preset === 'none') throw new Error('请先选择 16 套场景建筑主题之一再导出单跨模块');
+  const bays = Math.max(1, Math.min(4, Math.round(Number(opts.bays) || 1)));
+  const innerWidth = Math.max(8, Math.min(40, Math.round(Number(opts.innerWidth) || 14)));
+  const pad = stagePaddingFor(st);
+  const sx = st.spacing * bays;
+  const yFloor = Math.max(0, pad.padYDown);
+  const yCircuitMax = yFloor + 4;
+  const sy = yCircuitMax + pad.padYUp + 3;
+  const zInnerMin = pad.padZ + 2;
+  const zInnerMax = zInnerMin + innerWidth;
+  const sz = zInnerMax + pad.padZ + 3;
+  const zListener = Math.round((zInnerMin + zInnerMax) * 0.5);
+  const yListener = yFloor + 2;
+  const grid = new VoxelGrid(sx, sy, sz);
+  const stageBlocks = buildScenicStage(grid, {
+    xStart: 0,
+    xEnd: sx,
+    yFloor,
+    yCircuitMax,
+    zInnerMin,
+    zInnerMax,
+    zListener,
+    yListener,
+    bayPhaseZero: true,
+  }, st);
+  const palette = buildPalette(grid);
+  const packed = packBlockStates(grid.data, palette.length);
+  const meta = stagePresetMeta(st.preset);
+  const targetVersion = opts.targetVersion || DEFAULT_TARGET_MC;
+  const dataVersion = targetEntry(targetVersion).dataVersion;
+  const size = { x: sx, y: sy, z: sz };
+  const fakeSong = {
+    songName: `${meta.id}_${st.scale}_bay${st.spacing}`,
+    songAuthor: 'NBS2schematic',
+    sourceFileName: `${meta.id}.nbs`,
+  };
+  const nbtBytes = buildLitematic(
+    fakeSong, palette, packed, size, stageBlocks, BigInt(Date.now()), dataVersion,
+    { tileEntities: [], entities: [] },
+  );
+  return {
+    preset: st.preset,
+    scale: st.scale,
+    spacing: st.spacing,
+    bays,
+    grid,
+    palette,
+    packed,
+    size,
+    dataVersion,
+    stageBlocks,
+    nbtBytes,
+  };
 }
 
 // ===== V3：播放时动态隐形光源方块设置 =====
@@ -2644,6 +3568,64 @@ function lyricCheck(lines, songLength) {
   return w;
 }
 // 归一化 settings.lyric（持久化恢复/缺省兜底）：非法字段回缺省，pos 必须有限数字。
+const LYRIC_FONT_CATALOG = [
+  // 中文字体（CDN + 离线系统）
+  { id: 'lxgw', lang: 'zh', kind: 'cdn', name: '霞鹜文楷 LXGW WenKai', nameEn: 'LXGW WenKai',
+    loadName: 'LXGW WenKai Lite',
+    family: '"LXGW WenKai Lite","LXGW WenKai","KaiTi","STKaiti",cursive',
+    cdn: 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.7.0/style.css', sample: '我的世界' },
+  { id: 'noto_serif_sc', lang: 'zh', kind: 'cdn', name: '思源宋体 Noto Serif SC', nameEn: 'Noto Serif SC',
+    loadName: 'Noto Serif SC',
+    family: '"Noto Serif SC","Songti SC","SimSun",serif',
+    cdn: 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap', sample: '我的世界' },
+  { id: 'noto_sans_sc', lang: 'zh', kind: 'cdn', name: '思源黑体 Noto Sans SC', nameEn: 'Noto Sans SC',
+    loadName: 'Noto Sans SC',
+    family: '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif',
+    cdn: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@600&display=swap', sample: '我的世界' },
+  { id: 'mashan', lang: 'zh', kind: 'cdn', name: '马善政毛笔楷书', nameEn: 'Ma Shan Zheng',
+    loadName: 'Ma Shan Zheng',
+    family: '"Ma Shan Zheng","KaiTi","STKaiti",cursive',
+    cdn: 'https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap', sample: '我的世界' },
+  { id: 'zcool_kuaile', lang: 'zh', kind: 'cdn', name: '站酷快乐体', nameEn: 'ZCOOL KuaiLe',
+    loadName: 'ZCOOL KuaiLe',
+    family: '"ZCOOL KuaiLe","YouYuan","Microsoft YaHei",cursive',
+    cdn: 'https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap', sample: '我的世界' },
+  { id: 'system', lang: 'zh', kind: 'sys', name: '系统楷体（KaiTi/STKaiti）', nameEn: 'System KaiTi',
+    family: '"KaiTi","STKaiti","DFKai-SB","BiauKai","cursive"', sample: '我的世界' },
+  { id: 'sys_song', lang: 'zh', kind: 'sys', name: '系统宋体（SimSun/Songti）', nameEn: 'System Songti',
+    family: '"SimSun","Songti SC","NSimSun","STSong",serif', sample: '我的世界' },
+  { id: 'sys_hei', lang: 'zh', kind: 'sys', name: '系统黑体（微软雅黑/苹方）', nameEn: 'System Sans (YaHei)',
+    family: '"Microsoft YaHei","PingFang SC","Heiti SC","SimHei",sans-serif', sample: '我的世界' },
+  { id: 'sys_fangsong', lang: 'zh', kind: 'sys', name: '系统仿宋（FangSong）', nameEn: 'System FangSong',
+    family: '"FangSong","STFangsong","FangSong_GB2312",serif', sample: '我的世界' },
+  // 英文字体（CDN + 离线系统）
+  { id: 'en_cinzel', lang: 'en', kind: 'cdn', name: 'Cinzel（史诗罗马衬线）', nameEn: 'Cinzel (Epic Serif)',
+    loadName: 'Cinzel',
+    family: '"Cinzel","Georgia","Times New Roman",serif',
+    cdn: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap', sample: 'Starlight Melody' },
+  { id: 'en_playfair', lang: 'en', kind: 'cdn', name: 'Playfair Display（古典艺术）', nameEn: 'Playfair Display',
+    loadName: 'Playfair Display',
+    family: '"Playfair Display","Georgia","Times New Roman",serif',
+    cdn: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&display=swap', sample: 'Starlight Melody' },
+  { id: 'en_orbitron', lang: 'en', kind: 'cdn', name: 'Orbitron（未来赛博几何）', nameEn: 'Orbitron (Sci-Fi)',
+    loadName: 'Orbitron',
+    family: '"Orbitron","Consolas","Segoe UI",sans-serif',
+    cdn: 'https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap', sample: 'STARLIGHT 2077' },
+  { id: 'en_pacifico', lang: 'en', kind: 'cdn', name: 'Pacifico（浪漫手写连笔）', nameEn: 'Pacifico (Script)',
+    loadName: 'Pacifico',
+    family: '"Pacifico","Brush Script MT","Segoe Script",cursive',
+    cdn: 'https://fonts.googleapis.com/css2?family=Pacifico&display=swap', sample: 'Starlight Melody' },
+  { id: 'en_serif', lang: 'en', kind: 'sys', name: 'English Classic Serif（Georgia）', nameEn: 'Classic Serif (Georgia)',
+    family: '"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif', sample: 'Starlight Melody' },
+  { id: 'en_sans', lang: 'en', kind: 'sys', name: 'English Modern Sans（Segoe/Helvetica）', nameEn: 'Modern Sans',
+    family: '"Segoe UI","Helvetica Neue","Arial",sans-serif', sample: 'Starlight Melody' },
+  { id: 'en_mono', lang: 'en', kind: 'sys', name: 'English Tech Mono（Consolas）', nameEn: 'Tech Mono (Consolas)',
+    family: '"Consolas","Cascadia Mono","JetBrains Mono","Courier New",monospace', sample: 'STARLIGHT_01' },
+  // 自定义上传
+  { id: 'upload', lang: 'any', kind: 'upload', name: '上传本地字体（ttf/otf/woff2）', nameEn: 'Uploaded Font',
+    family: '"UserLyricFont","KaiTi","STKaiti","DFKai-SB","BiauKai","cursive"', sample: '我的世界 / Starlight' },
+];
+const LYRIC_FONT_MAP = new Map(LYRIC_FONT_CATALOG.map(f => [f.id, f]));
 const LYRIC_DEFAULTS = {
   particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 8, rotate: 0, pitch: 0,
   pos: { x: 0, y: 3, z: 0 }, font: 'lxgw',
@@ -2664,45 +3646,69 @@ function normLyricSettings(p) {
     rotate: [0, 1, 2, 3].includes(Number(o.rotate)) ? Number(o.rotate) : LYRIC_DEFAULTS.rotate,
     pitch: [0, 1, 2, 3].includes(Number(o.pitch)) ? Number(o.pitch) : LYRIC_DEFAULTS.pitch,
     pos: posOk ? { x: Number(o.pos.x), y: Number(o.pos.y), z: Number(o.pos.z) } : { ...LYRIC_DEFAULTS.pos },
-    font: ['lxgw', 'system', 'upload'].includes(o.font) ? o.font : LYRIC_DEFAULTS.font,
+    font: LYRIC_FONT_MAP.has(o.font) ? o.font : LYRIC_DEFAULTS.font,
   };
 }
 
-// ===== ⑩-b 歌词字体管理（2026-10-06：开源手写体 LXGW WenKai Lite，SIL OFL）=====
-// 三来源：'lxgw' = CDN webfont（LXGW 官方 jsdelivr，unicode-range 分片，document.fonts.load 触发
-//   当前字形所需子集；5s 超时 → 回退系统楷体链 + UI 提示）/ 'system' = 系统楷体链 /
-//   'upload' = 用户本地 ttf/otf（FontFace 只存内存，**不持久化**：刷新后需重传，回退系统楷体）。
-// 页面加载时后台预加载（不 await）；generate 保持同步（字体未就绪即用回退字体链渲染，不阻塞）。
-const LYRIC_FONT_FAMILY_LXGW = '"LXGW WenKai Lite","LXGW WenKai",cursive';
-const LYRIC_FONT_FAMILY_SYSTEM = '"KaiTi","STKaiti","DFKai-SB","BiauKai","cursive"';
-const LYRIC_FONT_FAMILY_UPLOAD = '"UserLyricFont",' + LYRIC_FONT_FAMILY_SYSTEM;
-const LYRIC_FONT_CDN = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.7.0/style.css';
+// ===== ⑩-b 歌词字体管理（中英双语 17 字体库：开源 CDN 字体 + 离线系统字体 + 本地 ttf/otf/woff2 上传）=====
+const LYRIC_FONT_FAMILY_LXGW = LYRIC_FONT_MAP.get('lxgw').family;
+const LYRIC_FONT_FAMILY_SYSTEM = LYRIC_FONT_MAP.get('system').family;
+const LYRIC_FONT_FAMILY_UPLOAD = LYRIC_FONT_MAP.get('upload').family;
+const LYRIC_FONT_CDN = LYRIC_FONT_MAP.get('lxgw').cdn;
 const LyricFont = {
-  state: 'loading',     // loading | ok | fallback（lxgw 来源专用；system/upload 恒 'ok'）
+  state: 'loading',     // loading | ok | fallback（兼容旧字段，映射 lxgw 状态）
+  states: { lxgw: 'loading' }, // 各 CDN 字体按需加载状态
   uploaded: null,       // FontFace（upload 来源）
   uploadName: '',       // 上传文件名（仅 UI 显示）
 };
-function lyricFontFamily() {
-  const f = (AppState.settings.lyric || LYRIC_DEFAULTS).font;
-  if (f === 'system') return LYRIC_FONT_FAMILY_SYSTEM;
-  if (f === 'upload') return LyricFont.uploaded ? LYRIC_FONT_FAMILY_UPLOAD : LYRIC_FONT_FAMILY_SYSTEM;
-  return LYRIC_FONT_FAMILY_LXGW;
+function lyricFontMeta(fontId) {
+  const id = fontId || ((AppState.settings && AppState.settings.lyric) || LYRIC_DEFAULTS).font;
+  return LYRIC_FONT_MAP.get(id) || LYRIC_FONT_MAP.get('lxgw');
 }
-function lyricFontReady() {
-  const f = (AppState.settings.lyric || LYRIC_DEFAULTS).font;
-  if (f === 'lxgw') return LyricFont.state === 'ok';
-  if (f === 'upload') return !!LyricFont.uploaded;
+function lyricFontFamily(fontId) {
+  const meta = lyricFontMeta(fontId);
+  if (meta.id === 'upload') return LyricFont.uploaded ? LYRIC_FONT_FAMILY_UPLOAD : LYRIC_FONT_FAMILY_SYSTEM;
+  return meta.family;
+}
+function lyricFontReady(fontId) {
+  const meta = lyricFontMeta(fontId);
+  if (meta.kind === 'cdn') return (meta.id === 'lxgw' ? LyricFont.state : LyricFont.states[meta.id]) === 'ok';
+  if (meta.id === 'upload') return !!LyricFont.uploaded;
   return true;
 }
-async function lyricFontEnsureLoad() {
-  if (!('fonts' in document) || LyricFont.state !== 'loading') return;
+async function lyricFontEnsureLoad(fontId) {
+  const meta = lyricFontMeta(fontId || ((AppState.settings && AppState.settings.lyric) || LYRIC_DEFAULTS).font);
+  if (meta.kind !== 'cdn') return;
+  const cur = (meta.id === 'lxgw') ? LyricFont.state : (LyricFont.states[meta.id] || 'idle');
+  if (cur === 'ok') return;
+  if (!('fonts' in document)) {
+    LyricFont.states[meta.id] = 'fallback';
+    if (meta.id === 'lxgw') LyricFont.state = 'fallback';
+    return;
+  }
+  LyricFont.states[meta.id] = 'loading';
+  if (meta.id === 'lxgw') LyricFont.state = 'loading';
   try {
+    const attr = `link[data-lyric-font="${meta.id}"]`;
+    const legacy = meta.id === 'lxgw' && document.querySelector('link[data-lyric-font="1"]');
+    if (meta.cdn && !legacy && !document.querySelector(attr) && document.head) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = meta.cdn; link.setAttribute('data-lyric-font', meta.id);
+      document.head.appendChild(link);
+    }
+    const loadTarget = `32px "${meta.loadName}"`;
     await Promise.race([
-      document.fonts.load('32px "LXGW WenKai Lite"'),
+      document.fonts.load(loadTarget),
       new Promise((res) => setTimeout(res, 5000)),
     ]);
-    LyricFont.state = document.fonts.check('16px "LXGW WenKai Lite"') ? 'ok' : 'fallback';
-  } catch (e) { LyricFont.state = 'fallback'; }
+    const st = document.fonts.check(`16px "${meta.loadName}"`) ? 'ok' : 'fallback';
+    LyricFont.states[meta.id] = st;
+    if (meta.id === 'lxgw') LyricFont.state = st;
+  } catch (e) {
+    LyricFont.states[meta.id] = 'fallback';
+    if (meta.id === 'lxgw') LyricFont.state = 'fallback';
+  }
+  try { if (typeof renderLyricSection === 'function') renderLyricSection(); } catch (e2) {}
 }
 function lyricFontUpload(buf, name) {
   if (!buf || !buf.byteLength) return false;
@@ -3397,11 +4403,21 @@ function noteFromKey(key) {
   return key - 33;
 }
 
-// 乐器 → 底座方块（自定义乐器走 customMap）
-function baseBlockFor(instrument, customMap) {
-  if (instrument >= 0 && instrument < 16) return INSTRUMENT_BLOCKS[instrument];
-  if (customMap && customMap.has(instrument)) return customMap.get(instrument);
-  return 'minecraft:snow_block'; // 未映射的自定义乐器 → harp（雪块）
+// 基础红石线路基底方块（默认雪块，可选屏障方块 minecraft:barrier 实现隐形悬浮线路）
+const CIRCUIT_BASE_BLOCKS = ['minecraft:snow_block', 'minecraft:barrier'];
+function normBaseBlock(b) {
+  return CIRCUIT_BASE_BLOCKS.includes(b) ? b : 'minecraft:snow_block';
+}
+// 乐器 → 底座方块（自定义乐器走 customMap；竖琴 harp 在雪块与屏障方块上音色完全一致，随基础基底切换）
+function baseBlockFor(instrument, customMap, baseBlock = 'minecraft:snow_block') {
+  const cb = normBaseBlock(baseBlock);
+  if (instrument === 0) return cb;
+  if (instrument > 0 && instrument < 16) return INSTRUMENT_BLOCKS[instrument];
+  if (customMap && customMap.has(instrument)) {
+    const mapped = customMap.get(instrument);
+    return mapped === 'minecraft:snow_block' ? cb : mapped;
+  }
+  return cb; // 未映射的自定义乐器 → harp（随基础红石线路基底）
 }
 
 function instrumentNameFor(instrument) {
@@ -3687,6 +4703,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   };
   const stageCfg = normStageSettings(settings && settings.stage);
   const stageActive = stageCfg.preset !== 'none';
+  const circuitBase = normBaseBlock(settings && settings.baseBlock);
   const noteLightCfg = normNoteLightSettings(settings && settings.noteLight);
   const placedNotes = noteLightCfg.enabled ? [] : null;
   const noteBlockCells = noteLightCfg.enabled ? new Set() : null;
@@ -3758,9 +4775,10 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   const zcList = realChains.map(c => c.zc);
   const ybList = realChains.map(c => c.yb);
   const zMax = Math.max(...zcList);
-  const stagePadYDown = (stageActive && stageCfg.floor) ? 2 : 0;
-  const stagePadYUp = stageActive ? (stageCfg.arches ? 9 : 4) : 0;
-  const stagePadZ = stageActive ? 5 : 0;
+  const stagePad = stagePaddingFor(stageCfg);
+  const stagePadYDown = stagePad.padYDown;
+  const stagePadYUp = stagePad.padYUp;
+  const stagePadZ = stagePad.padZ;
   const zOffset = 1 - Math.min(0, ...zcList);
   const maxYb = Math.max(...ybList);
   const minYb = Math.min(0, ...ybList);
@@ -4136,7 +5154,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
         // 无音符 tick 主位放红石粉直通传导
         const repDelay = 1; // 主链恒 1 档
         W(xCur, ySig, zc, `minecraft:repeater[facing=west,delay=${repDelay},locked=false,powered=false]`);
-        W(xCur, yb, zc, 'minecraft:snow_block');
+        W(xCur, yb, zc, circuitBase);
         stats.repeaters++;
         if (c.volRestore && listenerActive) {
           // 音量还原（2026-10-09 用户定案）：每 tick ≤1 盒——
@@ -4161,7 +5179,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           }
           if (!pick) {
             W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc, circuitBase);
             stats.wires++;
           } else {
             const v = pick.note.velocity;
@@ -4175,7 +5193,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
             const truncated = dzEnd !== dzRaw;
             const zEnd = zc + dzEnd;
             W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc, circuitBase);
             stats.wires++;
             if (dzEnd === 0) {
               // v=100 侧：盒放主位，增益恰为 g0（精确 100 表达）；越域 key / playsound 乐器与标准主位同语义
@@ -4183,7 +5201,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               const mainSound = noteVal >= 0 ? soundIdOf(pick.note.instrument) : null;
               if (mainSound) {
                 W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-                W(xCur + 1, yb, zc, 'minecraft:snow_block');
+                W(xCur + 1, yb, zc, circuitBase);
                 stats.wires++;
                 stats.notesDiscarded++;
                 stats.playsoundNotes++;
@@ -4191,7 +5209,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                 sfxBoundDiscard(t, pick.layerIdx);
                 if (placePlaysoundCb(xCur + 1, yb + 2, zc, mainSound, v, pick.note.key)) stats.commandBlocks++;
               } else if (noteVal >= 0) {
-                const base = baseBlockFor(pick.note.instrument, customMap);
+                const base = baseBlockFor(pick.note.instrument, customMap, circuitBase);
                 W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                 W(xCur + 1, yb, zc, base);
                 stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
@@ -4200,7 +5218,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                 sfxBoundNoteLine(t, pick.layerIdx, 0);
               } else {
                 W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-                W(xCur + 1, yb, zc, 'minecraft:snow_block');
+                W(xCur + 1, yb, zc, circuitBase);
                 stats.wires++;
                 stats.notesDiscarded++;
                 stats.discardedDetails.push(`tick ${t} 组 ${c.groupIndex + 1}：音量还原主位音高 key=${pick.note.key} 超出音符盒音域 [33,57]，跳过该音（红石粉代位）`);
@@ -4220,9 +5238,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               } else {
                 for (let z = zc + step; z !== zEnd + step; z += step) {
                   W(xCur + 1, ySig, z, 'minecraft:redstone_wire');
-                  // 分支格底座（2026-11-07 用户反馈）：主位/末端盒都有雪块托底，中间的纯粉分支格此前只写
-                  //   红石粉、下方悬空——游戏内看是一条浮空线。整条分支统一补底座，与主位底座同层同材质。
-                  W(xCur + 1, yb, z, 'minecraft:snow_block');
+                  // 分支格底座（2026-11-07 用户反馈）：主位/末端盒都有基底托底，整条分支统一补底座。
+                  W(xCur + 1, yb, z, circuitBase);
                   stats.wires++;
                 }
                 const noteVal = noteFromKey(pick.note.key);
@@ -4230,7 +5247,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                 if (mainSound) {
                   // playsound 代位：分支末端红石粉 + 正上方 CB（与主位代位同机制）
                   W(xCur + 1, ySig, zEnd, 'minecraft:redstone_wire');
-                  W(xCur + 1, yb, zEnd, 'minecraft:snow_block');
+                  W(xCur + 1, yb, zEnd, circuitBase);
                   stats.wires++;
                   stats.notesDiscarded++;
                   stats.playsoundNotes++;
@@ -4238,7 +5255,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                   sfxBoundDiscard(t, pick.layerIdx);
                   if (placePlaysoundCb(xCur + 1, yb + 2, zEnd, mainSound, v, pick.note.key)) stats.commandBlocks++;
                 } else if (noteVal >= 0) {
-                  const base = baseBlockFor(pick.note.instrument, customMap);
+                  const base = baseBlockFor(pick.note.instrument, customMap, circuitBase);
                   W(xCur + 1, ySig, zEnd, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                   W(xCur + 1, yb, zEnd, base);
                   stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
@@ -4247,7 +5264,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                   sfxBoundNoteLine(t, pick.layerIdx, dzEnd);
                 } else {
                   W(xCur + 1, ySig, zEnd, 'minecraft:redstone_wire');
-                  W(xCur + 1, yb, zEnd, 'minecraft:snow_block');
+                  W(xCur + 1, yb, zEnd, circuitBase);
                   stats.wires++;
                   stats.notesDiscarded++;
                   stats.discardedDetails.push(`tick ${t} 组 ${c.groupIndex + 1}：音量还原偏移位音高 key=${pick.note.key} 超出音符盒音域 [33,57]，跳过该音（红石粉代位）`);
@@ -4264,13 +5281,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           const noteVal = noteFromKey(main.note.key);
           const mainSound = noteVal >= 0 ? soundIdOf(main.note.instrument) : null;
           if (mainSound) {
-            // playsound 代位（2026-09-29 用户定 · 命令方块直写）：音符盒静音——主位导电层恒红石粉
-            //   （保主链传导：命令方块非红石导体，放导电层会断链），底座统一雪块；
-            //   命令方块放主位正上方（yb+2，信号层红石粉在机制正上方按红石规则激活 → 音符 tick 执行），
-            //   Command 直接写 playsound（无斜杠；@a 全体玩家、CB 本体位置）。不再进 <t>.mcfunction。
-            //   顶层每 32 格蛙灯导轨同在 yb+2，CB 写入覆盖该格（inBounds 越界/已占用时跳过，见下方守卫）。
             W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc, circuitBase);
             stats.wires++;
             stats.notesDiscarded++;
             stats.playsoundNotes++;
@@ -4280,7 +5292,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(main.note.instrument, customMap);
+            const base = baseBlockFor(main.note.instrument, customMap, circuitBase);
             const inst = instrumentNameFor(main.note.instrument);
             W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc, base);
@@ -4288,10 +5300,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
             recordNotePos(t, xCur + 1, ySig, zc);
             sfxBoundNoteLine(t, main.layerIdx, 0);
           } else {
-            // key 超出 [33,57]（音符盒音域外，NBS Studio 官方导出对此直接报错拒导）：
-            // 放红石粉代位保住导电通路，仅跳过该音（计数 + 调试明细）
             W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc, circuitBase);
             stats.wires++;
             stats.notesDiscarded++;
             stats.discardedDetails.push(`tick ${t} 组 ${c.groupIndex + 1}：主位音高 key=${main.note.key} 超出音符盒音域 [33,57]，跳过该音（红石粉代位）`);
@@ -4299,16 +5309,11 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           }
         } else {
           W(xCur + 1, ySig, zc, 'minecraft:redstone_wire');
-          // 轨道 0 且该 tick 有任意参考音符（绑定∪独立）或消失型生成行（t−N 支撑）：主位底座由雪块替换为命令方块
-          //   （上方红石粉激活，红石粉置于机制正上方会将其激活——wiki Redstone power；轨道 0 无音符故主位恒为粉，
-          //   信号到达本格的 tick 即音符盒发声的同 tick）。<t>.mcfunction 行在放置循环内汇总。
           const isSfxTick = c.isDefaultRail && (sfxEntries.has(t) || sfxVanishTicks.has(t) || sfxBackgroundTicks.has(t) || sfxLyricTicks.has(t));
-          W(xCur + 1, yb, zc, isSfxTick ? SFX_CB_STATE : 'minecraft:snow_block');
+          W(xCur + 1, yb, zc, isSfxTick ? SFX_CB_STATE : circuitBase);
           stats.wires++;
           if (isSfxTick) {
             stats.commandBlocks++;
-            // TE 坐标 = 网格坐标（布局 yb/zc 加 xOff/yOffset/zOff；CB 格即 W(x, yb, zc) → 网格 (x+xOff, y+yOffset, z+zOff)）；
-            // verifyLitematic 会核对所在格方块与 te.state 一致
             sfxCbs.set(t, { x: xCur + 1 + xOff, y: yb + yOffset, z: zc + zOff, teIndex: tileEntities.length });
             tileEntities.push({
               id: 'minecraft:command_block',
@@ -4325,9 +5330,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           const noteVal = noteFromKey(s2.note.key);
           const s2Sound = noteVal >= 0 ? soundIdOf(s2.note.instrument) : null;
           if (s2Sound) {
-            // playsound 代位（slot 1，2026-09-29 命令方块直写）：红石粉保导电 + 底座雪块 + 正上方 CB 直写
             W(xCur + 1, ySig, zc + 1, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc + 1, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc + 1, circuitBase);
             stats.wires++;
             stats.notesDiscarded++;
             stats.playsoundNotes++;
@@ -4337,7 +5341,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(s2.note.instrument, customMap);
+            const base = baseBlockFor(s2.note.instrument, customMap, circuitBase);
             const inst = instrumentNameFor(s2.note.instrument);
             W(xCur + 1, ySig, zc + 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc + 1, base);
@@ -4356,9 +5360,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
           const noteVal = noteFromKey(s3.note.key);
           const s3Sound = noteVal >= 0 ? soundIdOf(s3.note.instrument) : null;
           if (s3Sound) {
-            // playsound 代位（slot 2，2026-09-29 命令方块直写）：红石粉保导电 + 底座雪块 + 正上方 CB 直写
             W(xCur + 1, ySig, zc - 1, 'minecraft:redstone_wire');
-            W(xCur + 1, yb, zc - 1, 'minecraft:snow_block');
+            W(xCur + 1, yb, zc - 1, circuitBase);
             stats.wires++;
             stats.notesDiscarded++;
             stats.playsoundNotes++;
@@ -4368,7 +5371,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(s3.note.instrument, customMap);
+            const base = baseBlockFor(s3.note.instrument, customMap, circuitBase);
             const inst = instrumentNameFor(s3.note.instrument);
             W(xCur + 1, ySig, zc - 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc - 1, base);
@@ -4538,7 +5541,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     const cb = sfxCbs.get(t);
     if (!cb) return;
     const gIdx = (cb.y * grid.sz + cb.z) * grid.sx + cb.x;
-    if (grid.data[gIdx] !== 0) grid.data[gIdx] = grid.stateIds.get('minecraft:snow_block');
+    if (grid.data[gIdx] !== 0) grid.set(cb.x, cb.y, cb.z, circuitBase);
     stats.commandBlocks--;
     stats.sfxEmptyTicks++;
     tileEntities.splice(cb.teIndex, 1);
@@ -4660,7 +5663,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     if (!c.isDefaultRail) continue;
     const yRail = c.yb + 2 + yOffset; // 网格坐标（W 之外的直接写入同样要加偏移）
     for (let x = 0; x < xMax; x++) {
-      const state = x > 0 && x % DEFAULT_RAIL_SPACING === 0 ? DEFAULT_RAIL_LIGHT : 'minecraft:snow_block';
+      const state = x > 0 && x % DEFAULT_RAIL_SPACING === 0 ? DEFAULT_RAIL_LIGHT : circuitBase;
       const gx = x + xOff, gz = c.zc + zOff;
       if (grid.inBounds(gx, yRail, gz) && grid.data[grid.idx(gx, yRail, gz)] === 0) {
         grid.set(gx, yRail, gz, state);
@@ -4671,8 +5674,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   // 触发区（总线红石粉排 / 各链下降+水平线 tap / 启动开关+支撑柱）已按用户要求整体移除：
   // 产物只含各轨道主体（主链中继器+音符盒+底座+轨道 0 顶层导轨），用户手动放置总线与开关。
 
-  // 防掉落托底：重力方块音色底（snare=沙子，会掉落）正下方补雪块托住（用户游戏内实测发现）。
-  // 底座层下方按几何布局恒为空，此处仅当下方确为空气时写入（若已有实体方块则沙本就静止，无需处理）。
+  // 防掉落托底：重力方块音色底（snare=沙子，会掉落）正下方补基底方块托住（雪块或屏障均可稳固托底）。
   {
     const idToState = new Array(grid.nextId);
     for (const [state, id] of grid.stateIds) idToState[id] = state;
@@ -4681,7 +5683,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
       const id = grid.data[(y * gsz + z) * gsx + x];
       const st = id ? idToState[id] : null;
       if (!st || !isFallingBaseBlock(st)) continue;
-      if (grid.data[((y - 1) * gsz + z) * gsx + x] === 0) grid.set(x, y - 1, z, 'minecraft:snow_block');
+      if (grid.data[((y - 1) * gsz + z) * gsx + x] === 0) grid.set(x, y - 1, z, circuitBase);
     }
   }
 
@@ -4854,7 +5856,8 @@ async function buildLyricPngs(onProgress = null) {
   const ps = normLyricSettings((AppState.settings || {}).lyric);
   const fam = lyricFontFamily();
   const ready = lyricFontReady();
-  const fontNote = (!ready && ps.font === 'lxgw') ? '（CDN 字体未就绪，已用回退字体链）'
+  const fMeta = lyricFontMeta();
+  const fontNote = (!ready && fMeta.kind === 'cdn') ? `（${fMeta.name} CDN 字体未就绪，已用回退字体链）`
     : (!ready && ps.font === 'upload') ? '（上传字体未就绪，已用回退字体链）' : '';
   for (let i = 0; i < sents.length; i++) {
     const snt = sents[i] || {};
@@ -5816,7 +6819,8 @@ function buildLevelDatNbt(opts) {
     w.tagHeader(8, 'LevelName'); w.str(levelName);
     w.tagHeader(4, 'LastPlayed'); w.i64(nowMs);
     w.tagHeader(4, 'Time'); w.i64(0n);
-    w.tagHeader(4, 'DayTime'); w.i64(13500n);
+    const dayTimeVal = BigInt(Number.isFinite(Number(opts.dayTime)) ? Math.round(Number(opts.dayTime)) : 13500);
+    w.tagHeader(4, 'DayTime'); w.i64(dayTimeVal);
     w.tagHeader(3, 'GameType'); w.i32(1);
     w.tagHeader(1, 'allowCommands'); w.u8(1);
     w.tagHeader(1, 'Difficulty'); w.u8(0);
@@ -5974,6 +6978,7 @@ async function buildMinecraftWorldZip(opts) {
   const levelNbt = buildLevelDatNbt({
     targetVersion: mc, levelName: title || folder,
     spawnX, spawnY, spawnZ, hasDatapack: !!datapackBytes,
+    dayTime: Number.isFinite(Number(opts.dayTime)) ? Number(opts.dayTime) : undefined,
   });
   files.push({ name: `${folder}/level.dat`, data: await gzipBytes(levelNbt) });
   for (const reg of [...regionMap.values()].sort((a, b) => a.rx - b.rx || a.rz - b.rz)) {
@@ -6049,6 +7054,7 @@ const AppState = {
                          // 同时承载节奏参考粒子命令方块——触发链，起点可拖拽，持久化在 localStorage）
   settings: {
     targetVersion: DEFAULT_TARGET_MC,
+    baseBlock: 'minecraft:snow_block', // 基础红石线路基底方块：'minecraft:snow_block' 或 'minecraft:barrier'
     customInstrumentMap: new Map(),
     soundIdMap: new Map(),      // 自定义乐器 → 资源包声音 ID（namespace:ID，可选；配置后该乐器音符盒静音代位，真实音色由 playsound 按 tick 触发）
     sfxPitchStep: 1,     // MIDI式参考：音高 → Z 偏移步长（格/半音），默认 1（用户定：以音高 12 为中点线性）
@@ -6497,6 +7503,7 @@ function buildStatePayload() {
       : [],
     settings: {
       targetVersion: AppState.settings.targetVersion,
+      baseBlock: normBaseBlock(AppState.settings.baseBlock),
       customInstrumentMap: [...AppState.settings.customInstrumentMap.entries()],
       soundIdMap: [...AppState.settings.soundIdMap.entries()],
       sfxPitchStep: AppState.settings.sfxPitchStep,
@@ -6669,6 +7676,7 @@ function applySavedState(song, saved) {
           ? st.listener.vehicle : 'minecart',
       };
     }
+    AppState.settings.baseBlock = normBaseBlock(st.baseBlock);
     AppState.settings.noteLight = normNoteLightSettings(st.noteLight);
     AppState.settings.stage = normStageSettings(st.stage);
     AppState.settings.sceneEvents = Array.isArray(st.sceneEvents)
@@ -8192,14 +9200,20 @@ function renderSettings() {
   if ($('noteLightLevel') && document.activeElement !== $('noteLightLevel')) $('noteLightLevel').value = String(nl.level);
   if ($('noteLightDuration') && document.activeElement !== $('noteLightDuration')) $('noteLightDuration').value = String(nl.duration);
   if ($('noteLightPlacement') && document.activeElement !== $('noteLightPlacement')) $('noteLightPlacement').value = nl.placement;
+  // 基础红石线路基底方块回填
+  const bbSel = $('circuitBaseBlock');
+  if (bbSel && document.activeElement !== bbSel) bbSel.value = normBaseBlock(AppState.settings.baseBlock);
   // V3b 场景背景建筑设置回填
   const stg = normStageSettings(AppState.settings.stage);
   if ($('stagePresetSel') && document.activeElement !== $('stagePresetSel')) $('stagePresetSel').value = stg.preset;
   if ($('stageSubOpts')) $('stageSubOpts').hidden = (stg.preset === 'none');
+  if ($('stageScale') && document.activeElement !== $('stageScale')) $('stageScale').value = stg.scale;
   if ($('stageSpacing') && document.activeElement !== $('stageSpacing')) $('stageSpacing').value = String(stg.spacing);
   if ($('stageFloor') && document.activeElement !== $('stageFloor')) $('stageFloor').checked = !!stg.floor;
   if ($('stageArches') && document.activeElement !== $('stageArches')) $('stageArches').checked = !!stg.arches;
   if ($('stageLights') && document.activeElement !== $('stageLights')) $('stageLights').checked = !!stg.lights;
+  if ($('stageGates') && document.activeElement !== $('stageGates')) $('stageGates').checked = !!stg.gates;
+  if (typeof renderStageGallery === 'function') renderStageGallery();
   // 自定义乐器映射
   const customRow = $('customInstRow');
   const selects = $('customInstSelects');
@@ -8802,6 +9816,7 @@ const NOTE_PITCH_NAMES = ['F#3','G3','G#3','A3','A#3','B3','C4','C#4','D4','D#4'
 const BLOCK_LABEL_CN = {
   'minecraft:note_block': '音符盒',
   'minecraft:snow_block': '雪块',
+  'minecraft:barrier': '屏障方块',
   'minecraft:ochre_froglight': '赭黄蛙灯',
   'minecraft:redstone_wire': '红石粉',
   'minecraft:repeater': '红石中继器',
@@ -10846,6 +11861,7 @@ function renderPreviewLegend(palette) {
   $('legendRow').innerHTML = [...used].sort((a, b) => a - b).map(id =>
     `<span><i style="background:${NOTE_BLOCK_COLORS[id]}"></i>${isEn ? (INSTRUMENT_NAMES_EN[id] || INSTRUMENT_NAMES[id]) : INSTRUMENT_NAMES_CN[id]}</span>`).join('') +
     `<span><i style="background:${PREVIEW_COLORS['minecraft:snow_block']}"></i>${isEn ? 'Snow Block' : '雪块'}</span>` +
+    `<span><i style="background:${PREVIEW_COLORS['minecraft:barrier']}"></i>${isEn ? 'Barrier' : '屏障方块'}</span>` +
     `<span><i style="background:${PREVIEW_COLORS['minecraft:ochre_froglight']}"></i>${isEn ? 'Ochre Froglight (Rail 0 / 32b)' : '赭黄蛙灯（轨道 0 顶层每 32 格）'}</span>` +
     `<span><i style="background:${PREVIEW_COLORS['minecraft:redstone_wire']}"></i>${isEn ? 'Redstone Dust' : '红石线'}</span>` +
     `<span><i style="background:${PREVIEW_COLORS['minecraft:repeater']}"></i>${isEn ? 'Repeater' : '中继器'}</span>`;
@@ -11074,7 +12090,9 @@ window.__NBS2SCHEMATIC = {
   get BUILTIN_STYLE_TEMPLATES() { return BUILTIN_STYLE_TEMPLATES; },
   validateStyleTemplate, styleTemplatesLoad, styleTemplatesSave, getAllStyleTemplates, findStyleTemplate,
   captureStyleTemplate, applyStyleTemplate, autoColorRefLanesByInstrument, importStyleTemplateText,
-  STAGE_PRESETS, STAGE_DEFAULTS, normStageSettings, buildScenicStage,
+  STAGE_SCALES, STAGE_PRESETS, STAGE_DEFAULTS, normStageSettings, stagePresetMeta, stagePaddingFor, buildScenicStage, buildStageBayModule,
+  CIRCUIT_BASE_BLOCKS, normBaseBlock, baseBlockFor,
+  LYRIC_FONT_CATALOG, LYRIC_FONT_MAP, lyricFontMeta,
   zlibDeflateBytes, zlibInflateBytes, packAnvilBlockStates, buildAnvilChunkNbt, buildAnvilRegionFile, buildLevelDatNbt, buildMinecraftWorldZip, pickHeroTracksForRole,
   analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
   SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
@@ -11200,8 +12218,9 @@ async function generate() {
       return [Math.min(lo, l.start.dz - 1), Math.max(hi, l.start.dz + 1)];
     });
     const stgPre = normStageSettings(AppState.settings && AppState.settings.stage);
-    const stgPadY = stgPre.preset !== 'none' ? ((stgPre.floor ? 2 : 0) + (stgPre.arches ? 9 : 4)) : 0;
-    const stgPadZ = stgPre.preset !== 'none' ? 10 : 0;
+    const stgPad = stagePaddingFor(stgPre);
+    const stgPadY = stgPad.padYDown + stgPad.padYUp;
+    const stgPadZ = stgPad.padZ * 2;
     const estY = Math.max(...ys, AppState.lane0.start.dy, listenerOn ? 0 : -Infinity) - Math.min(...ys, AppState.lane0.start.dy, 0) + 3 + stgPadY;
     const estZ = Math.max(...zsExt, AppState.lane0.start.dz, listenerOn ? 0 : -Infinity) - Math.min(...zsExt, AppState.lane0.start.dz, 0) + 5 + stgPadZ;
     // 4000 万格：Uint16Array 2 字节/格 ≈ 80MB 网格 + 调色板/位打包/产物 NBT 开销，防止浏览器内存打爆
@@ -11976,6 +12995,7 @@ async function downloadWorldZip() {
         AppState.result.result.sfxTickList, null, lisOn,
         AppState.result.result.geometry.listener ? AppState.result.result.geometry.listener.geom : null, extraDp).bytes;
     }
+    const stgMeta = stagePresetMeta(normStageSettings(AppState.settings && AppState.settings.stage).preset);
     const world = await buildMinecraftWorldZip({
       result: AppState.result.result,
       palette: AppState.result.palette,
@@ -11983,6 +13003,7 @@ async function downloadWorldZip() {
       worldName: `${base}_show`,
       title,
       tempo: song.tempo,
+      dayTime: stgMeta.dayTime,
       datapackBytes: dpBytes,
     });
     triggerBlobDownload(world.bytes, `${world.folder}_world.zip`, 'application/zip');
@@ -12273,6 +13294,7 @@ function validateStyleTemplate(raw) {
     customRefLaneTemplates: [],
     noteLight: raw.noteLight ? normNoteLightSettings(raw.noteLight) : null,
     stage: raw.stage ? normStageSettings(raw.stage) : null,
+    baseBlock: raw.baseBlock ? normBaseBlock(raw.baseBlock) : null,
     sceneRule: (raw.sceneRule === 'auto-sections' || raw.sceneRule === 'custom' || raw.sceneRule === 'keep') ? raw.sceneRule : 'keep',
     sceneEvents: [],
     listener: null,
@@ -12404,6 +13426,7 @@ function captureStyleTemplate(rawName, rawDesc = '') {
     customRefLaneTemplates,
     noteLight: normNoteLightSettings(st.noteLight),
     stage: normStageSettings(st.stage),
+    baseBlock: normBaseBlock(st.baseBlock),
     sceneRule: sceneEvs.length > 0 ? 'custom' : 'keep',
     sceneEvents: sceneEvs,
     listener: st.listener ? { ...st.listener } : { enabled: true, vehicle: 'item_display', bossbar: false, loop: false },
@@ -12611,6 +13634,7 @@ function applyStyleTemplate(tpl, song = AppState.song) {
   if (Number.isFinite(tpl.sfxPitchStep)) AppState.settings.sfxPitchStep = tpl.sfxPitchStep;
   if (tpl.noteLight) AppState.settings.noteLight = normNoteLightSettings(tpl.noteLight);
   if (tpl.stage) AppState.settings.stage = normStageSettings(tpl.stage);
+  if (tpl.baseBlock) AppState.settings.baseBlock = normBaseBlock(tpl.baseBlock);
   if (tpl.listener) {
     AppState.settings.listener = {
       enabled: !!tpl.listener.enabled,
@@ -13246,6 +14270,7 @@ function exportDebugBundle() {
     },
     settings: {
       targetVersion: AppState.settings.targetVersion,
+      baseBlock: normBaseBlock(AppState.settings.baseBlock),
       customInstrumentMap: [...AppState.settings.customInstrumentMap.entries()],
       soundIdMap: [...AppState.settings.soundIdMap.entries()],
     },
@@ -13665,23 +14690,101 @@ if ($('noteLightEnabled')) $('noteLightEnabled').addEventListener('change', sync
 if ($('noteLightLevel')) $('noteLightLevel').addEventListener('change', syncNoteLightFromUi);
 if ($('noteLightDuration')) $('noteLightDuration').addEventListener('change', syncNoteLightFromUi);
 if ($('noteLightPlacement')) $('noteLightPlacement').addEventListener('change', syncNoteLightFromUi);
-// V3b 场景地图背景建筑监听
+// 基础红石线路基底方块（雪块 / 屏障方块）监听
+if ($('circuitBaseBlock')) $('circuitBaseBlock').addEventListener('change', () => {
+  AppState.settings.baseBlock = normBaseBlock($('circuitBaseBlock').value);
+  scheduleStateSave();
+});
+// V3b 16 套场景地图背景建筑监听 + 画廊 + 可复制单跨导出 + 配置复制
+function renderStageGallery() {
+  const gal = $('stageGallery');
+  if (!gal || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+  const isEn = getLang() === 'en';
+  const cur = normStageSettings(AppState.settings.stage).preset;
+  gal.innerHTML = '';
+  for (const sp of STAGE_PRESETS) {
+    if (sp.id === 'none') continue;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'stage-card' + (sp.id === cur ? ' active' : '');
+    card.dataset.stageId = sp.id;
+    const swHtml = (sp.swatches || []).map(c => `<i style="background:${c}"></i>`).join('');
+    card.innerHTML = `<div class="stage-card-head"><span>${escHtml(isEn ? sp.nameEn : sp.name)}</span><span class="stage-card-tag">${escHtml(isEn ? sp.tagEn : sp.tag)}</span></div>`
+      + `<div class="stage-card-desc">${escHtml(isEn ? sp.descEn : sp.desc)}</div>`
+      + `<div class="stage-card-swatches">${swHtml}</div>`;
+    card.addEventListener('click', () => {
+      if ($('stagePresetSel')) $('stagePresetSel').value = sp.id;
+      syncStageFromUi();
+      showToast(isEn ? `🏛 Selected stage: ${sp.nameEn}` : `🏛 已选场景建筑：${sp.name}`);
+    });
+    gal.appendChild(card);
+  }
+}
+async function downloadStageBayLitematic() {
+  const stg = normStageSettings(AppState.settings.stage);
+  if (stg.preset === 'none') {
+    showError(getLang() === 'en' ? 'Please select one of the 16 scenic stage themes first' : '请先从 16 套场景主题中选择一种建筑模板');
+    return;
+  }
+  try {
+    let innerW = 14;
+    if (AppState.lanes && AppState.lanes.length > 0) {
+      const zs = AppState.lanes.map(l => (l.start && Number.isFinite(l.start.dz)) ? l.start.dz : 0);
+      innerW = Math.max(10, Math.min(36, (Math.max(...zs, 0) - Math.min(...zs, 0)) + 4));
+    }
+    const mod = buildStageBayModule(stg.preset, stg, {
+      bays: 1,
+      innerWidth: innerW,
+      gates: false,
+      targetVersion: AppState.settings.targetVersion || DEFAULT_TARGET_MC,
+    });
+    const gz = await gzipBytes(mod.nbtBytes);
+    const fn = `stage_${mod.preset}_${mod.scale}_bay${mod.spacing}.litematic`;
+    triggerBlobDownload(gz, fn);
+    showToast(getLang() === 'en'
+      ? `📦 Exported tileable bay ${fn} (${mod.size.x}×${mod.size.y}×${mod.size.z}, ${mod.stageBlocks.toLocaleString()} blocks)`
+      : `📦 已导出可平铺复制单跨模块 ${fn}（${mod.size.x}×${mod.size.y}×${mod.size.z} · ${mod.stageBlocks.toLocaleString()} 方块）`);
+  } catch (err) {
+    showError((getLang() === 'en' ? 'Bay export failed: ' : '导出单跨建筑失败：') + (err.message || err));
+  }
+}
 const syncStageFromUi = () => {
   AppState.settings.stage = normStageSettings({
     preset: $('stagePresetSel') ? $('stagePresetSel').value : 'none',
+    scale: $('stageScale') ? $('stageScale').value : 'grand',
     spacing: $('stageSpacing') ? $('stageSpacing').value : 24,
     floor: $('stageFloor') ? $('stageFloor').checked : true,
     arches: $('stageArches') ? $('stageArches').checked : true,
     lights: $('stageLights') ? $('stageLights').checked : true,
+    gates: $('stageGates') ? $('stageGates').checked : true,
   });
   if ($('stageSubOpts')) $('stageSubOpts').hidden = (AppState.settings.stage.preset === 'none');
+  renderStageGallery();
   scheduleStateSave();
 };
 if ($('stagePresetSel')) $('stagePresetSel').addEventListener('change', syncStageFromUi);
+if ($('stageScale')) $('stageScale').addEventListener('change', syncStageFromUi);
 if ($('stageSpacing')) $('stageSpacing').addEventListener('change', syncStageFromUi);
 if ($('stageFloor')) $('stageFloor').addEventListener('change', syncStageFromUi);
 if ($('stageArches')) $('stageArches').addEventListener('change', syncStageFromUi);
 if ($('stageLights')) $('stageLights').addEventListener('change', syncStageFromUi);
+if ($('stageGates')) $('stageGates').addEventListener('change', syncStageFromUi);
+if ($('stageGalleryToggleBtn')) $('stageGalleryToggleBtn').addEventListener('click', () => {
+  const gal = $('stageGallery');
+  if (!gal) return;
+  gal.hidden = !gal.hidden;
+  if (!gal.hidden) renderStageGallery();
+});
+if ($('stageExportBayBtn')) $('stageExportBayBtn').addEventListener('click', downloadStageBayLitematic);
+if ($('stageCopyCfgBtn')) $('stageCopyCfgBtn').addEventListener('click', () => {
+  const payload = JSON.stringify({ stage: normStageSettings(AppState.settings.stage), baseBlock: normBaseBlock(AppState.settings.baseBlock) }, null, 2);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload).then(() => showToast(getLang() === 'en' ? '📋 Stage config JSON copied' : '📋 已复制场景建筑配置 JSON'));
+  } else {
+    showToast(payload);
+  }
+});
+renderStageGallery();
 // V1 ReplayMod 导出 / .mcpr 注入
 if ($('replayExportBtn')) $('replayExportBtn').addEventListener('click', downloadReplayModTimeline);
 if ($('replayInjectBtn')) $('replayInjectBtn').addEventListener('click', () => $('replayMcprInput') && $('replayMcprInput').click());
@@ -14201,18 +15304,25 @@ function renderLyricSection() {
   $('lyricFont').value = st.font;
   const px = $('lyricPosX');
   if (px) px.value = Number(st.pos.x) || 0;
-  // 字体状态 + 样例预览（当前所选字体渲染「我的世界」）
+  // 字体状态 + 样例预览（中文类字体渲染「我的世界」，英文类字体渲染英文样例）
+  const fMeta = lyricFontMeta(st.font);
   const sEl = $('lyricFontSample');
-  if (sEl) { sEl.textContent = '我的世界'; sEl.style.fontFamily = lyricFontFamily(); }
+  if (sEl) {
+    sEl.textContent = (fMeta.lang === 'en') ? (fMeta.sample || 'Starlight Melody') : '我的世界';
+    sEl.style.fontFamily = lyricFontFamily(st.font);
+  }
   const fEl = $('lyricFontStatus');
-  if (st.font === 'lxgw') {
-    fEl.textContent = LyricFont.state === 'ok' ? 'LXGW 文楷已加载'
-      : LyricFont.state === 'fallback' ? '⚠ CDN 字体加载失败，生成时回退系统楷体'
-        : '加载中…（5s 超时回退系统楷体）';
-  } else if (st.font === 'upload') {
-    fEl.textContent = LyricFont.uploaded ? `已加载：${LyricFont.uploadName || '本地字体'}` : '⚠ 未上传（生成时回退系统楷体；刷新后需重传）';
-  } else {
-    fEl.textContent = '系统楷体（KaiTi/STKaiti）';
+  if (fEl) {
+    if (fMeta.kind === 'cdn') {
+      const cdnSt = (fMeta.id === 'lxgw') ? LyricFont.state : (LyricFont.states[fMeta.id] || 'loading');
+      fEl.textContent = cdnSt === 'ok' ? `${fMeta.name} 已加载`
+        : cdnSt === 'fallback' ? `⚠ ${fMeta.name} CDN 加载失败，生成时使用回退字体`
+          : `${fMeta.name} 加载中…（5s 超时自动回退）`;
+    } else if (st.font === 'upload') {
+      fEl.textContent = LyricFont.uploaded ? `已加载：${LyricFont.uploadName || '本地字体'}` : '⚠ 未上传（生成时回退系统楷体；刷新后需重传）';
+    } else {
+      fEl.textContent = `${fMeta.name}（离线可用）`;
+    }
   }
 }
 $('lyricFileBtn').addEventListener('click', () => $('lyricFileInput').click());
@@ -14266,7 +15376,7 @@ function lyricSettingsCommit() {
   const nx = Number($('lyricPosX').value);
   if (Number.isFinite(nx)) st.pos = { ...st.pos, x: nx };
   AppState.settings.lyric = normLyricSettings(st);
-  if (st.font === 'lxgw') lyricFontEnsureLoad();
+  if (lyricFontMeta(AppState.settings.lyric.font).kind === 'cdn') lyricFontEnsureLoad(AppState.settings.lyric.font);
   scheduleStateSave();
   renderLyricSection();
   if (lyricLayoutEditor) lyricLayoutEditor.refresh();

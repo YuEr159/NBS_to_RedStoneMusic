@@ -2426,6 +2426,32 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
     && imported && imported.template.name === '测试导出风格' && imported.applied
     && hasRingCmdInDp && hasGateCmdInDp && r23 && r23.stats.stageBlocks > 0,
     `Z23 整套风格模板套用/导出捕获/JSON导入+星光天桥背景建筑+数据包生成全链路通过（refs=${afterApplyRefs} stageBlocks=${r23 && r23.stats.stageBlocks} ringDp=${hasRingCmdInDp} gateDp=${hasGateCmdInDp}）`);
+
+  // Z24：16 主题建筑画廊 + 屏障基底方块切换持久化 + 中英歌词字体切换样例预览
+  const galBtn = documentStub.getElementById('stageGalleryToggleBtn');
+  const galEl = documentStub.getElementById('stageGallery');
+  galBtn.dispatch('click', {});
+  const cardCnt = galEl.children.length;
+  const gothicCard = galEl.children.find(c => c.dataset && c.dataset.stageId === 'gothic_cathedral');
+  if (gothicCard) gothicCard.dispatch('click', {});
+  const stagePicked = st.settings.stage && st.settings.stage.preset === 'gothic_cathedral';
+  const bbSel = documentStub.getElementById('circuitBaseBlock');
+  bbSel.value = 'minecraft:barrier';
+  bbSel.dispatch('change', { target: bbSel });
+  const bbSaved = st.settings.baseBlock === 'minecraft:barrier';
+  const lyrSel = documentStub.getElementById('lyricFont');
+  const lyrSample = documentStub.getElementById('lyricFontSample');
+  lyrSel.value = 'en_cinzel';
+  lyrSel.dispatch('change', { target: lyrSel });
+  const enSampleOk = lyrSample.textContent === 'Starlight Melody' && /Cinzel/.test(lyrSample.style.fontFamily || '');
+  lyrSel.value = 'noto_serif_sc';
+  lyrSel.dispatch('change', { target: lyrSel });
+  const zhSampleOk = lyrSample.textContent === '我的世界' && /Noto Serif SC/.test(lyrSample.style.fontFamily || '');
+  // 还原默认
+  bbSel.value = 'minecraft:snow_block'; bbSel.dispatch('change', { target: bbSel });
+  lyrSel.value = 'lxgw'; lyrSel.dispatch('change', { target: lyrSel });
+  check(cardCnt === 16 && stagePicked && bbSaved && enSampleOk && zhSampleOk,
+    `Z24 16 主题画廊选型 + 屏障方块红石基底 + 中英歌词字体样例切换全部通过（cards=${cardCnt} stage=${stagePicked} barrier=${bbSaved} en=${enSampleOk} zh=${zhSampleOk}）`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
