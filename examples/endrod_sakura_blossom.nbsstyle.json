@@ -1,0 +1,33 @@
+{
+  "format": "nbs2schematic-style",
+  "formatVersion": 1,
+  "id": "endrod_sakura_blossom_v1",
+  "name": "樱落花吹雪 · 东方美学",
+  "nameEn": "Sakura Blossom · Eastern Corridor",
+  "desc": "东方花吹雪完整演出模板：樱花旋瓣 + 樱粉飘带弧线 + YZ 正对光圈预告 + 漫舞落瓣 + 暖金萤火虫 + 东方朱廊花径鸟居架构 + 自动日落→午夜→黎明转场。",
+  "descEn": "Eastern sakura blossom show template: Sakura Petal triggers + pink ribbon arcs + YZ facing halos + drifting petals + fireflies + Eastern Blossom Corridor gates.",
+  "sfxPitchStep": 1,
+  "autoColorByInstrument": true,
+  "skipPercussionTriggers": true,
+  "laneType": "independent",
+  "rolePresets": {
+    "melody": { "trigger": "樱花旋瓣SakuraPetal", "connect": "sakura_ribbon", "vanish": { "proto": "yz_ring", "ahead": 28 }, "effects": ["trigger", "connect", "vanish"] },
+    "bass": { "trigger": "涟漪Ripple", "connect": "silk", "effects": ["trigger"] },
+    "chime": { "trigger": "星芒Sparkle", "connect": "sakura_ribbon", "effects": ["trigger", "connect"] },
+    "lead": { "trigger": "升腾萤火Mote", "connect": "sakura_ribbon", "effects": ["trigger", "connect"] },
+    "pluck": { "trigger": "流星Comet", "connect": "silk", "effects": ["trigger", "connect"] },
+    "default": { "trigger": "樱花旋瓣SakuraPetal", "connect": "sakura_ribbon", "effects": ["trigger", "connect"] }
+  },
+  "backgroundLayers": [
+    { "presetId": "sakura_drift", "dyOffset": 0, "dzOffset": 0 },
+    { "presetId": "firefly_gold", "dyOffset": 0, "dzOffset": 0 }
+  ],
+  "customRefLaneTemplates": [],
+  "noteLight": { "enabled": true, "level": 13, "duration": 5, "placement": "side" },
+  "stage": { "preset": "sakura_corridor", "spacing": 24, "floor": true, "arches": true, "lights": true },
+  "sceneRule": "auto-sections",
+  "sceneEvents": [],
+  "listener": { "enabled": true, "vehicle": "item_display", "bossbar": true, "loop": false },
+  "replay": { "preset": "cinematic", "interp": "catmull-rom" },
+  "lyricStyle": { "particle": "minecraft:end_rod", "size": 32, "gap": 2, "maxChars": 16, "rotate": 0, "pitch": 0 }
+}

@@ -70,6 +70,13 @@
     "duration": 4,
     "placement": "side"
   },
+  "stage": {
+    "preset": "starlight_bridge",
+    "spacing": 24,
+    "floor": true,
+    "arches": true,
+    "lights": true
+  },
   "sceneRule": "auto-sections",
   "sceneEvents": [],
   "listener": {

@@ -2424,8 +2424,8 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   const hasGateCmdInDp = allSfxLines23.some(l => l.includes('x,y,z=0,3*sin(t),3*cos(t)'));
   check(afterApplyRefs >= 4 && hasBeatGate && hasRingVanish
     && imported && imported.template.name === '测试导出风格' && imported.applied
-    && hasRingCmdInDp && hasGateCmdInDp,
-    `Z23 整套风格模板套用/导出捕获/JSON导入与数据包生成全链路通过（refs=${afterApplyRefs} gate=${hasBeatGate} ring=${hasRingVanish} imp=${!!(imported && imported.applied)} ringDp=${hasRingCmdInDp} gateDp=${hasGateCmdInDp}）`);
+    && hasRingCmdInDp && hasGateCmdInDp && r23 && r23.stats.stageBlocks > 0,
+    `Z23 整套风格模板套用/导出捕获/JSON导入+星光天桥背景建筑+数据包生成全链路通过（refs=${afterApplyRefs} stageBlocks=${r23 && r23.stats.stageBlocks} ringDp=${hasRingCmdInDp} gateDp=${hasGateCmdInDp}）`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);

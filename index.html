@@ -811,6 +811,31 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         </label>
       </span>
     </div>
+    <div class="setting-row">
+      <label data-i18n="lbl.stage">背景建筑舞台</label>
+      <select id="stagePresetSel" style="min-width:190px">
+        <option value="none" data-i18n="opt.stageNone">无背景建筑（纯红石电路）</option>
+        <option value="starlight_bridge" data-i18n="opt.stageStar">✨ 星光玻璃天桥</option>
+        <option value="cyber_tunnel" data-i18n="opt.stageCyber">💠 赛博霓虹光廊</option>
+        <option value="sakura_corridor" data-i18n="opt.stageSakura">🌸 东方朱廊花径</option>
+        <option value="concert_hall" data-i18n="opt.stageHall">🎻 黄金音乐厅长廊</option>
+        <option value="ocean_cathedral" data-i18n="opt.stageOcean">🌊 深海晶殿隧道</option>
+        <option value="void_floating" data-i18n="opt.stageVoid">🌌 浮空晶石星岛</option>
+      </select>
+      <span class="info-tip" tabindex="0" data-i18n-tip="tip.stage" title="在 .litematic 投影中自动沿整曲程序化包裹 100% 不干扰红石与音符盒发声的舞台背景建筑。\n全部方块兼容 MC 1.19.4–1.21.11，自动避让电路与音符盒正上方 y+1，并保持听者视线畅通。">?</span>
+      <span id="stageSubOpts" class="listener-subopts" hidden>
+        <label><span data-i18n="lbl.stageSpacing">跨距</span>
+          <select id="stageSpacing">
+            <option value="16">16</option>
+            <option value="24" selected>24</option>
+            <option value="32">32</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="stageFloor" checked> <span data-i18n="lbl.stageFloor">步道/底板</span></label>
+        <label><input type="checkbox" id="stageArches" checked> <span data-i18n="lbl.stageArches">拱门/立柱</span></label>
+        <label><input type="checkbox" id="stageLights" checked> <span data-i18n="lbl.stageLights">建筑灯饰</span></label>
+      </span>
+    </div>
     <div class="replay-box" id="replayBox">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong data-i18n="lbl.replayTitle">🎬 ReplayMod 摄像机轨迹</strong>
@@ -1232,6 +1257,11 @@ const I18N = {
     'tip.noteLight': '演奏到对应 tick 时在音符盒旁放置隐形 minecraft:light 光源方块并在数 tick 后自动清除。\n严格避开音符盒正上方 y+1，绝不静音；配合发光材质包与光影效果极佳（需安装数据包）。',
     'lbl.lightLevel': '亮度', 'lbl.lightDur': '持续', 'lbl.lightPos': '位置',
     'opt.lightSide': '旁侧避让', 'opt.lightAbove2': '上方第 2 格',
+    'lbl.stage': '背景建筑舞台',
+    'opt.stageNone': '无背景建筑（纯红石电路）', 'opt.stageStar': '✨ 星光玻璃天桥', 'opt.stageCyber': '💠 赛博霓虹光廊',
+    'opt.stageSakura': '🌸 东方朱廊花径', 'opt.stageHall': '🎻 黄金音乐厅长廊', 'opt.stageOcean': '🌊 深海晶殿隧道', 'opt.stageVoid': '🌌 浮空晶石星岛',
+    'tip.stage': '在 .litematic 投影中自动沿整曲程序化包裹 100% 不干扰红石与音符盒发声的舞台背景建筑。\n全部方块兼容 MC 1.19.4–1.21.11，自动避让电路与音符盒正上方 y+1，并保持听者视线畅通。',
+    'lbl.stageSpacing': '跨距', 'lbl.stageFloor': '步道/底板', 'lbl.stageArches': '拱门/立柱', 'lbl.stageLights': '建筑灯饰',
     'lbl.replayTitle': '🎬 ReplayMod 摄像机轨迹',
     'tip.replayBox': '与收音载具解耦：按 Litematica 粘贴原点 (X,Y,Z) 生成平滑摄像机 timelines.json，或直接选择已录制的 .mcpr 文件无损注入轨迹（不重压缩录像主体）。',
     'lbl.originX': '原点 X', 'lbl.startSec': '起始(s)', 'lbl.camPreset': '风格', 'lbl.camInterp': '插值',
@@ -1354,6 +1384,11 @@ const I18N = {
     'tip.noteLight': 'Places invisible minecraft:light blocks beside active note blocks during playback and safely clears them after a few ticks.\nNever occupies y+1 directly above note blocks so sound is never muted. Looks awesome with glowing note block packs & shaders.',
     'lbl.lightLevel': 'Level', 'lbl.lightDur': 'Ticks', 'lbl.lightPos': 'Placement',
     'opt.lightSide': 'Beside (auto-avoid)', 'opt.lightAbove2': '2 blocks above',
+    'lbl.stage': 'Scenic Stage',
+    'opt.stageNone': 'None (Redstone Only)', 'opt.stageStar': '✨ Starlight Skybridge', 'opt.stageCyber': '💠 Cyber Neon Tunnel',
+    'opt.stageSakura': '🌸 Eastern Blossom Corridor', 'opt.stageHall': '🎻 Grand Concert Hall', 'opt.stageOcean': '🌊 Abyssal Prismarine Vault', 'opt.stageVoid': '🌌 Floating Crystal Islets',
+    'tip.stage': 'Procedurally generates redstone-safe decorative architecture wrapping the entire song inside .litematic.\n100% compatible with MC 1.19.4–1.21.11; never touches circuits, note block air clearance (y+1), or listener sightline.',
+    'lbl.stageSpacing': 'Bay Gap', 'lbl.stageFloor': 'Walkway', 'lbl.stageArches': 'Arches/Pillars', 'lbl.stageLights': 'Lanterns',
     'lbl.replayTitle': '🎬 ReplayMod Camera Path',
     'tip.replayBox': 'Decoupled from the audio-capture vehicle: generates smooth ReplayStudio timelines.json from your Litematica paste origin, or patches an existing .mcpr archive losslessly.',
     'lbl.originX': 'Origin X', 'lbl.startSec': 'Start(s)', 'lbl.camPreset': 'Style', 'lbl.camInterp': 'Spline',
@@ -1585,6 +1620,37 @@ const PREVIEW_COLORS = {
   'minecraft:command_block':   '#d98c5f',
   'minecraft:repeating_command_block': '#8b5cf6',
   'minecraft:note_block':      '#5d4030',
+  // 场景背景建筑常用跨版本方块（MC 1.19.4–1.21.11）
+  'minecraft:deepslate_tiles': '#363b47',
+  'minecraft:polished_deepslate': '#464d5c',
+  'minecraft:polished_blackstone_bricks': '#2b2833',
+  'minecraft:black_concrete':  '#181a22',
+  'minecraft:white_concrete':  '#e4e7ec',
+  'minecraft:smooth_quartz':   '#ebe6dc',
+  'minecraft:quartz_pillar':   '#e2ddd2',
+  'minecraft:spruce_planks':   '#725232',
+  'minecraft:dark_oak_planks': '#4b331d',
+  'minecraft:red_nether_bricks': '#6f1d28',
+  'minecraft:calcite':         '#e5e4df',
+  'minecraft:prismarine_bricks': '#58a89c',
+  'minecraft:dark_prismarine': '#2e5d56',
+  'minecraft:amethyst_block':  '#9c6be0',
+  'minecraft:crying_obsidian': '#3a2258',
+  'minecraft:sea_lantern':     '#b4f0ec',
+  'minecraft:pearlescent_froglight': '#f5d6f0',
+  'minecraft:verdant_froglight': '#b6f0c2',
+  'minecraft:lantern':         '#f5b84c',
+  'minecraft:soul_lantern':    '#5ce1e6',
+  'minecraft:end_rod':         '#fff6db',
+  'minecraft:flowering_azalea_leaves': '#d678b0',
+  'minecraft:azalea_leaves':   '#588c48',
+  'minecraft:tinted_glass':    '#2c2738',
+  'minecraft:black_stained_glass': '#242936',
+  'minecraft:cyan_stained_glass': '#38a3b8',
+  'minecraft:light_blue_stained_glass': '#66b2e8',
+  'minecraft:purple_stained_glass': '#8c52cc',
+  'minecraft:pink_stained_glass': '#eb88b8',
+  'minecraft:white_stained_glass': '#dce4f0',
   'minecraft:air':             'rgba(0,0,0,0)',
 };
 // 音符盒按乐器上色（覆盖 note_block 的默认棕色）
@@ -1840,21 +1906,49 @@ const SFX_BG_PRESETS = [
     name: '🚪 节拍光门（end_rod·推荐）',
     desc: '每小节在前方 16 格竖起半径 3 的 YZ 光环并轻柔外扩，矿车穿门律动感极强',
     build: (dy = 2, dz = 0) =>
-      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy - 0.4)} ~${dz} 1 0.95 0.89 1 0 0 0 0 6.2832 'x,y,z=0,3*sin(t),3*cos(t)' 0.21 40 'vy,vz=y*0.02,z*0.02' 1 null`,
+      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy - 0.4)} ~${dz} 1 0.95 0.89 1 0 0 0 0 6.2832 'x,y,z=0,3*sin(t),3*cos(t)' 0.21 40 'vy,vz=y*0.02,z*0.02;alpha=max(0,1-t/40)' 1 null`,
   },
   {
     id: 'starfield',
     name: '🌌 星河闪烁（end_rod）',
-    desc: '头顶大范围稀疏冷白星点错相微闪，适合前奏 / 间奏 / 尾声',
+    desc: '头顶大范围稀疏冷白星点错相微闪（t 驱动呼吸透明），适合前奏 / 间奏 / 尾声',
     build: (dy = 2, dz = 0) =>
-      `particleex normal minecraft:end_rod ~16 ~${sfxNum(dy + 5)} ~${dz} 0.85 0.9 1 1 0 0 0 12 2 8 10 160 'vy=0.002;alpha=0.5+0.5*sin(age*0.4+dx*7)' 1 null`,
+      `particleex normal minecraft:end_rod ~16 ~${sfxNum(dy + 5)} ~${dz} 0.85 0.9 1 1 0 0 0 12 2 8 10 160 'vy=0.002;alpha=0.35+0.65*abs(sin(t*0.18+dx*7))' 1 null`,
   },
   {
     id: 'aurora_curtain',
     name: '🟢 极光光帘（end_rod·薄荷）',
-    desc: '在路线侧方 6 格立起起伏的薄荷绿光帘，适合副歌铺底',
+    desc: '在路线侧方 6 格立起起伏的薄荷绿光帘并动态渐变色泽，适合副歌铺底',
     build: (dy = 2, dz = 0) =>
-      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy + 1)} ~${sfxNum(dz + 6)} 0.55 1 0.78 1 0 0 0 0 24 'x,y,z=t,0.6*sin(t*0.5),0.8*sin(t*0.3)' 0.3 140 'vy=0.01*sin(age*0.1+x)' 1 null`,
+      `particleex parameter minecraft:end_rod ~16 ~${sfxNum(dy + 1)} ~${sfxNum(dz + 6)} 0.55 1 0.78 1 0 0 0 0 24 'x,y,z=t,0.6*sin(t*0.5),0.8*sin(t*0.3)' 0.3 140 'vy=0.01*sin(t*0.12+x);cg=0.82+0.18*sin(t*0.08+x*0.2);cb=0.72+0.25*cos(t*0.08+x*0.2)' 1 null`,
+  },
+  {
+    id: 'dna_helix',
+    name: '🧬 双螺旋光柱（end_rod·逐刻彩绘）',
+    desc: '利用 rgbatickparameter 沿前方走廊逐刻绘制金青渐变螺旋通道，极具演出动感',
+    build: (dy = 2, dz = 0) =>
+      `particleex rgbatickparameter minecraft:end_rod ~8 ~${sfxNum(dy)} ~${dz} 0 0 0 0 24 'x,y,z,cr,cg,cb=t,2.8*sin(t*0.55),2.8*cos(t*0.55),0.4+0.55*sin(t*0.25)^2,0.82,0.55+0.45*cos(t*0.25)^2' 0.25 4 70 'alpha=max(0,1-t/70)' 1 null`,
+  },
+  {
+    id: 'sakura_drift',
+    name: '🌸 樱花漫舞（end_rod·粉白落瓣）',
+    desc: '暖粉与柔白 end_rod 在玩家行进走廊轻柔斜落摇曳，营造花吹雪氛围',
+    build: (dy = 2, dz = 0) =>
+      `particleex normal minecraft:end_rod ~16 ~${sfxNum(dy + 4)} ~${dz} 1 0.72 0.86 1 0 0 0 18 3 10 26 140 'vx,vy,vz=0-0.02,0-0.028,sin(t*0.18+dx*3)*0.032;alpha=max(0,1-t/140)' 1 null`,
+  },
+  {
+    id: 'cyber_grid',
+    name: '💠 霓虹光环拱门（end_rod·赛博双色）',
+    desc: 'rgbaparameter 在前方 16 格生成青紫渐变霓虹拱门并随节奏呼吸明暗',
+    build: (dy = 2, dz = 0) =>
+      `particleex rgbaparameter minecraft:end_rod ~16 ~${sfxNum(dy - 0.5)} ~${dz} 0 0 0 0 3.1416 'x,y,z,cr,cg,cb=0,4.2*sin(t),4.2*cos(t),0.2+0.75*sin(t),0.9-0.55*sin(t),1' 0.12 55 'alpha=0.55+0.45*sin(t*0.35)' 1 null`,
+  },
+  {
+    id: 'meteor_shower',
+    name: '🌠 高空流星雨（end_rod·斜掠夜空）',
+    desc: '在高空 9 格逐刻划出白金渐变流星斜掠夜空，适合宏大间奏与高潮',
+    build: (dy = 2, dz = 0) =>
+      `particleex rgbatickparameter minecraft:end_rod ~24 ~${sfxNum(dy + 9)} ~${sfxNum(dz - 4)} 0 0 0 0 10 'x,y,z,cr,cg,cb=0-t*0.9,0-t*0.32,t*0.45,1,0.95-t*0.03,0.9-t*0.06' 0.25 4 36 'vx,vy,vz=0-0.18,0-0.06,0.09;alpha=max(0,1-t/36)' 1 null`,
   },
 ];
 
@@ -1974,6 +2068,198 @@ function analyzeSongSections(song) {
       energy: Math.round((s.energySum / s.barCount) * 1000) / 1000,
     })),
   };
+}
+
+// ===== V3b：游戏场景地图背景建筑结构生成（100% 红石安全 · 音符盒 y+1 零遮挡 · MC 1.19.4–1.21.11 通用）=====
+const STAGE_PRESETS = [
+  { id: 'none',             name: '无背景建筑（纯红石电路）', nameEn: 'None (Redstone Only)' },
+  { id: 'starlight_bridge', name: '✨ 星光玻璃天桥',         nameEn: '✨ Starlight Skybridge' },
+  { id: 'cyber_tunnel',     name: '💠 赛博霓虹光廊',         nameEn: '💠 Cyber Neon Tunnel' },
+  { id: 'sakura_corridor',  name: '🌸 东方朱廊花径',         nameEn: '🌸 Eastern Blossom Corridor' },
+  { id: 'concert_hall',     name: '🎻 黄金音乐厅长廊',       nameEn: '🎻 Grand Concert Hall' },
+  { id: 'ocean_cathedral',  name: '🌊 深海晶殿隧道',         nameEn: '🌊 Abyssal Prismarine Vault' },
+  { id: 'void_floating',    name: '🌌 浮空晶石星岛',         nameEn: '🌌 Floating Crystal Islets' },
+];
+const STAGE_DEFAULTS = { preset: 'none', spacing: 24, floor: true, arches: true, lights: true };
+function normStageSettings(p) {
+  if (!p || typeof p !== 'object') return { ...STAGE_DEFAULTS };
+  const preset = STAGE_PRESETS.some(x => x.id === p.preset) ? p.preset : 'none';
+  const spRaw = Number(p.spacing);
+  const spacing = [16, 24, 32].includes(spRaw) ? spRaw : 24;
+  return {
+    preset,
+    spacing,
+    floor: p.floor !== false,
+    arches: p.arches !== false,
+    lights: p.lights !== false,
+  };
+}
+// 纯函数：在红石电路全部写入后生成场景背景结构，严守 4 条安全红线：
+//   1) 仅写入空气格（绝不覆盖任何电路/监听方块）
+//   2) 绝不落入任意音符盒正上方 y+1（防静音）
+//   3) 严守电路外侧 2 格空气隔离带（不传电不串扰）
+//   4) 保持听者行进视线通道 (z∈[zOff-2..zOff+2], y∈[yOffset..yOffset+3]) 畅通无阻
+function buildScenicStage(grid, bounds, cfg) {
+  const st = normStageSettings(cfg);
+  if (!grid || st.preset === 'none') return 0;
+  const { xStart, xEnd, yFloor, yCircuitMax, zInnerMin, zInnerMax, zListener, yListener } = bounds;
+  // 预建 id→state 查表，校验下方格非 note_block
+  const idToState = new Array(grid.nextId);
+  for (const [name, id] of grid.stateIds) idToState[id] = name;
+  const isNoteBlockAt = (gx, gy, gz) => {
+    if (!grid.inBounds(gx, gy, gz)) return false;
+    const id = grid.data[grid.idx(gx, gy, gz)];
+    return !!(id && idToState[id] && idToState[id].startsWith('minecraft:note_block'));
+  };
+  let placed = 0;
+  const placeSafe = (gx, gy, gz, block) => {
+    if (!block || !grid.inBounds(gx, gy, gz)) return false;
+    if (grid.data[grid.idx(gx, gy, gz)] !== 0) return false;
+    if (gy > 0 && isNoteBlockAt(gx, gy - 1, gz)) return false;
+    // 听者视廊保护：不在玩家面前阻挡视线
+    if (Math.abs(gz - zListener) <= 2 && gy >= yListener && gy <= yListener + 3) return false;
+    grid.set(gx, gy, gz, block);
+    placed++;
+    return true;
+  };
+  const zLeft = Math.max(1, zInnerMin - 3);
+  const zRight = Math.min(grid.sz - 2, zInnerMax + 3);
+  const zMid = Math.round((zLeft + zRight) * 0.5);
+  const archTop = Math.min(grid.sy - 2, yCircuitMax + 7);
+  const step = st.spacing;
+
+  // 各主题跨版本材质方案（100% 兼容 MC 1.19.4–1.21.11）
+  const palettes = {
+    starlight_bridge: {
+      walkA: 'minecraft:black_stained_glass', walkB: 'minecraft:tinted_glass',
+      edge: 'minecraft:polished_deepslate', trim: 'minecraft:pearlescent_froglight',
+      pillar: 'minecraft:polished_deepslate', arch: 'minecraft:deepslate_tiles',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:end_rod', glass: 'minecraft:light_blue_stained_glass',
+    },
+    cyber_tunnel: {
+      walkA: 'minecraft:black_concrete', walkB: 'minecraft:deepslate_tiles',
+      edge: 'minecraft:polished_blackstone_bricks', trim: 'minecraft:sea_lantern',
+      pillar: 'minecraft:black_concrete', arch: 'minecraft:deepslate_tiles',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:cyan_stained_glass', glass: 'minecraft:purple_stained_glass',
+    },
+    sakura_corridor: {
+      walkA: 'minecraft:dark_oak_planks', walkB: 'minecraft:calcite',
+      edge: 'minecraft:red_nether_bricks', trim: 'minecraft:pearlescent_froglight',
+      pillar: 'minecraft:red_nether_bricks', arch: 'minecraft:red_nether_bricks',
+      crown: 'minecraft:lantern', spire: 'minecraft:flowering_azalea_leaves[persistent=true]', glass: 'minecraft:pink_stained_glass',
+    },
+    concert_hall: {
+      walkA: 'minecraft:spruce_planks', walkB: 'minecraft:smooth_quartz',
+      edge: 'minecraft:quartz_pillar', trim: 'minecraft:ochre_froglight',
+      pillar: 'minecraft:quartz_pillar', arch: 'minecraft:smooth_quartz',
+      crown: 'minecraft:ochre_froglight', spire: 'minecraft:gold_block', glass: 'minecraft:white_stained_glass',
+    },
+    ocean_cathedral: {
+      walkA: 'minecraft:dark_prismarine', walkB: 'minecraft:prismarine_bricks',
+      edge: 'minecraft:prismarine_bricks', trim: 'minecraft:verdant_froglight',
+      pillar: 'minecraft:dark_prismarine', arch: 'minecraft:prismarine_bricks',
+      crown: 'minecraft:sea_lantern', spire: 'minecraft:amethyst_block', glass: 'minecraft:light_blue_stained_glass',
+    },
+    void_floating: {
+      walkA: null, walkB: null,
+      edge: 'minecraft:polished_deepslate', trim: 'minecraft:soul_lantern',
+      pillar: 'minecraft:polished_deepslate', arch: 'minecraft:crying_obsidian',
+      crown: 'minecraft:amethyst_block', spire: 'minecraft:end_rod', glass: 'minecraft:purple_stained_glass',
+    },
+  };
+  const pal = palettes[st.preset] || palettes.starlight_bridge;
+
+  // 1) 底部景观步道（位于电路下方 2 格 yFloor，绝不接触底座/红石；void_floating 刻意留空体现浮空感）
+  if (st.floor && pal.walkA && yFloor >= 0) {
+    for (let gx = xStart; gx < xEnd; gx++) {
+      // 听者正下方窄玻璃/木步道（宽 5 格，两侧镶边 + 周期嵌灯）
+      for (let dz = -2; dz <= 2; dz++) {
+        const gz = zListener + dz;
+        let blk = (Math.abs(dz) === 2) ? pal.edge : (((gx + dz) & 3) === 0 ? pal.walkB : pal.walkA);
+        if (st.lights && Math.abs(dz) === 2 && gx % 8 === 0) blk = pal.trim;
+        placeSafe(gx, yFloor, gz, blk);
+      }
+      // 外侧双轨边梁（承托立柱并勾勒全场长透视）
+      placeSafe(gx, yFloor, zLeft, (st.lights && gx % 16 === 0) ? pal.trim : pal.edge);
+      placeSafe(gx, yFloor, zRight, (st.lights && gx % 16 === 0) ? pal.trim : pal.edge);
+    }
+  }
+
+  // 2) 周期性拱门 / 柱廊 / 鸟居 / 浮空晶石岛（按 spacing 间隔排列，高压缩、低面数）
+  if (st.arches) {
+    const baseY = Math.max(0, yFloor);
+    for (let gx = xStart + 4; gx < xEnd; gx += step) {
+      if (st.preset === 'void_floating') {
+        // 浮空晶石星岛：左右错落悬浮的黑石/紫水晶棱柱 + 悬灯，不连地也不遮天
+        const sideZ = (((gx / step) | 0) % 2 === 0) ? zLeft : zRight;
+        const altZ = (sideZ === zLeft) ? zRight : zLeft;
+        const hBase = Math.min(grid.sy - 5, yCircuitMax + 2);
+        for (let dy = 0; dy <= 3; dy++) placeSafe(gx, hBase + dy, sideZ, dy === 3 ? pal.crown : pal.pillar);
+        placeSafe(gx, hBase + 1, sideZ + (sideZ === zLeft ? -1 : 1), pal.arch);
+        placeSafe(gx - 1, hBase + 1, sideZ, pal.glass);
+        placeSafe(gx + 1, hBase + 1, sideZ, pal.glass);
+        if (st.lights) placeSafe(gx, hBase + 4, sideZ, pal.spire);
+        // 对侧小型悬浮水晶
+        placeSafe(gx, hBase + 2, altZ, pal.crown);
+        if (st.lights) placeSafe(gx, hBase + 3, altZ, pal.trim);
+        continue;
+      }
+
+      // 两侧立柱
+      for (let gy = baseY; gy <= archTop - 2; gy++) {
+        const isCap = (gy === archTop - 2);
+        placeSafe(gx, gy, zLeft, isCap && st.lights ? pal.trim : pal.pillar);
+        placeSafe(gx, gy, zRight, isCap && st.lights ? pal.trim : pal.pillar);
+        // 赛博/深海额外做外侧光翼鳍片
+        if ((st.preset === 'cyber_tunnel' || st.preset === 'ocean_cathedral') && gy === baseY + 3) {
+          placeSafe(gx, gy, zLeft - 1, pal.glass);
+          placeSafe(gx, gy, zRight + 1, pal.glass);
+        }
+      }
+
+      // 顶部跨拱 / 横梁
+      if (st.preset === 'sakura_corridor') {
+        // 东方朱红鸟居式双层横梁 + 樱花叶冠 + 悬灯
+        for (let gz = Math.max(0, zLeft - 1); gz <= Math.min(grid.sz - 1, zRight + 1); gz++) {
+          placeSafe(gx, archTop - 1, gz, pal.arch);
+          if (gz >= zLeft && gz <= zRight) placeSafe(gx, archTop - 3, gz, pal.arch);
+        }
+        // 顶冠两侧翘角 + 花叶点缀
+        placeSafe(gx, archTop, Math.max(0, zLeft - 1), pal.arch);
+        placeSafe(gx, archTop, Math.min(grid.sz - 1, zRight + 1), pal.arch);
+        for (let dx = -1; dx <= 1; dx++) {
+          placeSafe(gx + dx, archTop, zLeft, pal.spire);
+          placeSafe(gx + dx, archTop, zRight, pal.spire);
+          if (dx !== 0) {
+            placeSafe(gx + dx, archTop - 1, zLeft, pal.glass);
+            placeSafe(gx + dx, archTop - 1, zRight, pal.glass);
+          }
+        }
+        if (st.lights) {
+          placeSafe(gx, archTop - 4, zLeft + 1, pal.crown);
+          placeSafe(gx, archTop - 4, zRight - 1, pal.crown);
+        }
+      } else {
+        // 抛物穹拱（星光天桥 / 赛博隧道 / 音乐厅 / 深海晶殿）
+        const halfSpan = Math.max(1, (zRight - zLeft) * 0.5);
+        for (let gz = zLeft; gz <= zRight; gz++) {
+          const u = (gz - zMid) / halfSpan; // [-1, 1]
+          const yArch = Math.round(archTop - 2 + (1 - u * u) * 2.2);
+          const isCenter = Math.abs(gz - zMid) <= 1;
+          let blk = pal.arch;
+          if (st.preset === 'cyber_tunnel' && (Math.abs(gz - zMid) === 2 || isCenter)) blk = pal.glass;
+          if (st.preset === 'ocean_cathedral' && Math.abs(gz - zMid) % 2 === 1) blk = pal.glass;
+          if (st.preset === 'concert_hall' && isCenter) blk = pal.spire;
+          placeSafe(gx, yArch, gz, blk);
+          if (st.lights && isCenter && gz === zMid) {
+            placeSafe(gx, Math.min(grid.sy - 1, yArch + 1), gz, pal.spire);
+            placeSafe(gx, yArch - 1, gz, pal.crown);
+          }
+        }
+      }
+    }
+  }
+  return placed;
 }
 
 // ===== V3：播放时动态隐形光源方块设置 =====
@@ -2248,15 +2534,21 @@ const sfxPresetSave = (list) => {
   try { localStorage.setItem(SFX_PRESET_KEY, JSON.stringify(list || [])); } catch (e) { /* 存储满/隐私模式：忽略，下次 load 回退 */ }
 };
 const sfxPresetByName = (name) => sfxPresetLoad().find(p => p.name === name) || null;
-// 内置触发型预设库（保留旧版「螺旋展开」+ 新增 5 种 end_rod 审美品种）
+// 内置触发型预设库（全部经 AnotherColorBlock 源码核对，速度表达式统一用 t 递增而非恒零的 age）
 const SFX_BUILTIN_PRESETS = (() => {
   const defs = [
     ['螺旋展开', "particleex polarparameter minecraft:end_rod ~ ~2 ~ 1 0.95 0.89 1 0 0 0 -10 10 'dis=1;s1=2*t;s2=0' 0.1 20 'i=0.1;(vx,vy,vz)=((i)*cos(s1),0,(i)*sin(s1))' 1.0 null"],
-    ['星芒Sparkle', "particleex conditional minecraft:end_rod ~ ~2 ~ 1 0.97 0.86 1 0 0 0 0 0.6 0.6 'abs(y*z)<0.004' 0.04 16 'vy,vz=y*0.06,z*0.06;alpha=1-age/16' 1 null"],
+    ['星芒Sparkle', "particleex conditional minecraft:end_rod ~ ~2 ~ 1 0.97 0.86 1 0 0 0 0 0.6 0.6 'abs(y*z)<0.004' 0.04 16 'vy,vz=y*0.06,z*0.06;alpha=max(0,1-t/16)' 1 null"],
     ['涟漪Ripple', "particleex polarparameter minecraft:end_rod ~ ~2 ~ 1 0.6 0.3 1 0 0 0 0 6.2832 'dis=0.3;s1=t;s2=0' 0.157 24 '(vx,vy,vz)=(0.18*exp(0-(t+0.5)/6)*cos(s1),0,0.18*exp(0-(t+0.5)/6)*sin(s1))' 1 null"],
-    ['升腾萤火Mote', "particleex normal minecraft:end_rod ~ ~2 ~ 1 0.82 0.45 1 0 0.02 0 0.15 0.1 0.15 6 30 'vx,vz=sin(age*0.3+dx*9)*0.01,cos(age*0.3+dz*9)*0.01' 1 null"],
-    ['绽放Bloom', "particleex parameter minecraft:end_rod ~ ~2 ~ 1 0.62 0.78 1 0 0 0 0 3.1416 'x,y,z=0,0.6*cos(3*t)*sin(t),0.6*cos(3*t)*cos(t)' 0.05 20 'vy,vz=y*0.05,z*0.05' 1 null"],
-    ['流星Comet', "particleex rgbaparameter minecraft:end_rod ~ ~2 ~ 0 0 0 0 1 'x,y,z,cr,cg,cb=0-t*0.8,t*0.3,0,1,1-t*0.3,1-t*0.6' 0.08 14 'vx=0.2*exp(0-age/4)' 1 null"],
+    ['升腾萤火Mote', "particleex normal minecraft:end_rod ~ ~2 ~ 1 0.82 0.45 1 0 0.02 0 0.15 0.1 0.15 6 30 'vx,vy,vz=sin(t*0.3+dx*9)*0.012,0.022,cos(t*0.3+dz*9)*0.012;alpha=max(0,1-t/30)' 1 null"],
+    ['绽放Bloom', "particleex parameter minecraft:end_rod ~ ~2 ~ 1 0.62 0.78 1 0 0 0 0 3.1416 'x,y,z=0,0.6*cos(3*t)*sin(t),0.6*cos(3*t)*cos(t)' 0.05 20 'vy,vz=y*0.05,z*0.05;alpha=max(0,1-t/20)' 1 null"],
+    ['流星Comet', "particleex rgbaparameter minecraft:end_rod ~ ~2 ~ 0 0 0 0 1 'x,y,z,cr,cg,cb=0-t*0.8,t*0.3,0,1,1-t*0.3,1-t*0.6' 0.08 14 'vx=0.2*exp(0-t/4);alpha=max(0,1-t/14)' 1 null"],
+    ['双翼Butterfly', "particleex parameter minecraft:end_rod ~ ~2 ~ 1 0.88 0.62 1 0 0 0 0 6.2832 'x,y,z=0,0.55*sin(t)*cos(t),0.75*sin(t)' 0.14 22 'vy,vz=0.02+y*0.03,z*0.04;alpha=max(0,1-t/22)' 1 null"],
+    ['彩晕光环PrismHalo', "particleex rgbapolarparameter minecraft:end_rod ~ ~2 ~ 0 0 0 0 6.2832 'dis=0.25;s1=t;s2=0;cr=0.55+0.45*sin(t);cg=0.55+0.45*sin(t+2.09);cb=0.55+0.45*sin(t+4.18)' 0.16 22 '(vx,vy,vz)=(0.16*exp(0-t/6)*cos(s1),0,0.16*exp(0-t/6)*sin(s1));alpha=max(0,1-t/22)' 1 null"],
+    ['棱晶钻石Diamond', "particleex parameter minecraft:end_rod ~ ~2 ~ 0.35 0.92 1 1 0 0 0 0 6.2832 'x,y,z=0,0.6*cos(t)*abs(cos(t)),0.6*sin(t)*abs(sin(t))' 0.18 18 'vy,vz=0-z*0.08+y*0.03,y*0.08+z*0.03;alpha=max(0,1-t/18)' 1 null"],
+    ['音符喷泉Fountain', "particleex normal minecraft:end_rod ~ ~2 ~ 1 0.85 0.45 1 0 0 0 0.12 0.04 0.12 10 20 'vx,vy,vz=dx*0.35,0.22-t*0.022,dz*0.35;alpha=max(0,1-t/20)' 1 null"],
+    ['樱花旋瓣SakuraPetal', "particleex parameter minecraft:end_rod ~ ~2 ~ 1 0.72 0.86 1 0 0 0 0 3.1416 'x,y,z=0,0.55*sin(5*t)*sin(t),0.55*sin(5*t)*cos(t)' 0.065 26 'vx,vy,vz=0,0-0.022,sin(t*0.28+dz*4)*0.028;alpha=max(0,1-t/26)' 1 null"],
+    ['潮汐波纹TideWave', "particleex rgbaparameter minecraft:end_rod ~ ~2 ~ 0 0 0 0 6.2832 'x,y,z,cr,cg,cb=0,0.45*sin(t),0.45*cos(t),0.25+0.35*sin(t)^2,0.75+0.2*cos(t)^2,1' 0.16 24 'vy,vz=y*0.055,z*0.055;alpha=max(0,1-t/24)' 1 null"],
   ];
   const out = [];
   for (const [name, cmd] of defs) {
@@ -2268,9 +2560,12 @@ const SFX_BUILTIN_PRESETS = (() => {
 
 // 连接型审美预设（一键回填颜色 / 寿命 / 直线或弧线）
 const SFX_CONNECT_PRESETS = [
-  { id: 'silk',       name: '丝线（暖白默认）', nameEn: 'Silk (Warm White)', params: { particle: 'minecraft:end_rod', color: '1 0.95 0.89 1', m: 10, alpha: 0, style: 'line', lift: 0.15, p: 1.4 } },
-  { id: 'moonlight',  name: '月光弦（月蓝柔弧）', nameEn: 'Moonlight Arc (Blue)', params: { particle: 'minecraft:end_rod', color: '0.62 0.78 1 1', m: 16, alpha: 0, style: 'arc', lift: 0.08, p: 1.0 } },
-  { id: 'golden_arc', name: '金色抛物（暖金大弧）', nameEn: 'Golden Arc (High Lift)', params: { particle: 'minecraft:end_rod', color: '1 0.82 0.45 1', m: 6, alpha: 0, style: 'arc', lift: 0.3, p: 1.8 } },
+  { id: 'silk',          name: '丝线（暖白默认）',   nameEn: 'Silk (Warm White)',     params: { particle: 'minecraft:end_rod', color: '1 0.95 0.89 1', m: 10, alpha: 0,    style: 'line', lift: 0.15, p: 1.4 } },
+  { id: 'moonlight',     name: '月光弦（月蓝柔弧）', nameEn: 'Moonlight Arc (Blue)',  params: { particle: 'minecraft:end_rod', color: '0.62 0.78 1 1', m: 16, alpha: 0,    style: 'arc',  lift: 0.08, p: 1.0 } },
+  { id: 'golden_arc',    name: '金色抛物（暖金大弧）', nameEn: 'Golden Arc (High Lift)', params: { particle: 'minecraft:end_rod', color: '1 0.82 0.45 1', m: 6,  alpha: 0,    style: 'arc',  lift: 0.3,  p: 1.8 } },
+  { id: 'sakura_ribbon', name: '樱粉飘带（轻柔高弧）', nameEn: 'Sakura Ribbon Arc',     params: { particle: 'minecraft:end_rod', color: '1 0.68 0.82 1', m: 14, alpha: 0,    style: 'arc',  lift: 0.22, p: 1.2 } },
+  { id: 'cyber_laser',   name: '赛博光束（冰青彗尾）', nameEn: 'Cyber Laser Beam',      params: { particle: 'minecraft:end_rod', color: '0.25 0.95 1 1', m: 5,  alpha: 0.04, style: 'line', lift: 0.15, p: 1.4 } },
+  { id: 'prism_wave',    name: '深海晶弦（蓝紫长弧）', nameEn: 'Abyssal Prism Arc',     params: { particle: 'minecraft:end_rod', color: '0.52 0.68 1 1', m: 18, alpha: 0,    style: 'arc',  lift: 0.18, p: 1.5 } },
 ];
 
 // ===== ⑩ 粒子歌词（2026-10-06 用户定：LRC/纯文本导入 → 逐句 particleex image 粒子显示）=====
@@ -2695,27 +2990,47 @@ const SFX_VANISH_PROTO = [
 //   演奏 tick t 的 function 发 `particleex group remove nbs2sfx_vanish_<t>` 兜底清除：age 正常时
 //   粒子已自灭（no-op），异常残留时保险生效；用户组与保险组并存不冲突
 const SFX_VANISH_PROTOS = [
-  { id: 'cube',   name: '#Cube 立方体（默认）', nameEn: '#Cube Frame (Default)' },
-  { id: 'ring',   name: '收拢光环（蓄力→释放）', nameEn: 'Converging Ring' },
-  { id: 'meteor', name: '坠星（上方 6 格落点）', nameEn: 'Falling Star (6b drop)' },
+  { id: 'cube',      name: '#Cube 立方体（默认）',   nameEn: '#Cube Frame (Default)' },
+  { id: 'ring',      name: '收拢光环（水平蓄力）',   nameEn: 'Converging Ring (XZ)' },
+  { id: 'yz_ring',   name: '正对光圈（YZ 面向观众）', nameEn: 'Facing Halo (YZ)' },
+  { id: 'spiral_in', name: '旋聚星点（螺旋向心）',   nameEn: 'Spiral Vortex In' },
+  { id: 'meteor',    name: '坠星（上方 6 格落点）',  nameEn: 'Falling Star (6b drop)' },
 ];
+const SFX_VANISH_VALID_PROTOS = new Set(['ring', 'yz_ring', 'spiral_in', 'meteor']);
 const sfxVanishCmd = (dx, dy, dz, N, v, t) => {
   const p = (v && v.particle) ? v.particle : SFX_VANISH_DEFAULTS.particle;
   const color = (v && v.color) ? v.color : SFX_VANISH_DEFAULTS.color;
-  const proto = (v && (v.proto === 'ring' || v.proto === 'meteor')) ? v.proto : 'cube';
+  const proto = (v && SFX_VANISH_VALID_PROTOS.has(v.proto)) ? v.proto : 'cube';
   const grp = (t !== undefined)
     ? ((v && v.group) ? `${v.group}|nbs2sfx_vanish_${t}` : `nbs2sfx_vanish_${t}`)
     : ((v && v.group) ? v.group : 'null');
+  const nSafe = Math.max(1, N);
   if (proto === 'ring') {
-    const spd = sfxNum(1.5 / Math.max(1, N));
+    const spd = sfxNum(1.5 / nSafe);
     return [
       'particleex polarparameter', p, `~${dx}`, `~${dy}`, `~${dz}`,
       color, '0 0 0', '0', '6.2832', "'dis=1.5;s1=t;s2=0'",
       '0.2094', String(N), `'(vx,vy,vz)=(0-${spd}*cos(s1),0,0-${spd}*sin(s1))'`, '1', grp,
     ].join(' ');
   }
+  if (proto === 'yz_ring') {
+    const invN = sfxNum(1 / nSafe);
+    return [
+      'particleex parameter', p, `~${dx}`, `~${dy}`, `~${dz}`,
+      color, '0 0 0', '0', '6.2832', "'x,y,z=0,1.4*sin(t),1.4*cos(t)'",
+      '0.2094', String(N), `'vy,vz=0-dy*${invN},0-dz*${invN}'`, '1', grp,
+    ].join(' ');
+  }
+  if (proto === 'spiral_in') {
+    const invN = sfxNum(1 / nSafe);
+    return [
+      'particleex polarparameter', p, `~${dx}`, `~${dy}`, `~${dz}`,
+      color, '0 0 0', '0', '6.2832', "'dis=1.6;s1=t;s2=0'",
+      '0.314', String(N), `'(vx,vy,vz)=(0-dx*${invN}-z*0.09,0,0-dz*${invN}+x*0.09)'`, '1', grp,
+    ].join(' ');
+  }
   if (proto === 'meteor') {
-    const vy = sfxNum(6 / Math.max(1, N));
+    const vy = sfxNum(6 / nSafe);
     return [
       'particleex normal', p, `~${dx}`, `~${sfxNum(dy + 6)}`, `~${dz}`,
       color, '0 0 0', '0.05 0.05 0.05', '3', String(N),
@@ -2729,7 +3044,7 @@ const sfxVanishCmd = (dx, dy, dz, N, v, t) => {
   return a.join(' ');
 };
 // 归一化车道级消失型模板：3 基础字段全合法才返回完整对象，否则 undefined（= 缺省默认）。
-//   可选 group（粒子组名，单 token）与 proto（'ring' | 'meteor'；'cube' 缺省不写以保持旧存档兼容）。
+//   可选 group（粒子组名，单 token）与 proto（'ring' | 'yz_ring' | 'spiral_in' | 'meteor'；'cube' 缺省不写以保持旧存档兼容）。
 function normVanishParams(p) {
   if (!p || typeof p !== 'object') return undefined;
   const parts = String(p.color || '').split(/\s+/).filter(Boolean);
@@ -2738,7 +3053,7 @@ function normVanishParams(p) {
     || parts.length !== 4 || !c.every(x => Number.isFinite(x) && x >= 0 && x <= 1)
     || !Number.isInteger(p.ahead) || p.ahead < 0) return undefined;
   const out = { particle: p.particle.trim(), color: c.join(' '), ahead: p.ahead };
-  if (p.proto === 'ring' || p.proto === 'meteor') out.proto = p.proto;
+  if (SFX_VANISH_VALID_PROTOS.has(p.proto)) out.proto = p.proto;
   if (p.group !== undefined) {
     const g = typeof p.group === 'string' ? p.group.trim() : '';
     if (g === '') return out;
@@ -3364,9 +3679,11 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     sfxBoundNotes: 0, sfxStandaloneNotes: 0, sfxConnectLines: 0, sfxVanishNotes: 0, sfxBackgroundNotes: 0,
     sfxDiscarded: 0, sfxEmptyTicks: 0,
     lyricSentences: 0, lyricLines: 0, lyricParticles: 0, lyricPngs: 0,
-    noteLightBlocks: 0, sceneEvents: 0,
+    noteLightBlocks: 0, sceneEvents: 0, stageBlocks: 0,
     discardedDetails: [],
   };
+  const stageCfg = normStageSettings(settings && settings.stage);
+  const stageActive = stageCfg.preset !== 'none';
   const noteLightCfg = normNoteLightSettings(settings && settings.noteLight);
   const placedNotes = noteLightCfg.enabled ? [] : null;
   const noteBlockCells = noteLightCfg.enabled ? new Set() : null;
@@ -3438,14 +3755,18 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   const zcList = realChains.map(c => c.zc);
   const ybList = realChains.map(c => c.yb);
   const zMax = Math.max(...zcList);
+  const stagePadYDown = (stageActive && stageCfg.floor) ? 2 : 0;
+  const stagePadYUp = stageActive ? (stageCfg.arches ? 9 : 4) : 0;
+  const stagePadZ = stageActive ? 5 : 0;
   const zOffset = 1 - Math.min(0, ...zcList);
   const maxYb = Math.max(...ybList);
-  const yOffset = -Math.min(0, ...ybList);
+  const minYb = Math.min(0, ...ybList);
+  const yOffset = -minYb + stagePadYDown;
   const xOff = listenerActive ? 16 : 0; // 监听启用时西侧留 16 格助跑区（-16..-1 → 网格 0..15）；未启用=0 零回归
   const sx = xMax + xOff;
   // 默认轨道 0 顶层导轨在 yb+2、音符盒在 yb+1 → 网格 y 最大用到 maxYb+2+yOffset → 总高 +3；
   //   监听启用时启动/跟随 CB 在 (-16,1,-1)/(-16,2,-1) → 网格 yOffset+1/+2，故至少需 yOffset+3
-  const sy = Math.max(maxYb + yOffset + 3, listenerActive ? yOffset + 3 : 0);
+  const sy = Math.max(maxYb + yOffset + 3, listenerActive ? yOffset + 3 : 0) + stagePadYUp;
   // 网格 Z 上下界：第 2/3 音符盒在 zc±1；音量还原分支盒在 [zc + zOffMin, zc + zOffMax] 内
   //   （2026-11-07 · N7：旧写法无条件按 zc±15 预留，zc 小时白占十几格体积、更早撞 4000 万格上限）。
   //   分支实际可达范围与放置段同源：正侧 [max(zc−15, 1), zc+15]、负侧 [zc−15, min(zc+15, −1)]；未勾选还原的链只有 zc±1。
@@ -3460,8 +3781,8 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   const zLo = zOffset + Math.min(...zbounds.map(b => b[0]));
   // zOffset = 1−min(0,minZc) 保证下界 ≥0（全非负起点 = 1，旧行为）；音量还原下界更低时再加平移
   const zExtra = Math.max(0, -zLo);
-  const zOff = zOffset + zExtra; // 网格 z 实际偏移（TE/导轨/监听 CB 一律用 zOff）
-  const sz = Math.max(zHi + zOff + 1, listenerActive ? zOff + 1 : 0);
+  const zOff = zOffset + zExtra + stagePadZ; // 网格 z 实际偏移（TE/导轨/监听 CB 一律用 zOff）
+  const sz = Math.max(zHi + zOff + 1, listenerActive ? zOff + 1 : 0) + stagePadZ;
   const grid = new VoxelGrid(sx, sy, sz);
   const W = (x, y, z, s) => grid.set(x + xOff, y + yOffset, z + zOff, s);
 
@@ -4431,6 +4752,22 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
     if (!okButton) stats.discardedDetails.push('矿车监听：启动按钮格 (−16,1,0) 被占用或启动 CB 未放置，未放置按钮');
   }
 
+  // --- V3b：场景地图背景建筑结构（电路与监听放置完毕后再安全写入空气格，绝不遮挡音符盒 y+1） ---
+  if (stageActive) {
+    const innerZMin = Math.min(...zbounds.map(b => b[0])) + zOff;
+    const innerZMax = Math.max(...zbounds.map(b => b[1])) + zOff;
+    stats.stageBlocks = buildScenicStage(grid, {
+      xStart: 0,
+      xEnd: sx,
+      yFloor: Math.max(0, minYb + yOffset - 2),
+      yCircuitMax: maxYb + yOffset + 2,
+      zInnerMin: Math.min(innerZMin, zOff - 1),
+      zInnerMax: Math.max(innerZMax, zOff + 1),
+      zListener: zOff,
+      yListener: yOffset,
+    }, stageCfg);
+  }
+
   return {
     grid, chains, stats,
     tileEntities, entities,
@@ -5326,6 +5663,7 @@ const AppState = {
     lyric: { ...LYRIC_DEFAULTS, pos: { ...LYRIC_DEFAULTS.pos } }, // 粒子歌词设置（字体/字号/位置等）
     listener: { enabled: false, bossbar: false, loop: false, vehicle: 'minecart' }, // 监听系统（支持 minecart / item_display / armor_stand）
     noteLight: { ...NOTE_LIGHT_DEFAULTS }, // V3：播放时在音符盒旁放置隐形光源方块
+    stage: { ...STAGE_DEFAULTS },         // V3b：场景地图背景建筑结构（默认关闭）
     sceneEvents: [], // V6：场景变化事件（时间 / 天气 / 氛围效果 / 自定义命令）
   },
   result: null,          // 生成结果 { grid, palette, size, ... }
@@ -5679,6 +6017,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
     AppState.selectedLayers = new Set();
     AppState.refLanes = [];
     AppState.settings.noteLight = { ...NOTE_LIGHT_DEFAULTS };
+    AppState.settings.stage = { ...STAGE_DEFAULTS };
     AppState.settings.sceneEvents = [];
     song.layers.forEach((l, i) => { if (l.notes.size > 0) AppState.selectedLayers.add(i); });
     rebuildLanesAuto();
@@ -5778,6 +6117,8 @@ function buildStatePayload() {
       },
       // V3：播放时动态光源方块设置
       noteLight: normNoteLightSettings(AppState.settings.noteLight),
+      // V3b：场景地图背景建筑设置
+      stage: normStageSettings(AppState.settings.stage),
       // V6：场景变化事件列表
       sceneEvents: Array.isArray(AppState.settings.sceneEvents)
         ? AppState.settings.sceneEvents.map(normSceneEvent).filter(Boolean)
@@ -5936,6 +6277,7 @@ function applySavedState(song, saved) {
       };
     }
     AppState.settings.noteLight = normNoteLightSettings(st.noteLight);
+    AppState.settings.stage = normStageSettings(st.stage);
     AppState.settings.sceneEvents = Array.isArray(st.sceneEvents)
       ? st.sceneEvents.map(normSceneEvent).filter(Boolean)
       : [];
@@ -7457,6 +7799,14 @@ function renderSettings() {
   if ($('noteLightLevel') && document.activeElement !== $('noteLightLevel')) $('noteLightLevel').value = String(nl.level);
   if ($('noteLightDuration') && document.activeElement !== $('noteLightDuration')) $('noteLightDuration').value = String(nl.duration);
   if ($('noteLightPlacement') && document.activeElement !== $('noteLightPlacement')) $('noteLightPlacement').value = nl.placement;
+  // V3b 场景背景建筑设置回填
+  const stg = normStageSettings(AppState.settings.stage);
+  if ($('stagePresetSel') && document.activeElement !== $('stagePresetSel')) $('stagePresetSel').value = stg.preset;
+  if ($('stageSubOpts')) $('stageSubOpts').hidden = (stg.preset === 'none');
+  if ($('stageSpacing') && document.activeElement !== $('stageSpacing')) $('stageSpacing').value = String(stg.spacing);
+  if ($('stageFloor') && document.activeElement !== $('stageFloor')) $('stageFloor').checked = !!stg.floor;
+  if ($('stageArches') && document.activeElement !== $('stageArches')) $('stageArches').checked = !!stg.arches;
+  if ($('stageLights') && document.activeElement !== $('stageLights')) $('stageLights').checked = !!stg.lights;
   // 自定义乐器映射
   const customRow = $('customInstRow');
   const selects = $('customInstSelects');
@@ -10331,6 +10681,7 @@ window.__NBS2SCHEMATIC = {
   get BUILTIN_STYLE_TEMPLATES() { return BUILTIN_STYLE_TEMPLATES; },
   validateStyleTemplate, styleTemplatesLoad, styleTemplatesSave, getAllStyleTemplates, findStyleTemplate,
   captureStyleTemplate, applyStyleTemplate, autoColorRefLanesByInstrument, importStyleTemplateText,
+  STAGE_PRESETS, STAGE_DEFAULTS, normStageSettings, buildScenicStage,
   analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
   SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
   NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap,
@@ -10452,8 +10803,11 @@ async function generate() {
       const hi = l.start.dz < 0 ? Math.min(l.start.dz + 15, -1) : l.start.dz + 15;
       return [Math.min(lo, l.start.dz - 1), Math.max(hi, l.start.dz + 1)];
     });
-    const estY = Math.max(...ys, AppState.lane0.start.dy, listenerOn ? 0 : -Infinity) - Math.min(...ys, AppState.lane0.start.dy, 0) + 3;
-    const estZ = Math.max(...zsExt, AppState.lane0.start.dz, listenerOn ? 0 : -Infinity) - Math.min(...zsExt, AppState.lane0.start.dz, 0) + 5;
+    const stgPre = normStageSettings(AppState.settings && AppState.settings.stage);
+    const stgPadY = stgPre.preset !== 'none' ? ((stgPre.floor ? 2 : 0) + (stgPre.arches ? 9 : 4)) : 0;
+    const stgPadZ = stgPre.preset !== 'none' ? 10 : 0;
+    const estY = Math.max(...ys, AppState.lane0.start.dy, listenerOn ? 0 : -Infinity) - Math.min(...ys, AppState.lane0.start.dy, 0) + 3 + stgPadY;
+    const estZ = Math.max(...zsExt, AppState.lane0.start.dz, listenerOn ? 0 : -Infinity) - Math.min(...zsExt, AppState.lane0.start.dz, 0) + 5 + stgPadZ;
     // 4000 万格：Uint16Array 2 字节/格 ≈ 80MB 网格 + 调色板/位打包/产物 NBT 开销，防止浏览器内存打爆
     if (estX * estY * estZ > 40_000_000) {
       showError(`预估体素 ${estX}×${estY}×${estZ} = ${((estX * estY * estZ) / 1e6).toFixed(0)}M 格，超过 4000 万格上限，请减少音轨或缩短歌曲`);
@@ -10646,6 +11000,7 @@ function renderStats() {
     ...(stats.commandBlocks > 0 ? [['⌘ Command Blocks', `${stats.commandBlocks} (FX ${stats.sfxNotes}` + (stats.sfxConnectLines ? ` · Lines ${stats.sfxConnectLines}` : '') + (stats.sfxBackgroundNotes ? ` · BG ${stats.sfxBackgroundNotes}` : '') + ')']] : []),
     ...(stats.playsoundNotes > 0 ? [['🔊 playsound', `${stats.playsoundNotes} custom`]] : []),
     ...(stats.noteLightBlocks > 0 ? [['💡 Dynamic Lights', `${stats.noteLightBlocks} (minecraft:light)`]] : []),
+    ...(stats.stageBlocks > 0 ? [['🏛 Scenic Stage', `${stats.stageBlocks.toLocaleString()} blocks`]] : []),
     ...(stats.sceneEvents > 0 ? [['🌅 Scene Events', `${stats.sceneEvents} cues`]] : []),
     ...(stats.lyricSentences > 0 ? [['💬 Lyrics', `${stats.lyricSentences} lines · ${stats.lyricPngs} PNGs`]] : []),
   ] : [
@@ -10663,6 +11018,7 @@ function renderStats() {
       + (stats.sfxBackgroundNotes ? ` · 背景型 ${stats.sfxBackgroundNotes}` : '')]] : []),
     ...(stats.playsoundNotes > 0 ? [['🔊 playsound 代位', `${stats.playsoundNotes}（资源包声音，音符盒静音代位）`]] : []),
     ...(stats.noteLightBlocks > 0 ? [['💡 动态光源方块', `${stats.noteLightBlocks} 处（minecraft:light，播完自动清除）`]] : []),
+    ...(stats.stageBlocks > 0 ? [['🏛 场景背景建筑', `${stats.stageBlocks.toLocaleString()} 格（100% 红石与音符盒安全）`]] : []),
     ...(stats.sceneEvents > 0 ? [['🌅 场景变化事件', `${stats.sceneEvents} 个（时间 / 天气 / 氛围 / 自定义命令）`]] : []),
     ...(stats.lyricSentences > 0 ? [['💬 粒子歌词', `歌词 ${stats.lyricSentences} 句 · ${stats.lyricParticles.toLocaleString()} 粒子 · PNG ${stats.lyricPngs}（部署：数据包 zip 内 data/nbs2sfx/lyric/ → 游戏目录 .minecraft/particleImages/lyric/）`]] : []),
   ];
@@ -11266,6 +11622,7 @@ const BUILTIN_STYLE_TEMPLATES = [
     ],
     customRefLaneTemplates: [],
     noteLight: { enabled: true, level: 14, duration: 4, placement: 'side' },
+    stage: { preset: 'starlight_bridge', spacing: 24, floor: true, arches: true, lights: true },
     sceneRule: 'auto-sections',
     sceneEvents: [],
     listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
@@ -11298,6 +11655,7 @@ const BUILTIN_STYLE_TEMPLATES = [
     ],
     customRefLaneTemplates: [],
     noteLight: { enabled: true, level: 12, duration: 5, placement: 'side' },
+    stage: { preset: 'void_floating', spacing: 32, floor: false, arches: true, lights: true },
     sceneRule: 'auto-sections',
     sceneEvents: [],
     listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
@@ -11332,6 +11690,113 @@ const BUILTIN_STYLE_TEMPLATES = [
     ],
     customRefLaneTemplates: [],
     noteLight: { enabled: true, level: 15, duration: 4, placement: 'side' },
+    stage: { preset: 'concert_hall', spacing: 24, floor: true, arches: true, lights: true },
+    sceneRule: 'auto-sections',
+    sceneEvents: [],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'cinematic', interp: 'cubic-spline' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_sakura_blossom',
+    builtin: true,
+    name: '🌸 樱落花吹雪 · 东方美学',
+    nameEn: '🌸 Sakura Blossom · Eastern Corridor',
+    desc: '东方花吹雪风格：樱花旋瓣 + 樱粉飘带弧线 + YZ 正对光圈预告 + 漫舞落瓣 + 暖金萤火虫 + 东方朱廊花径鸟居架构',
+    descEn: 'Eastern sakura blossom show: Sakura Petal triggers + pink ribbon arcs + YZ facing halos + drifting petals + fireflies + Eastern Blossom Corridor gates.',
+    sfxPitchStep: 1,
+    autoColorByInstrument: true,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '樱花旋瓣SakuraPetal', connect: 'sakura_ribbon', vanish: { proto: 'yz_ring', ahead: 28 }, effects: ['trigger', 'connect', 'vanish'] },
+      bass:    { trigger: '涟漪Ripple',          connect: 'silk',          effects: ['trigger'] },
+      chime:   { trigger: '星芒Sparkle',         connect: 'sakura_ribbon', effects: ['trigger', 'connect'] },
+      lead:    { trigger: '升腾萤火Mote',        connect: 'sakura_ribbon', effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '流星Comet',           connect: 'silk',          effects: ['trigger', 'connect'] },
+      default: { trigger: '樱花旋瓣SakuraPetal', connect: 'sakura_ribbon', effects: ['trigger', 'connect'] },
+    },
+    backgroundLayers: [
+      { presetId: 'sakura_drift', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'firefly_gold', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 13, duration: 5, placement: 'side' },
+    stage: { preset: 'sakura_corridor', spacing: 24, floor: true, arches: true, lights: true },
+    sceneRule: 'auto-sections',
+    sceneEvents: [],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'cinematic', interp: 'catmull-rom' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_cyber_neon',
+    builtin: true,
+    name: '💠 赛博霓虹 · 律动光廊',
+    nameEn: '💠 Cyber Neon · Prism Tunnel',
+    desc: '未来律动美学：棱晶钻石 + 彩晕光环 + 音符喷泉 + 赛博冰青光束 + 旋聚星点 + 霓虹拱门/双螺旋光柱 + 赛博霓虹光廊隧道',
+    descEn: 'Futuristic cyber show: spinning Diamonds + Prism Halos + Fountains + cyan laser beams + spiral-in vanish + neon arch & DNA helix + Cyber Neon Tunnel.',
+    sfxPitchStep: 1.1,
+    autoColorByInstrument: false,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '彩晕光环PrismHalo', connect: 'cyber_laser', vanish: { proto: 'spiral_in', ahead: 24 }, effects: ['trigger', 'connect', 'vanish'] },
+      bass:    { trigger: '棱晶钻石Diamond',   connect: 'cyber_laser', effects: ['trigger'] },
+      chime:   { trigger: '音符喷泉Fountain',  connect: 'cyber_laser', effects: ['trigger', 'connect'] },
+      lead:    { trigger: '棱晶钻石Diamond',   connect: 'cyber_laser', effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '流星Comet',         connect: 'cyber_laser', effects: ['trigger', 'connect'] },
+      default: { trigger: '棱晶钻石Diamond',   connect: 'cyber_laser', effects: ['trigger', 'connect'] },
+    },
+    backgroundLayers: [
+      { presetId: 'cyber_grid', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'dna_helix', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 15, duration: 3, placement: 'side' },
+    stage: { preset: 'cyber_tunnel', spacing: 16, floor: true, arches: true, lights: true },
+    sceneRule: 'custom',
+    sceneEvents: [
+      { tick: 0, kind: 'time', value: 'midnight' },
+      { tick: 0, kind: 'weather', value: 'clear' },
+    ],
+    listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+    replay: { preset: 'follow', interp: 'catmull-rom' },
+    lyricStyle: { particle: 'minecraft:end_rod', size: 32, gap: 2, maxChars: 16, rotate: 0, pitch: 0 },
+  },
+  {
+    format: STYLE_TEMPLATE_FORMAT,
+    formatVersion: STYLE_TEMPLATE_VERSION,
+    id: 'endrod_ocean_cathedral',
+    builtin: true,
+    name: '🌊 深海星潮 · 晶殿幻境',
+    nameEn: '🌊 Abyssal Starlight · Prismarine Vault',
+    desc: '深海穹顶史诗感：双翼 Butterfly + 潮汐波纹 + 深海晶弦长弧 + 坠星预告 + 星河/极光/高空流星雨 + 深海晶殿拱顶',
+    descEn: 'Abyssal cathedral fantasy: Butterfly wings + Tide Waves + long prism arcs + Falling Star vanish + starfield, aurora & meteor shower + Abyssal Prismarine Vault.',
+    sfxPitchStep: 1,
+    autoColorByInstrument: true,
+    skipPercussionTriggers: true,
+    laneType: 'independent',
+    rolePresets: {
+      melody:  { trigger: '双翼Butterfly',    connect: 'prism_wave', vanish: { proto: 'meteor', ahead: 26 }, effects: ['trigger', 'connect', 'vanish'] },
+      bass:    { trigger: '潮汐波纹TideWave', connect: 'moonlight',  effects: ['trigger'] },
+      chime:   { trigger: '星芒Sparkle',      connect: 'prism_wave', effects: ['trigger', 'connect'] },
+      lead:    { trigger: '双翼Butterfly',    connect: 'moonlight',  effects: ['trigger', 'connect'] },
+      pluck:   { trigger: '潮汐波纹TideWave', connect: 'prism_wave', effects: ['trigger', 'connect'] },
+      default: { trigger: '潮汐波纹TideWave', connect: 'prism_wave', effects: ['trigger', 'connect'] },
+    },
+    backgroundLayers: [
+      { presetId: 'starfield', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'aurora_curtain', dyOffset: 0, dzOffset: 0 },
+      { presetId: 'meteor_shower', dyOffset: 0, dzOffset: 0 },
+    ],
+    customRefLaneTemplates: [],
+    noteLight: { enabled: true, level: 14, duration: 5, placement: 'side' },
+    stage: { preset: 'ocean_cathedral', spacing: 24, floor: true, arches: true, lights: true },
     sceneRule: 'auto-sections',
     sceneEvents: [],
     listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
@@ -11369,6 +11834,7 @@ function validateStyleTemplate(raw) {
     backgroundLayers: [],
     customRefLaneTemplates: [],
     noteLight: raw.noteLight ? normNoteLightSettings(raw.noteLight) : null,
+    stage: raw.stage ? normStageSettings(raw.stage) : null,
     sceneRule: (raw.sceneRule === 'auto-sections' || raw.sceneRule === 'custom' || raw.sceneRule === 'keep') ? raw.sceneRule : 'keep',
     sceneEvents: [],
     listener: null,
@@ -11499,12 +11965,13 @@ function captureStyleTemplate(rawName, rawDesc = '') {
     backgroundLayers,
     customRefLaneTemplates,
     noteLight: normNoteLightSettings(st.noteLight),
+    stage: normStageSettings(st.stage),
     sceneRule: sceneEvs.length > 0 ? 'custom' : 'keep',
     sceneEvents: sceneEvs,
     listener: st.listener ? { ...st.listener } : { enabled: true, vehicle: 'item_display', bossbar: false, loop: false },
     replay: {
-      preset: ($('replayPresetSel') && $('replayPresetSel').value) || 'cinematic',
-      interp: ($('replayInterpSel') && $('replayInterpSel').value) || 'catmull-rom',
+      preset: ($('replayPreset') && $('replayPreset').value) || 'cinematic',
+      interp: ($('replayInterp') && $('replayInterp').value) || 'catmull-rom',
     },
     lyricStyle: {
       particle: lyr.particle || LYRIC_DEFAULTS.particle,
@@ -11681,6 +12148,7 @@ function applyStyleTemplate(tpl, song = AppState.song) {
   // 3) 套用全局视觉设置（pitchStep / noteLight / listener / replay / lyric / sceneEvents）
   if (Number.isFinite(tpl.sfxPitchStep)) AppState.settings.sfxPitchStep = tpl.sfxPitchStep;
   if (tpl.noteLight) AppState.settings.noteLight = normNoteLightSettings(tpl.noteLight);
+  if (tpl.stage) AppState.settings.stage = normStageSettings(tpl.stage);
   if (tpl.listener) {
     AppState.settings.listener = {
       enabled: !!tpl.listener.enabled,
@@ -11690,8 +12158,8 @@ function applyStyleTemplate(tpl, song = AppState.song) {
     };
   }
   if (tpl.replay) {
-    if ($('replayPresetSel')) $('replayPresetSel').value = tpl.replay.preset;
-    if ($('replayInterpSel')) $('replayInterpSel').value = tpl.replay.interp;
+    if ($('replayPreset')) $('replayPreset').value = tpl.replay.preset;
+    if ($('replayInterp')) $('replayInterp').value = tpl.replay.interp;
   }
   if (tpl.lyricStyle) {
     const curLyr = AppState.settings.lyric || { ...LYRIC_DEFAULTS, pos: { ...LYRIC_DEFAULTS.pos } };
@@ -12733,6 +13201,23 @@ if ($('noteLightEnabled')) $('noteLightEnabled').addEventListener('change', sync
 if ($('noteLightLevel')) $('noteLightLevel').addEventListener('change', syncNoteLightFromUi);
 if ($('noteLightDuration')) $('noteLightDuration').addEventListener('change', syncNoteLightFromUi);
 if ($('noteLightPlacement')) $('noteLightPlacement').addEventListener('change', syncNoteLightFromUi);
+// V3b 场景地图背景建筑监听
+const syncStageFromUi = () => {
+  AppState.settings.stage = normStageSettings({
+    preset: $('stagePresetSel') ? $('stagePresetSel').value : 'none',
+    spacing: $('stageSpacing') ? $('stageSpacing').value : 24,
+    floor: $('stageFloor') ? $('stageFloor').checked : true,
+    arches: $('stageArches') ? $('stageArches').checked : true,
+    lights: $('stageLights') ? $('stageLights').checked : true,
+  });
+  if ($('stageSubOpts')) $('stageSubOpts').hidden = (AppState.settings.stage.preset === 'none');
+  scheduleStateSave();
+};
+if ($('stagePresetSel')) $('stagePresetSel').addEventListener('change', syncStageFromUi);
+if ($('stageSpacing')) $('stageSpacing').addEventListener('change', syncStageFromUi);
+if ($('stageFloor')) $('stageFloor').addEventListener('change', syncStageFromUi);
+if ($('stageArches')) $('stageArches').addEventListener('change', syncStageFromUi);
+if ($('stageLights')) $('stageLights').addEventListener('change', syncStageFromUi);
 // V1 ReplayMod 导出 / .mcpr 注入
 if ($('replayExportBtn')) $('replayExportBtn').addEventListener('click', downloadReplayModTimeline);
 if ($('replayInjectBtn')) $('replayInjectBtn').addEventListener('click', () => $('replayMcprInput') && $('replayMcprInput').click());

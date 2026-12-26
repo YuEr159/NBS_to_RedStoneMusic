@@ -1,0 +1,36 @@
+{
+  "format": "nbs2schematic-style",
+  "formatVersion": 1,
+  "id": "endrod_cyber_neon_v1",
+  "name": "赛博霓虹 · 律动光廊",
+  "nameEn": "Cyber Neon · Prism Tunnel",
+  "desc": "未来赛博完整演出模板：彩晕光环 + 旋转棱晶钻石 + 音符喷泉 + 赛博冰青光束 + 螺旋向心预告 + 青紫霓虹拱门/双螺旋光柱 + 赛博霓虹光廊隧道。",
+  "descEn": "Futuristic cyber neon show template: Prism Halos + spinning Diamonds + Fountains + cyan laser beams + spiral-in vanish + neon arch & DNA helix + Cyber Neon Tunnel.",
+  "sfxPitchStep": 1.1,
+  "autoColorByInstrument": false,
+  "skipPercussionTriggers": true,
+  "laneType": "independent",
+  "rolePresets": {
+    "melody": { "trigger": "彩晕光环PrismHalo", "connect": "cyber_laser", "vanish": { "proto": "spiral_in", "ahead": 24 }, "effects": ["trigger", "connect", "vanish"] },
+    "bass": { "trigger": "棱晶钻石Diamond", "connect": "cyber_laser", "effects": ["trigger"] },
+    "chime": { "trigger": "音符喷泉Fountain", "connect": "cyber_laser", "effects": ["trigger", "connect"] },
+    "lead": { "trigger": "棱晶钻石Diamond", "connect": "cyber_laser", "effects": ["trigger", "connect"] },
+    "pluck": { "trigger": "流星Comet", "connect": "cyber_laser", "effects": ["trigger", "connect"] },
+    "default": { "trigger": "棱晶钻石Diamond", "connect": "cyber_laser", "effects": ["trigger", "connect"] }
+  },
+  "backgroundLayers": [
+    { "presetId": "cyber_grid", "dyOffset": 0, "dzOffset": 0 },
+    { "presetId": "dna_helix", "dyOffset": 0, "dzOffset": 0 }
+  ],
+  "customRefLaneTemplates": [],
+  "noteLight": { "enabled": true, "level": 15, "duration": 3, "placement": "side" },
+  "stage": { "preset": "cyber_tunnel", "spacing": 16, "floor": true, "arches": true, "lights": true },
+  "sceneRule": "custom",
+  "sceneEvents": [
+    { "tick": 0, "kind": "time", "value": "midnight" },
+    { "tick": 0, "kind": "weather", "value": "clear" }
+  ],
+  "listener": { "enabled": true, "vehicle": "item_display", "bossbar": true, "loop": false },
+  "replay": { "preset": "follow", "interp": "catmull-rom" },
+  "lyricStyle": { "particle": "minecraft:end_rod", "size": 32, "gap": 2, "maxChars": 16, "rotate": 0, "pitch": 0 }
+}

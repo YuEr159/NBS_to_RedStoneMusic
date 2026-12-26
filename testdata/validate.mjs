@@ -4165,18 +4165,72 @@ try {
   const exPath = path.join(__dirname, '..', 'examples', 'endrod_starlight_show.nbsstyle.json');
   const exTpl = vstW(JSON.parse(readFileSync(exPath, 'utf8')));
   const badTpl = vstW({ format: 'wrong', formatVersion: 1, name: 'x' });
-  const w11Ok = sbpW.length >= 6 && scpW.length >= 3 && sbgW.length >= 10 && svpW.length === 3
+  const w11Ok = sbpW.length >= 12 && scpW.length >= 6 && sbgW.length >= 14 && svpW.length === 5
     && sbgW.some(b => b.id === 'beat_gate') && sbgW.some(b => b.id === 'starfield') && sbgW.some(b => b.id === 'aurora_curtain')
+    && sbgW.some(b => b.id === 'dna_helix') && sbgW.some(b => b.id === 'sakura_drift') && sbgW.some(b => b.id === 'cyber_grid') && sbgW.some(b => b.id === 'meteor_shower')
     && vRing.startsWith('particleex polarparameter minecraft:end_rod') && vRing.includes('0-0.05*cos(s1)') && vRing.endsWith('nbs2sfx_vanish_50')
     && vMet.startsWith('particleex normal minecraft:end_rod ~0 ~8 ~0') && vMet.includes("'vy=0-0.3'") && vMet.endsWith('nbs2sfx_vanish_60')
     && vCube.startsWith('particleex conditional minecraft:end_rod')
     && nvpRing && nvpRing.proto === 'ring' && nvpCube && nvpCube.proto === undefined
     && recolored.startsWith('0.62 0.78 1 1 0 0 0') && rgbaKeep === '0 0 0 0 1'
-    && bstW.length >= 3 && bstW.every(b => !!vstW(b))
-    && exTpl && exTpl.rolePresets && exTpl.backgroundLayers.length === 3 && badTpl === null;
+    && bstW.length >= 6 && bstW.every(b => !!vstW(b))
+    && exTpl && exTpl.rolePresets && exTpl.backgroundLayers.length === 3 && exTpl.stage && exTpl.stage.preset === 'starlight_bridge' && badTpl === null;
   if (!w11Ok) {
     console.log(`FAIL W11 end_rod审美预设与风格模板：trig=${sbpW.length} conn=${scpW.length} bg=${sbgW.length} ring=${vRing} met=${vMet} ex=${!!exTpl}`); ok = false;
   } else console.log(`PASS W11 end_rod 审美预设库（触发 ${sbpW.length}/连线 ${scpW.length}/背景 ${sbgW.length}/消失原型 ${svpW.length}）与整套风格模板（内置 ${bstW.length} 套 + examples/*.nbsstyle.json 校验通过）`);
+
+  // W12：AnotherColorBlock 源码级规范校验（零失效 age 变量）+ 6 套场景背景建筑红石/音符盒零冲突实测
+  const { STAGE_PRESETS: stgList, normStageSettings: nssW } = api;
+  const noBrokenAgeInPresets = sbpW.every(p => !/\bage\b/.test(p.params.tail))
+    && sbgW.every(b => !/\bage\b/.test(b.build(2, 0)));
+  const vYz = svcW(0, 2, 0, 20, { particle: 'minecraft:end_rod', color: '1 0.72 0.86 1', ahead: 20, proto: 'yz_ring' }, 70);
+  const vSpi = svcW(0, 2, 0, 25, { particle: 'minecraft:end_rod', color: '0.25 0.95 1 1', ahead: 25, proto: 'spiral_in' }, 80);
+  const exFiles = ['endrod_starlight_show.nbsstyle.json', 'endrod_sakura_blossom.nbsstyle.json', 'endrod_cyber_neon.nbsstyle.json'];
+  const allExValid = exFiles.every(fn => !!vstW(JSON.parse(readFileSync(path.join(__dirname, '..', 'examples', fn), 'utf8'))));
+  const baseNoStage = runE2E('demo_song.nbs', { settings: { listener: { enabled: true, vehicle: 'item_display', bossbar: false, loop: false } } });
+  let stageSafetyOk = stgList.length === 7 && noBrokenAgeInPresets && allExValid
+    && vYz.includes('x,y,z=0,1.4*sin(t),1.4*cos(t)') && vSpi.includes('0-dx*0.04-z*0.09');
+  const stageCounts = [];
+  for (const sp of stgList) {
+    if (sp.id === 'none') continue;
+    const e2eS = runE2E('demo_song.nbs', {
+      settings: {
+        listener: { enabled: true, vehicle: 'item_display', bossbar: false, loop: false },
+        stage: nssW({ preset: sp.id, spacing: 24, floor: true, arches: true, lights: true }),
+      },
+    });
+    const rS = e2eS.result;
+    const gS = rS.grid;
+    const palS = e2eS.palette;
+    // 1) 音符数/中继器数与无背景建筑版本严格一致（零电路覆盖）
+    const circuitIntact = rS.stats.notesPlaced === baseNoStage.result.stats.notesPlaced
+      && rS.stats.repeaters === baseNoStage.result.stats.repeaters
+      && rS.stats.stageBlocks > 0;
+    // 2) 全网格逐格检查：任意 note_block 正上方 y+1 必为空气（零静音）+ 禁用 1.21.10 改名块 minecraft:chain / 1.19.4 不存在块 cherry_leaves
+    let mutedNote = 0, badVerBlock = 0;
+    for (let s of palS) {
+      if (s.startsWith('minecraft:chain') || s.startsWith('minecraft:cherry_')) badVerBlock++;
+    }
+    for (let y = 0; y < gS.sy - 1; y++) {
+      for (let z = 0; z < gS.sz; z++) {
+        for (let x = 0; x < gS.sx; x++) {
+          const id = gS.data[(y * gS.sz + z) * gS.sx + x];
+          if (id && palS[id].startsWith('minecraft:note_block')) {
+            const aboveId = gS.data[((y + 1) * gS.sz + z) * gS.sx + x];
+            if (aboveId !== 0) mutedNote++;
+          }
+        }
+      }
+    }
+    stageCounts.push(`${sp.id}:${rS.stats.stageBlocks}`);
+    if (!(circuitIntact && mutedNote === 0 && badVerBlock === 0)) {
+      stageSafetyOk = false;
+      console.log(`FAIL W12 阶段 ${sp.id}: intact=${circuitIntact} blocks=${rS.stats.stageBlocks} muted=${mutedNote} badVer=${badVerBlock}`);
+    }
+  }
+  if (!stageSafetyOk) {
+    console.log(`FAIL W12 场景背景建筑与源码规范校验：noAge=${noBrokenAgeInPresets} ex=${allExValid}`); ok = false;
+  } else console.log(`PASS W12 6 套场景背景建筑全红石/音符盒零冲突实测 + 零失效 age 表达式（${stageCounts.join(' / ')}）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);
