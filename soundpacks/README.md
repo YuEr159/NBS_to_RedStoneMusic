@@ -1,14 +1,15 @@
-# 预置试听音色包（Sound Packs）
+# 预置试听音色包说明
 
-本目录存放 NBS2schematic 网页端 Web Audio 试听栏的内置预置资源包脚本（支持直接双击 `index.html` 在 `file://` 下离线加载，也支持 GitHub Pages 在线加载）。
+NBS2schematic 网页端 Web Audio 试听栏已直接内置一套完整 16 乐器流行抒情音色包（直接内嵌在单文件 `index.html` 中，无需联网或外部脚本，离线双击与在线版均可一键切换）。
 
-## Ballad Plus 资源包（`ballad-plus.js`）
+## 内置流行抒情音色包
 
-- **来源与署名**：`Adapted from xwj's Ballad · Modified by 短杆菌肽`
-- **适用曲风**：流行抒情红石音乐（如《雨爱》《贝加尔湖畔》等）
-- **包含音色**：完整 16 种原版音符盒乐器采样（`assets/minecraft/sounds/note/*.ogg`）、`fill/crash.ogg` 以及 `sounds.json` 中的 `block.note.basedrum` 音高参数（`pitch: 2`）。
+- **来源与署名**：`Adapted from xwj · Modified by 短杆菌肽`
+- **适用曲风**：流行抒情红石音乐（如《雨爱》等常见流行编曲）
+- **包含内容**：完整 16 种原版音符盒乐器真实采样（`sounds/note/*.ogg`）、镲片采样与 `sounds.json` 中的 `block.note.basedrum` 音高参数（`pitch: 2`）。
 - **使用声明**：仅供红石音乐制作学习，禁止翻录。
 
-## 添加个人私有资源包
+## 添加更多自定义资源包
 
-如需在不提交到 Git 的前提下添加个人本地音色包，可在仓库根目录放置 `local-soundpacks.js`（已加入 `.gitignore`），或直接在网页试听栏点击「📁 导入文件夹」/「🎵 导入 .zip/.ogg」（自动保存至浏览器 IndexedDB 预置列表）。
+- **网页内导入**：在试听栏点击「📁 导入文件夹」直选已解压资源包目录，或「🎵 导入 .zip/.ogg」，导入后自动保存至浏览器 IndexedDB 预置列表。
+- **本地私有脚本**：如需在不提交到 Git 的前提下添加个人本地音色包，可在仓库根目录放置 `local-soundpacks.js`（已加入 `.gitignore`）。

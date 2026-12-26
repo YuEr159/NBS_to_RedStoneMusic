@@ -5,8 +5,10 @@
 ## 2026-12
 
 ### 新增
-- 新增**内置预置「Ballad Plus 资源包」试听源**、**文件夹导入 + IndexedDB 音色预置持久化**与**「🏰 攻城车」式声音还原一键布局预设**：
-  - 仓库内置 [soundpacks/ballad-plus.js](soundpacks/ballad-plus.js)（`Adapted from xwj's Ballad · Modified by 短杆菌肽`，含完整 16/16 原版音符盒乐器采样、`fill/crash.ogg` 与 `sounds.json` 中 `block.note.basedrum` 的 `pitch: 2` 音高参数），试听栏下拉框一键切换「原版近似合成」与「Ballad Plus 资源包（流行曲 / 雨爱 / 贝加尔湖畔）」，离线 `file://` 与 GitHub Pages 在线版均可开箱即用。
+- 新增**ReplayMod 多视角勾选同时生成多份录像轨迹**：
+  - 摄像机视角扩充至 6 套（新增「左侧全景横移」与面向宏大建筑穹顶的「低空宏大仰拍」），支持多选任意视角组合或一键「全选 6 视角」；多选导出 `timelines.json` 自动打包合并版与每视角独立 JSON 的 `.zip`，注入 `.mcpr` 支持多文件批量选择并按开关自动为每个视角分别输出独立 `.mcpr`（可直接批量扔进 ReplayMod 渲染队列）或合并为单份多轨道 `.mcpr`。
+- 新增**单文件内置流行抒情试听音色包**、**文件夹导入 + IndexedDB 音色预置持久化**与**「🏰 攻城车」式声音还原一键布局预设**：
+  - 将完整 16/16 原版音符盒乐器真实采样与 `sounds.json` 音高参数（`block.note.basedrum` `pitch: 2`）直接内嵌进 `index.html`（来源署名见 [soundpacks/README.md](soundpacks/README.md)，仅供红石音乐制作学习，禁止翻录），试听栏下拉框一键切换「原版近似合成」与「流行抒情音色包」，单文件离线 `file://`、沙盒预览与 GitHub Pages 在线版均可开箱即用。
   - 试听音色包引擎新增「📁 导入文件夹」（`webkitdirectory` 直选解压目录）、IndexedDB 本地预设持久化、`block.note.*` 旧事件名 + `pitch/volume` 倍率还原，以及自动忽略 `sounds/archive/` 备份目录并优先采用 `sounds/note/` 正式采样。
   - 车道起点布局新增「🏰 攻城车」一键预设（`siegePreset`）：自动开启监听载具与全部车道音量还原，并将各车道按左右对称 `±16` 格垂直阶梯分层部署（轨道 0 自动升至顶层避让行走行），确保每条车道的 `±15` 格水平音量分支零碰撞且全部落在 48 格可听域内，完美配合「屏障方块」隐形基底与 16 套宏大场景建筑。
 - 全面升级**16 套宏大可复制场景建筑模板**、**屏障方块隐形红石基底**与**17 款中英文歌词字体库**：

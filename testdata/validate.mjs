@@ -4344,11 +4344,8 @@ try {
     console.log(`FAIL W15 中英歌词字体扩展校验：total=${lfcW.length} zh=${zhFonts.length} en=${enFonts.length}`); ok = false;
   } else console.log(`PASS W15 中英歌词字体库扩展校验通过（共 ${lfcW.length} 款：中文 ${zhFonts.length} / 英文 ${enFonts.length} / 本地上传 1）`);
 
-  // W16：预置 Ballad Plus 音色包 + sounds.json 兼容 block.note.* 音高解析 + 忽略 archive/ 备份
-  const bpScript = readFileSync(path.join(__dirname, '..', 'soundpacks', 'ballad-plus.js'), 'utf8');
-  const bpCtx = { window: {} }; bpCtx.globalThis = bpCtx.window;
-  vm.runInNewContext(bpScript, bpCtx);
-  const bpPack = Array.isArray(bpCtx.window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS) && bpCtx.window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS[0];
+  // W16：单文件内置流行抒情音色包 + sounds.json 兼容 block.note.* 音高解析 + 忽略 archive/ 备份
+  const bpPack = Array.isArray(api.BUILTIN_SOUNDPACKS) && api.BUILTIN_SOUNDPACKS[0];
   const bpMeta = bpPack ? api.parseSoundsJsonNoteMeta(bpPack.soundsJson) : new Map();
   const bpMap = bpPack ? api.parseSoundsJsonNoteMap(bpPack.soundsJson) : new Map();
   const matchedInsts = new Set();
@@ -4359,11 +4356,12 @@ try {
   const archIgnored = api.matchSoundFilename('assets/minecraft/sounds/archive/bassattack.ogg', null, bpMap) === null
     && api.matchSoundFilename('assets/minecraft/sounds/archive/guitar.ogg', null, bpMap) === null;
   const bdMeta = bpMeta.get('note/bd');
-  const w16Ok = !!bpPack && bpPack.id === 'ballad_plus' && matchedInsts.size === 16
-    && archIgnored && !!bdMeta && bdMeta.id === 2 && bdMeta.pitch === 2;
+  const w16Ok = !!bpPack && bpPack.id === 'builtin_pop_pack' && matchedInsts.size === 16
+    && archIgnored && !!bdMeta && bdMeta.id === 2 && bdMeta.pitch === 2
+    && api.audioPreview.savedPacks.has('builtin_pop_pack');
   if (!w16Ok) {
-    console.log(`FAIL W16 Ballad Plus 音色包校验：insts=${matchedInsts.size} archIgnored=${archIgnored} bdMeta=${JSON.stringify(bdMeta)}`); ok = false;
-  } else console.log(`PASS W16 预置 Ballad Plus 资源包 16/16 原版音色全匹配 + block.note.basedrum pitch=2 解析 + archive/ 过滤通过`);
+    console.log(`FAIL W16 内置流行音色包校验：insts=${matchedInsts.size} archIgnored=${archIgnored} bdMeta=${JSON.stringify(bdMeta)}`); ok = false;
+  } else console.log(`PASS W16 单文件内置流行抒情音色包 16/16 原版音色全匹配 + block.note.basedrum pitch=2 解析 + archive/ 过滤通过`);
 
   // W17：「攻城车」式声音还原布局预设 + 屏障基底 + 宏大场景建筑联合零冲突校验
   const siegePos = api.siegePreset(6, 4);
@@ -4416,6 +4414,21 @@ try {
   if (!w18Ok) {
     console.log('FAIL W18 沙盒禁读 localStorage/indexedDB 降级校验失败'); ok = false;
   } else console.log('PASS W18 沙盒 iframe 禁读 localStorage / indexedDB 零报错平滑降级通过');
+
+  // W19：ReplayMod 多视角同时生成（6 套视角含左侧横移与低空宏大仰拍 + 合并多轨 timelines.json 与分视角列表）
+  const multiRep = api.buildReplayModTimelines(e2eSiege.song, e2eSiege.result, {
+    preset: 'cinematic',
+    presets: api.REPLAY_PRESETS,
+    originX: 10, originY: 64, originZ: 20,
+  });
+  const w19Ok = api.REPLAY_PRESETS.length === 6
+    && multiRep.perPreset.length === 6
+    && multiRep.presets.includes('side_pan_left') && multiRep.presets.includes('low_hero')
+    && Object.keys(multiRep.mergedTimelines).length === 7 // "" + 6 named presets
+    && multiRep.perPreset.every(it => it.keyframeCount >= 4 && it.timelines[''].length === 2);
+  if (!w19Ok) {
+    console.log(`FAIL W19 ReplayMod 多视角批量生成校验：len=${multiRep.perPreset.length} keys=${Object.keys(multiRep.mergedTimelines).length}`); ok = false;
+  } else console.log(`PASS W19 ReplayMod 6 视角同时生成通过（合并 7 轨道 + 6 份独立 JSON · 共 ${multiRep.totalKeyframes} 关键帧）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);
