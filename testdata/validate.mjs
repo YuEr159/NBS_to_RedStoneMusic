@@ -4231,6 +4231,64 @@ try {
   if (!stageSafetyOk) {
     console.log(`FAIL W12 场景背景建筑与源码规范校验：noAge=${noBrokenAgeInPresets} ex=${allExValid}`); ok = false;
   } else console.log(`PASS W12 6 套场景背景建筑全红石/音符盒零冲突实测 + 零失效 age 表达式（${stageCounts.join(' / ')}）`);
+
+  // W13：直出 Minecraft Anvil 成品世界存档二进制往返校验（level.dat gzip+NBT / .mca 4KB 扇区+zlib+区块 NBT / 自动启用数据包）
+  const { buildMinecraftWorldZip, buildSfxDatapackZip: bsdpW, readZip: rzW, NbtReader: NrW } = api;
+  const e2eWorld = runE2E('demo_song.nbs', {
+    settings: {
+      listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+      stage: nssW({ preset: 'starlight_bridge', spacing: 24, floor: true, arches: true, lights: true }),
+    },
+  });
+  const dpWorld = bsdpW(e2eWorld.song, new Map(), '1.21.11', e2eWorld.result.sfxTickList, null, true,
+    e2eWorld.result.geometry.listener ? e2eWorld.result.geometry.listener.geom : null,
+    { includeUtility: true, autoLoadWorld: true, tempo: e2eWorld.song.tempo, title: 'Demo World', vehicle: 'item_display' });
+  const worldRes = await buildMinecraftWorldZip({
+    result: e2eWorld.result,
+    palette: e2eWorld.palette,
+    targetVersion: '1.21.11',
+    worldName: 'demo_world',
+    title: 'Demo World',
+    tempo: e2eWorld.song.tempo,
+    datapackBytes: dpWorld.bytes,
+  });
+  const wFiles = rzW(worldRes.bytes);
+  const lvlRaw = zlib.gunzipSync(Buffer.from(wFiles.get('demo_world/level.dat')));
+  const lvlTag = new NrW(new Uint8Array(lvlRaw)).readTag();
+  const lvlData = lvlTag && lvlTag.value && lvlTag.value.Data;
+  const dpInWorld = rzW(wFiles.get('demo_world/datapacks/nbs2sfx.zip'));
+  const mcaKeys = [...wFiles.keys()].filter(k => k.endsWith('.mca'));
+  let chunkOk = false, teFound = 0, chunksParsed = 0;
+  for (const mk of mcaKeys) {
+    const mcaBuf = wFiles.get(mk);
+    if (!mcaBuf || mcaBuf.length < 8192) continue;
+    const dvMca = new DataView(mcaBuf.buffer, mcaBuf.byteOffset, mcaBuf.byteLength);
+    for (let ci = 0; ci < 1024; ci++) {
+      const loc = dvMca.getUint32(ci * 4, false);
+      if (loc === 0) continue;
+      const off = (loc >>> 8) * 4096;
+      const cLen = dvMca.getUint32(off, false);
+      const cType = mcaBuf[off + 4];
+      if (cType === 2 && cLen > 1) {
+        const chunkNbt = zlib.inflateSync(Buffer.from(mcaBuf.subarray(off + 5, off + 4 + cLen)));
+        const cRoot = new NrW(new Uint8Array(chunkNbt)).readTag().value;
+        chunksParsed++;
+        if (cRoot.DataVersion === 4671 && cRoot.Status === 'minecraft:full' && Array.isArray(cRoot.sections) && cRoot.sections.length > 0) {
+          chunkOk = true;
+        }
+        if (Array.isArray(cRoot.block_entities)) teFound += cRoot.block_entities.length;
+      }
+    }
+  }
+  const w13Ok = lvlData && lvlData.DataVersion === 4671 && lvlData.GameType === 1
+    && Array.isArray(lvlData.DataPacks && lvlData.DataPacks.Enabled) && lvlData.DataPacks.Enabled.includes('file/nbs2sfx.zip')
+    && dpInWorld.has('data/minecraft/tags/function/load.json')
+    && dpInWorld.has('data/nbs2sfx/function/welcome.mcfunction')
+    && chunkOk && chunksParsed === worldRes.chunkCount
+    && teFound === e2eWorld.result.tileEntities.length && teFound > 0;
+  if (!w13Ok) {
+    console.log(`FAIL W13 成品地图导出校验：lvl=${!!lvlData} chunkOk=${chunkOk} teFound=${teFound} chunks=${worldRes.chunkCount}`); ok = false;
+  } else console.log(`PASS W13 直出 Minecraft Anvil 成品世界存档二进制往返通过（${worldRes.chunkCount} 区块 / ${worldRes.regionCount} .mca / ${teFound} 命令方块 / 自动启用数据包）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

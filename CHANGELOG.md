@@ -5,6 +5,10 @@
 ## 2026-12
 
 ### 新增
+- 新增**一键直出 Minecraft 成品存档（`🗺 成品地图 .zip`）**，彻底打通 `.nbs` → 可直接游玩的单人世界工作流（免装 Litematica、免粘贴投影、免手敲 `/tick rate`）：
+  - 零依赖内置标准 Anvil 1.16+ 区块编码器（`packAnvilBlockStates`、`buildAnvilChunkNbt`、`buildAnvilRegionFile`、`buildLevelDatNbt`、`buildMinecraftWorldZip`），基于浏览器原生 `CompressionStream('deflate')` 输出标准 `level.dat`（超平坦虚空星空夜景、创造和平、自动启用内置数据包 `file/nbs2sfx.zip`，并兼容 MC 1.21.9+ `spawn` 复合结构将出生点精准对准启动按钮正前方 3 × 3 石英平台）与全部 `region/r.*.mca` 区域文件及世界坐标命令方块实体。
+  - 数据包新增 `autoLoadWorld` 挂载模式（`minecraft:load` 标签 + `nbs2sfx:welcome`），进入世界即自动执行 `/tick rate` 并弹出就绪提示，按下眼前启动按钮即可立刻乘坐观演；同步在 `testdata/validate.mjs` 补齐 Anvil 二进制往返校验 `W13`。
+  - 新增高密度多轨乐曲（超过 8 条活跃音轨）的**主力声部智能粒子挑选器（`pickHeroTracksForRole`）**：套用演出风格模板时自动识别并去重左右声道双轨，优先为主旋律 / 声乐 / 笛弦 / 钟铃 / 低音分配粒子，避免数十轨并发压垮游戏帧率，同时保持全部音轨 100% 在音符盒车道中完整发声。
 - 深度核对 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock) 源码并全面拓展粒子预设库与**场景地图背景建筑生成器**：
   - **源码级修正**：查实 `ParticleMixin.customMove()` 中每刻递增的计数器为 `t`（`data.age` 在速度表达式中恒为 `0`），全面修正全部内置触发型与背景型预设中的 `age` → `t`，确保淡出、闪烁、摇曳与颜色动态渐变在游戏中真正生效。
   - **粒子预设库扩容**：触发型扩至 12 套（新增 `双翼Butterfly`、`彩晕光环PrismHalo`、`棱晶钻石Diamond`、`音符喷泉Fountain`、`樱花旋瓣SakuraPetal`、`潮汐波纹TideWave`）；连接型扩至 6 套（新增 `樱粉飘带`、`赛博光束`、`深海晶弦`）；背景型扩至 14 套（新增 `双螺旋光柱`、`樱花漫舞`、`霓虹光环拱门`、`高空流星雨`）；消失型原型扩至 5 种（新增 `正对光圈 yz_ring` 与 `旋聚星点 spiral_in`）。

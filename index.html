@@ -1160,6 +1160,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
     <button id="downloadBtn" hidden data-i18n="btn.dlLite">⬇ .litematic</button>
     <button id="sfxZipBtn" hidden data-i18n="btn.dlDp" data-i18n-title="tip.dlDp" title="数据包：放入世界 datapacks/ 后 /reload；内置 nbs2sfx:setup 与 doctor">⬇ 数据包</button>
     <button id="bundleZipBtn" hidden data-i18n="btn.dlBundle" data-i18n-title="tip.dlBundle" title="将 .litematic、数据包、资源包、ReplayMod 轨迹与安装说明一键打包">📦 一键整包</button>
+    <button id="worldZipBtn" hidden data-i18n="btn.dlWorld" data-i18n-title="tip.dlWorld" title="直接导出可玩 Minecraft 虚空存档（含 level.dat、region/*.mca 建筑与自动启用的数据包）；解压到 .minecraft/saves/ 即可进图按按钮播放，无需 Litematica 粘贴！">🗺 成品地图 .zip</button>
     <button id="debugBtn" class="ghost" hidden data-i18n="btn.dlDebug">调试 JSON</button>
     <button id="exportProjBtn" class="ghost" hidden data-i18n="btn.dlProj" data-i18n-title="tip.dlProj" title="把 NBS 文件与当前全部设置打包成单个 .nbsproj 归档">⬇ .nbsproj</button>
     <span class="hint" id="genStatus"></span>
@@ -1323,10 +1324,11 @@ const I18N = {
     'v3d.ghost': '幽灵', 'tip.v3dGhost': '未勾选类别以 20% 半透明保留轮廓', 'v3d.lane': '轨道', 'v3d.allLanes': '全部',
     'v3d.fallback': '⚠ 当前浏览器不支持 WebGL 3D 预览，请切回「2D 三视图」查看。',
     'v3d.hint': '左键旋转 · 右键/Shift 平移 · 滚轮缩放 · A/D 巡航 · 单击联动 2D',
-    'btn.generate': '生成 schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ 数据包', 'btn.dlBundle': '📦 一键整包',
+    'btn.generate': '生成 schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ 数据包', 'btn.dlBundle': '📦 一键整包', 'btn.dlWorld': '🗺 成品地图 .zip',
     'btn.dlDebug': '调试 JSON', 'btn.dlProj': '⬇ .nbsproj',
     'tip.dlDp': '数据包：放入世界 datapacks/ 后 /reload；内置 nbs2sfx:setup 与 doctor',
     'tip.dlBundle': '将 .litematic、数据包、资源包、ReplayMod 轨迹与安装说明一键打包',
+    'tip.dlWorld': '直接导出可玩 Minecraft 虚空存档（含 level.dat、region/*.mca 建筑与自动启用的数据包）；解压到 .minecraft/saves/ 即可进图按按钮播放，无需 Litematica 粘贴！',
     'tip.dlProj': '把 NBS 文件与当前全部设置打包成单个 .nbsproj 归档',
     'ph.cmd': '搜索操作或跳转区块（生成 / 试听 / 3D / 萤火虫 / ReplayMod）…',
     'step.0': '导入', 'step.1': '歌曲', 'step.2': '设置', 'step.3': '车道', 'step.4': '布局',
@@ -1450,10 +1452,11 @@ const I18N = {
     'v3d.ghost': 'Ghost', 'tip.v3dGhost': 'Show hidden categories at 20% ghost opacity', 'v3d.lane': 'Lane', 'v3d.allLanes': 'All',
     'v3d.fallback': '⚠ WebGL is unavailable in this browser. Switch back to 2D Views.',
     'v3d.hint': 'LMB Orbit · RMB/Shift Pan · Wheel Zoom · A/D Cruise · Click to sync 2D',
-    'btn.generate': 'Generate Schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ Datapack', 'btn.dlBundle': '📦 Full Bundle',
+    'btn.generate': 'Generate Schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ Datapack', 'btn.dlBundle': '📦 Full Bundle', 'btn.dlWorld': '🗺 Playable World .zip',
     'btn.dlDebug': 'Debug JSON', 'btn.dlProj': '⬇ .nbsproj',
     'tip.dlDp': 'Datapack zip: place in saves/<world>/datapacks/ and run /reload (includes nbs2sfx:setup & doctor)',
     'tip.dlBundle': 'One-click bundle: .litematic + datapack + RP + ReplayMod timelines.json + setup guide',
+    'tip.dlWorld': 'Export a ready-to-play Minecraft Anvil void world save (level.dat + region/*.mca + auto-enabled datapack); unzip into .minecraft/saves/ and press the start button — no Litematica pasting needed!',
     'tip.dlProj': 'Bundle NBS song + all project settings into a single .nbsproj archive',
     'ph.cmd': 'Search actions or jump to section (Generate / Play / 3D / Firefly / ReplayMod)…',
     'step.0': 'Import', 'step.1': 'Song', 'step.2': 'Settings', 'step.3': 'Lanes', 'step.4': 'Layout',
@@ -5321,6 +5324,22 @@ function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyri
     for (const f of buildUtilityFunctions(pf.dir, extraOpts)) {
       files.push({ name: f.name, data: new TextEncoder().encode(f.lines.join('\n') + '\n') });
     }
+    if (extraOpts.autoLoadWorld) {
+      const tempo = (Number.isFinite(extraOpts.tempo) && extraOpts.tempo > 0) ? extraOpts.tempo : 10;
+      const tickRate = Math.max(1, Math.min(9999, Math.round(tempo * 2 * 100) / 100));
+      const title = (typeof extraOpts.title === 'string' && extraOpts.title.trim()) ? extraOpts.title.trim().slice(0, 64) : 'Redstone Music';
+      const welcomeLines = [
+        `tick rate ${tickRate}`,
+        'gamerule commandBlockOutput false',
+        'gamerule doDaylightCycle false',
+        'gamerule doWeatherCycle false',
+        'gamerule doMobSpawning false',
+        `tellraw @a ${JSON.stringify([{ text: '[NBS2schematic] ', color: 'gold' }, { text: `《${title}》红石音乐世界已就绪！已自动校准 /tick rate ${tickRate}，请按下眼前石质按钮开始演奏。`, color: 'green' }])}`,
+      ];
+      files.push({ name: `data/${SFX_NAMESPACE}/${pf.dir}/welcome.mcfunction`, data: new TextEncoder().encode(welcomeLines.join('\n') + '\n') });
+      const loadTag = JSON.stringify({ values: [`${SFX_NAMESPACE}:welcome`] }, null, 2) + '\n';
+      files.push({ name: `data/minecraft/tags/${pf.dir}/load.json`, data: new TextEncoder().encode(loadTag) });
+    }
   }
   if (lyricPngs instanceof Map) {
     // name 已含 'lyric/' 前缀（与 lyricLineGeoms 的 fileName 同规则），直接拼 namespace 前缀
@@ -5611,6 +5630,379 @@ async function gunzipBytes(bytes) {
   let off = 0;
   for (const c of chunks) { out.set(c, off); off += c.length; }
   return out;
+}
+
+// RFC 1950 zlib 压缩 / 解压（Minecraft Anvil .mca 区块 compressionType = 2）
+async function zlibDeflateBytes(bytes) {
+  if (typeof CompressionStream === 'undefined') {
+    throw new Error('当前浏览器不支持 CompressionStream（需要 Chrome/Edge 80+、Firefox 113+、Safari 16.4+）');
+  }
+  const cs = new CompressionStream('deflate');
+  const writer = cs.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const reader = cs.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out;
+}
+async function zlibInflateBytes(bytes) {
+  const ds = new DecompressionStream('deflate');
+  const writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out;
+}
+
+// ===== 07b 直出 Minecraft Anvil 成品世界存档（level.dat + region/r.X.Z.mca + 自动启用数据包）=====
+// MC 1.16+ Anvil PalettedContainer 非跨 long 位打包（每 long 放 floor(64/bits) 个，不跨 64-bit 边界）
+function packAnvilBlockStates(sectionIndices, paletteLen) {
+  if (paletteLen <= 1) return null;
+  const bits = Math.max(4, Math.ceil(Math.log2(paletteLen)));
+  const perLong = Math.floor(64 / bits);
+  const nLongs = Math.ceil(4096 / perLong);
+  const out = new BigInt64Array(nLongs);
+  for (let li = 0; li < nLongs; li++) {
+    let lo = 0, hi = 0;
+    const base = li * perLong;
+    const end = Math.min(4096, base + perLong);
+    for (let j = 0; j < end - base; j++) {
+      const id = sectionIndices[base + j];
+      const sh = j * bits;
+      if (sh < 32) {
+        lo = (lo | (id << sh)) >>> 0;
+        if (sh + bits > 32) hi = (hi | (id >>> (32 - sh))) >>> 0;
+      } else {
+        hi = (hi | (id << (sh - 32))) >>> 0;
+      }
+    }
+    out[li] = BigInt.asIntN(64, (BigInt(hi) << 32n) | BigInt(lo));
+  }
+  return out;
+}
+
+function buildAnvilChunkNbt(cx, cz, sectionsList, blockEntities, dataVersion) {
+  const w = new NbtWriter();
+  const dv = Number(dataVersion) || targetEntry(DEFAULT_TARGET_MC).dataVersion;
+  w.u8(10); w.str('');
+  w.tagHeader(3, 'DataVersion'); w.i32(dv);
+  w.tagHeader(3, 'xPos'); w.i32(cx);
+  w.tagHeader(3, 'zPos'); w.i32(cz);
+  w.tagHeader(3, 'yPos'); w.i32(-4);
+  w.tagHeader(8, 'Status'); w.str(dv >= 3837 ? 'minecraft:full' : 'full');
+  w.tagHeader(4, 'LastUpdate'); w.i64(0n);
+  w.tagHeader(4, 'InhabitedTime'); w.i64(0n);
+  w.tagHeader(1, 'isLightOn'); w.u8(1);
+  w.tagHeader(9, 'sections'); w.u8(10); w.i32(sectionsList.length);
+  for (const sec of sectionsList) {
+    w.tagHeader(1, 'Y'); w.u8(sec.y & 0xFF);
+    w.tagHeader(10, 'block_states');
+    {
+      w.tagHeader(9, 'palette'); w.u8(10); w.i32(sec.palette.length);
+      for (const st of sec.palette) {
+        const { name, props } = parseStateString(st);
+        w.tagHeader(8, 'Name'); w.str(name);
+        const ks = Object.keys(props);
+        if (ks.length > 0) {
+          w.tagHeader(10, 'Properties');
+          for (const k of ks) { w.tagHeader(8, k); w.str(props[k]); }
+          w.u8(0);
+        }
+        w.u8(0);
+      }
+      if (sec.packed) w.longArray(sec.packed, 'data');
+    }
+    w.u8(0);
+    w.tagHeader(10, 'biomes');
+    {
+      w.tagHeader(9, 'palette'); w.u8(8); w.i32(1);
+      w.str('minecraft:the_void');
+    }
+    w.u8(0);
+    w.u8(0);
+  }
+  w.tagHeader(9, 'block_entities'); w.u8(10); w.i32(blockEntities.length);
+  for (const te of blockEntities) {
+    w.tagHeader(8, 'id'); w.str(te.id || 'minecraft:command_block');
+    w.tagHeader(3, 'x'); w.i32(te.x);
+    w.tagHeader(3, 'y'); w.i32(te.y);
+    w.tagHeader(3, 'z'); w.i32(te.z);
+    w.tagHeader(8, 'Command'); w.str(te.command || '');
+    w.tagHeader(1, 'auto'); w.u8(te.auto ? 1 : 0);
+    w.tagHeader(1, 'powered'); w.u8(0);
+    w.tagHeader(1, 'conditionMet'); w.u8(0);
+    w.tagHeader(1, 'TrackOutput'); w.u8(0);
+    w.tagHeader(1, 'UpdateLastExecution'); w.u8(1);
+    w.tagHeader(1, 'keepPacked'); w.u8(0);
+    w.tagHeader(3, 'SuccessCount'); w.i32(0);
+    w.u8(0);
+  }
+  w.tagHeader(9, 'entities'); w.u8(10); w.i32(0);
+  w.tagHeader(9, 'block_ticks'); w.u8(10); w.i32(0);
+  w.tagHeader(9, 'fluid_ticks'); w.u8(10); w.i32(0);
+  w.u8(0);
+  return new Uint8Array(w.getBytes());
+}
+
+function buildAnvilRegionFile(chunksArray) {
+  const header = new Uint8Array(8192);
+  const hView = new DataView(header.buffer);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const bodies = [];
+  let sectorOff = 2;
+  for (const ch of chunksArray) {
+    const comp = ch.compressed;
+    const rawLen = 4 + 1 + comp.length;
+    const sectors = Math.ceil(rawLen / 4096);
+    const padded = new Uint8Array(sectors * 4096);
+    const pView = new DataView(padded.buffer);
+    pView.setUint32(0, comp.length + 1, false);
+    padded[4] = 2;
+    padded.set(comp, 5);
+    bodies.push(padded);
+    const idx = (((ch.cx & 31) + (ch.cz & 31) * 32) * 4);
+    hView.setUint32(idx, ((sectorOff << 8) | (sectors & 0xFF)) >>> 0, false);
+    hView.setUint32(4096 + idx, nowSec >>> 0, false);
+    sectorOff += sectors;
+  }
+  const out = new Uint8Array(sectorOff * 4096);
+  out.set(header, 0);
+  let off = 8192;
+  for (const b of bodies) { out.set(b, off); off += b.length; }
+  return out;
+}
+
+function buildLevelDatNbt(opts) {
+  const w = new NbtWriter();
+  const mc = opts.targetVersion || DEFAULT_TARGET_MC;
+  const dv = targetEntry(mc).dataVersion;
+  const levelName = String(opts.levelName || 'NBS2schematic World').slice(0, 64);
+  const sx = opts.spawnX | 0, sy = opts.spawnY | 0, sz = opts.spawnZ | 0;
+  const nowMs = BigInt(opts.nowMs || Date.now());
+  const enableDp = !!opts.hasDatapack;
+  w.u8(10); w.str('');
+  w.tagHeader(10, 'Data');
+  {
+    w.tagHeader(3, 'DataVersion'); w.i32(dv);
+    w.tagHeader(3, 'version'); w.i32(19133);
+    w.tagHeader(10, 'Version');
+    {
+      w.tagHeader(3, 'Id'); w.i32(dv);
+      w.tagHeader(8, 'Name'); w.str(mc);
+      w.tagHeader(1, 'Snapshot'); w.u8(0);
+    }
+    w.u8(0);
+    w.tagHeader(8, 'LevelName'); w.str(levelName);
+    w.tagHeader(4, 'LastPlayed'); w.i64(nowMs);
+    w.tagHeader(4, 'Time'); w.i64(0n);
+    w.tagHeader(4, 'DayTime'); w.i64(13500n);
+    w.tagHeader(3, 'GameType'); w.i32(1);
+    w.tagHeader(1, 'allowCommands'); w.u8(1);
+    w.tagHeader(1, 'Difficulty'); w.u8(0);
+    w.tagHeader(1, 'DifficultyLocked'); w.u8(0);
+    w.tagHeader(1, 'hardcore'); w.u8(0);
+    w.tagHeader(1, 'initialized'); w.u8(1);
+    w.tagHeader(1, 'raining'); w.u8(0);
+    w.tagHeader(1, 'thundering'); w.u8(0);
+    w.tagHeader(3, 'rainTime'); w.i32(999999);
+    w.tagHeader(3, 'thunderTime'); w.i32(999999);
+    w.tagHeader(3, 'SpawnX'); w.i32(sx);
+    w.tagHeader(3, 'SpawnY'); w.i32(sy);
+    w.tagHeader(3, 'SpawnZ'); w.i32(sz);
+    w.tagHeader(5, 'SpawnAngle'); w.f32(-90.0);
+    if (dv >= 4535) {
+      w.tagHeader(10, 'spawn');
+      {
+        w.tagHeader(8, 'dimension'); w.str('minecraft:overworld');
+        w.intArray([sx, sy, sz], 'pos');
+        w.tagHeader(5, 'yaw'); w.f32(-90.0);
+        w.tagHeader(5, 'pitch'); w.f32(0.0);
+      }
+      w.u8(0);
+    }
+    w.tagHeader(10, 'GameRules');
+    {
+      for (const [k, v] of [['doDaylightCycle','false'],['doWeatherCycle','false'],['doMobSpawning','false'],['commandBlockOutput','false'],['keepInventory','true'],['spawnRadius','0']]) {
+        w.tagHeader(8, k); w.str(v);
+      }
+    }
+    w.u8(0);
+    w.tagHeader(10, 'DataPacks');
+    {
+      const en = enableDp ? ['vanilla', 'file/nbs2sfx.zip'] : ['vanilla'];
+      w.tagHeader(9, 'Enabled'); w.u8(8); w.i32(en.length);
+      for (const s of en) w.str(s);
+      w.tagHeader(9, 'Disabled'); w.u8(8); w.i32(0);
+    }
+    w.u8(0);
+    w.tagHeader(10, 'WorldGenSettings');
+    {
+      w.tagHeader(4, 'seed'); w.i64(0n);
+      w.tagHeader(1, 'generate_features'); w.u8(0);
+      w.tagHeader(1, 'bonus_chest'); w.u8(0);
+      w.tagHeader(10, 'dimensions');
+      {
+        w.tagHeader(10, 'minecraft:overworld');
+        {
+          w.tagHeader(8, 'type'); w.str('minecraft:overworld');
+          w.tagHeader(10, 'generator');
+          {
+            w.tagHeader(8, 'type'); w.str('minecraft:flat');
+            w.tagHeader(10, 'settings');
+            {
+              w.tagHeader(8, 'biome'); w.str('minecraft:the_void');
+              w.tagHeader(1, 'features'); w.u8(0);
+              w.tagHeader(1, 'lakes'); w.u8(0);
+              w.tagHeader(9, 'layers'); w.u8(10); w.i32(0);
+            }
+            w.u8(0);
+          }
+          w.u8(0);
+        }
+        w.u8(0);
+      }
+      w.u8(0);
+    }
+    w.u8(0);
+  }
+  w.u8(0);
+  w.u8(0);
+  return new Uint8Array(w.getBytes());
+}
+
+async function buildMinecraftWorldZip(opts) {
+  const { result, palette, targetVersion, worldName, title, tempo, datapackBytes } = opts;
+  const mc = targetVersion || DEFAULT_TARGET_MC;
+  const dv = targetEntry(mc).dataVersion;
+  const folder = sanitizeFilename(worldName || title || 'nbs2schematic_world');
+  const grid = result.grid;
+  const geom = result.geometry || {};
+  const originX = Number.isInteger(opts.originX) ? opts.originX : 0;
+  const originY = Number.isInteger(opts.originY) ? opts.originY : 64;
+  const originZ = Number.isInteger(opts.originZ) ? opts.originZ : 0;
+  const yOff = geom.yOffset || 0;
+  const zOff = geom.zOffset || 0;
+  const spawnX = originX - 2;
+  const spawnY = originY + yOff + 1;
+  const spawnZ = originZ + zOff;
+
+  const chunkMap = new Map();
+  const getChunk = (cx, cz) => {
+    const k = `${cx},${cz}`;
+    let c = chunkMap.get(k);
+    if (!c) { c = { cx, cz, sections: new Map(), tes: [] }; chunkMap.set(k, c); }
+    return c;
+  };
+  const setWorldBlock = (wx, wy, wz, state, onlyIfAir = false) => {
+    if (wy < -64 || wy > 319) return;
+    const cx = Math.floor(wx / 16), cz = Math.floor(wz / 16), sy = Math.floor(wy / 16);
+    const lx = ((wx % 16) + 16) % 16, ly = ((wy % 16) + 16) % 16, lz = ((wz % 16) + 16) % 16;
+    const ch = getChunk(cx, cz);
+    let sec = ch.sections.get(sy);
+    if (!sec) {
+      sec = { palMap: new Map([['minecraft:air', 0]]), palette: ['minecraft:air'], indices: new Uint16Array(4096) };
+      ch.sections.set(sy, sec);
+    }
+    const idx = (ly * 16 + lz) * 16 + lx;
+    if (onlyIfAir && sec.indices[idx] !== 0) return;
+    let pid = sec.palMap.get(state);
+    if (pid === undefined) { pid = sec.palette.length; sec.palMap.set(state, pid); sec.palette.push(state); }
+    sec.indices[idx] = pid;
+  };
+
+  const { sx, sy, sz, data } = grid;
+  for (let y = 0; y < sy; y++) {
+    const wy = originY + y;
+    for (let z = 0; z < sz; z++) {
+      const wz = originZ + z;
+      const rowOff = (y * sz + z) * sx;
+      for (let x = 0; x < sx; x++) {
+        const id = data[rowOff + x];
+        if (id !== 0) setWorldBlock(originX + x, wy, wz, palette[id], false);
+      }
+    }
+  }
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      const blk = (Math.abs(dx) === 1 && Math.abs(dz) === 1) ? 'minecraft:sea_lantern' : 'minecraft:smooth_quartz';
+      setWorldBlock(spawnX + dx, spawnY - 1, spawnZ + dz, blk, true);
+    }
+  }
+  for (const te of (result.tileEntities || [])) {
+    const wx = originX + te.x, wy = originY + te.y, wz = originZ + te.z;
+    const ch = getChunk(Math.floor(wx / 16), Math.floor(wz / 16));
+    ch.tes.push({ id: te.id || 'minecraft:command_block', x: wx, y: wy, z: wz, command: te.command || '', auto: !!te.auto });
+  }
+
+  const regionMap = new Map();
+  for (const ch of chunkMap.values()) {
+    const secList = [...ch.sections.entries()].sort((a, b) => a[0] - b[0]).map(([secY, s]) => ({
+      y: secY,
+      palette: s.palette,
+      packed: packAnvilBlockStates(s.indices, s.palette.length),
+    }));
+    const nbt = buildAnvilChunkNbt(ch.cx, ch.cz, secList, ch.tes, dv);
+    const compressed = await zlibDeflateBytes(nbt);
+    const rx = Math.floor(ch.cx / 32), rz = Math.floor(ch.cz / 32);
+    const rk = `${rx},${rz}`;
+    if (!regionMap.has(rk)) regionMap.set(rk, { rx, rz, chunks: [] });
+    regionMap.get(rk).chunks.push({ cx: ch.cx, cz: ch.cz, compressed });
+  }
+
+  const files = [];
+  const levelNbt = buildLevelDatNbt({
+    targetVersion: mc, levelName: title || folder,
+    spawnX, spawnY, spawnZ, hasDatapack: !!datapackBytes,
+  });
+  files.push({ name: `${folder}/level.dat`, data: await gzipBytes(levelNbt) });
+  for (const reg of [...regionMap.values()].sort((a, b) => a.rx - b.rx || a.rz - b.rz)) {
+    files.push({ name: `${folder}/region/r.${reg.rx}.${reg.rz}.mca`, data: buildAnvilRegionFile(reg.chunks) });
+  }
+  if (datapackBytes) files.push({ name: `${folder}/datapacks/nbs2sfx.zip`, data: datapackBytes });
+  const tickRate = Math.round(((Number.isFinite(tempo) && tempo > 0) ? tempo : 10) * 2 * 100) / 100;
+  const readme = [
+    `NBS2schematic 成品地图存档使用说明`,
+    `==================================`,
+    `曲目：${title || folder}`,
+    `目标版本：Minecraft ${mc} (DataVersion ${dv})`,
+    `自动校准倍速：/tick rate ${tickRate}`,
+    `出生坐标：(${spawnX}, ${spawnY}, ${spawnZ}) 面向 +X`,
+    ``,
+    `1. 将压缩包内的「${folder}」文件夹直接解压到 .minecraft/saves/ 目录。`,
+    `2. 启动 Minecraft ${mc}（如需粒子特效请安装 AnotherColorBlock 模组；无需安装 Litematica 粘贴！）。`,
+    `3. 单人游戏进入「${title || folder}」存档：数据包已自动启用并自动执行 /tick rate ${tickRate}。`,
+    `4. 按下眼前石质按钮即可乘上隐形载具、启动全部音轨与粒子演出！`,
+    `   （如需手动排查可执行 /function nbs2sfx:doctor 或 /function nbs2sfx:setup）`,
+  ].join('\n') + '\n';
+  files.push({ name: `${folder}/安装说明_直接进图.txt`, data: new TextEncoder().encode(readme) });
+  return {
+    bytes: buildZip(files),
+    folder,
+    chunkCount: chunkMap.size,
+    regionCount: regionMap.size,
+    spawn: { x: spawnX, y: spawnY, z: spawnZ },
+  };
 }
 
 // 有效 tick 数：覆盖 songLength 与最大音符 tick（部分 NBS 文件的 song_length 小于实际音符 tick）
@@ -6045,6 +6437,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   $('downloadBtn').hidden = true;
   $('sfxZipBtn').hidden = true;
   if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
+  if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
   $('debugBtn').hidden = true;
   $('exportProjBtn').hidden = false;   // 工程文件导出不依赖生成成功（载歌即可用）
   $('statsPanel').hidden = true;
@@ -10682,6 +11075,7 @@ window.__NBS2SCHEMATIC = {
   validateStyleTemplate, styleTemplatesLoad, styleTemplatesSave, getAllStyleTemplates, findStyleTemplate,
   captureStyleTemplate, applyStyleTemplate, autoColorRefLanesByInstrument, importStyleTemplateText,
   STAGE_PRESETS, STAGE_DEFAULTS, normStageSettings, buildScenicStage,
+  zlibDeflateBytes, zlibInflateBytes, packAnvilBlockStates, buildAnvilChunkNbt, buildAnvilRegionFile, buildLevelDatNbt, buildMinecraftWorldZip, pickHeroTracksForRole,
   analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
   SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
   NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap,
@@ -10751,6 +11145,7 @@ async function generate() {
     $('downloadBtn').hidden = true;
     $('sfxZipBtn').hidden = true;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
+  if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
     $('debugBtn').hidden = true;
     while (lyricWarnDivs.length) lyricWarnDivs.pop().remove();
     $('statsPanel').innerHTML = '';
@@ -10784,6 +11179,7 @@ async function generate() {
     $('downloadBtn').hidden = true;
     $('sfxZipBtn').hidden = true;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
+  if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
     $('debugBtn').hidden = true;
     const delays = computeDelays(song.tempo, effectiveTickCount(song)); // 覆盖 songLength 及可能的超出音符；固定挡位全歌恒定
     // 体积上限预估（Uint16Array 内存 ×2 字节 + 位打包开销）；主链恒 1 档：每 NBS tick 恒 2 格
@@ -10911,6 +11307,7 @@ async function generate() {
     }
     $('downloadBtn').hidden = false;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = false;
+    if ($('worldZipBtn')) $('worldZipBtn').hidden = false;
     $('debugBtn').hidden = false;
     lastPct = 100; genFill.style.width = '100%';
     $('genStatus').textContent = `完成（NBT ${(nbtBytes.length / 1024).toFixed(1)} KB → gzip ${(gz.length / 1024).toFixed(1)} KB，自检通过）`
@@ -11557,6 +11954,47 @@ function downloadShowBundle() {
   });
   triggerBlobDownload(bytes, `${base}_show_bundle.zip`, 'application/zip');
 }
+async function downloadWorldZip() {
+  if (!AppState.result || !AppState.song) return;
+  const btn = $('worldZipBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const song = AppState.song;
+    const base = sanitizeFilename(song.songName || (song.sourceFileName || '').replace(/\.nbs$/i, '') || 'redstone_music');
+    const title = [song.songName, song.songAuthor].filter(Boolean).join(' - ') || base;
+    const lisOn = !!(AppState.settings && AppState.settings.listener && AppState.settings.listener.enabled);
+    const hasSfx = !!(AppState.result.result.sfxTickList && AppState.result.result.sfxTickList.length > 0);
+    const needDp = AppState.refLayers.size > 0 || hasSfx || lisOn || !!(AppState.settings.noteLight && AppState.settings.noteLight.enabled) || (AppState.settings.sceneEvents && AppState.settings.sceneEvents.length > 0);
+    let dpBytes = AppState.sfxZipBytes;
+    if (needDp) {
+      const extraDp = {
+        includeUtility: true, autoLoadWorld: true,
+        tempo: song.tempo, title,
+        vehicle: (AppState.settings.listener && AppState.settings.listener.vehicle) || 'item_display',
+      };
+      dpBytes = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion,
+        AppState.result.result.sfxTickList, null, lisOn,
+        AppState.result.result.geometry.listener ? AppState.result.result.geometry.listener.geom : null, extraDp).bytes;
+    }
+    const world = await buildMinecraftWorldZip({
+      result: AppState.result.result,
+      palette: AppState.result.palette,
+      targetVersion: AppState.settings.targetVersion,
+      worldName: `${base}_show`,
+      title,
+      tempo: song.tempo,
+      datapackBytes: dpBytes,
+    });
+    triggerBlobDownload(world.bytes, `${world.folder}_world.zip`, 'application/zip');
+    showToast(getLang() === 'en'
+      ? `🗺 Exported playable world (${world.chunkCount} chunks · ${world.regionCount} regions) — unzip to .minecraft/saves/`
+      : `🗺 已导出成品地图存档（${world.chunkCount} 区块 · ${world.regionCount} 区域文件），解压到 .minecraft/saves/ 即可开玩！`);
+  } catch (err) {
+    showError('导出成品地图失败：' + (err.message || err));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 function addFireflyBackgroundLane() {
   if (!AppState.song) return;
   const r0 = (AppState.lane0 && AppState.lane0.start) || { dy: 0, dz: 0 };
@@ -12049,6 +12487,28 @@ function autoColorRefLanesByInstrument() {
   return tinted;
 }
 
+// 多轨编曲智能选主声部（如 30 轨含左右声道成对叠轨时，仅挑最具代表性的 1–2 条发粒子，保证画面克制且 60+ FPS，全部 30 轨仍照常发声）
+function pickHeroTracksForRole(song, tracks, maxTracks = 2) {
+  if (!Array.isArray(tracks) || tracks.length <= maxTracks) return tracks ? tracks.slice() : [];
+  const scored = tracks.map(ti => {
+    const ly = song.layers[ti];
+    const name = (ly && ly.name ? ly.name : '').trim();
+    const baseName = name.toLowerCase().replace(/[\s_-]*(l|r|left|right)\d*$/i, '').replace(/\d+$/, '');
+    const heroBonus = /(vocal|melody|lead|main|flute|harp|bell|cello|bass|piano|violin|accordion)/i.test(name) ? 500 : 0;
+    const score = heroBonus + (ly ? ly.notes.size : 0);
+    return { ti, baseName, score };
+  }).sort((a, b) => b.score - a.score);
+  const picked = [];
+  const usedBase = new Set();
+  for (const it of scored) {
+    if (picked.length >= maxTracks) break;
+    if (it.baseName && usedBase.has(it.baseName)) continue; // 去重 L/R 立体声叠轨
+    picked.push(it.ti);
+    if (it.baseName) usedBase.add(it.baseName);
+  }
+  return picked.length > 0 ? picked : scored.slice(0, maxTracks).map(x => x.ti);
+}
+
 function applyStyleTemplate(tpl, song = AppState.song) {
   if (!tpl || !song) return null;
   if (typeof UndoManager !== 'undefined' && UndoManager) UndoManager.capture();
@@ -12084,7 +12544,9 @@ function applyStyleTemplate(tpl, song = AppState.song) {
     for (const [role, grp] of byRole) {
       const roleSpec = tpl.rolePresets[role] || tpl.rolePresets.default || {};
       const color = tpl.autoColorByInstrument ? grp.color : null;
-      const packed = packLanesNoConflict(song, grp.tracks);
+      // 超过 8 条活跃轨的大型编曲自动启用主声部精选（每角色最多 1 条无冲突参考车道），避免 30 轨齐发粒子炸帧
+      const chosen = activeIndices.length > 8 ? pickHeroTracksForRole(song, grp.tracks, 2) : grp.tracks;
+      const packed = packLanesNoConflict(song, chosen).slice(0, activeIndices.length > 8 ? 1 : 99);
       for (const trs of packed) {
         for (const ti of trs) newRefLayers.set(ti, { type: laneType, sound: true });
         newRefLanes.push({
@@ -12316,6 +12778,7 @@ const CmdPalette = {
       { title: '🧊 Switch to 3D WebGL View', key: '3D', run: () => activatePreviewTab('3d') },
       { title: '📐 Switch to 2D Views', key: '2D', run: () => activatePreviewTab('2d') },
       { title: '📦 Export Full Show Bundle (.zip)', key: 'Bundle', run: () => downloadShowBundle() },
+      { title: '🗺 Export Playable Minecraft World (.zip)', key: 'World', run: () => downloadWorldZip() },
       { title: '🎬 Export ReplayMod Camera (timelines.json)', key: 'ReplayMod', run: () => downloadReplayModTimeline() },
       { title: '✨ Apply Starlight Aurora (end_rod Show Style)', key: 'Style', run: () => AppState.song && applyStyleTemplate(BUILTIN_STYLE_TEMPLATES[0], AppState.song) },
       { title: '📥 Import Show Style Preset (.nbsstyle.json)', key: 'Style', run: () => $('styleImportInput') && $('styleImportInput').click() },
@@ -12336,6 +12799,7 @@ const CmdPalette = {
       { title: '🧊 切换到 3D 可拖拽视图', key: '3D', run: () => activatePreviewTab('3d') },
       { title: '📐 切换到 2D 三视图', key: '2D', run: () => activatePreviewTab('2d') },
       { title: '📦 一键导出演出整包 (.zip)', key: 'Bundle', run: () => downloadShowBundle() },
+      { title: '🗺 直接导出可玩成品地图存档 (.zip)', key: 'World', run: () => downloadWorldZip() },
       { title: '🎬 导出 ReplayMod 摄像机轨迹 (timelines.json)', key: 'ReplayMod', run: () => downloadReplayModTimeline() },
       { title: '✨ 一键套用「星夜极光 · end_rod 旗舰演出」风格', key: 'Style', run: () => AppState.song && applyStyleTemplate(BUILTIN_STYLE_TEMPLATES[0], AppState.song) },
       { title: '📥 导入整套风格预设 (.nbsstyle.json)', key: 'Style', run: () => $('styleImportInput') && $('styleImportInput').click() },
@@ -13390,6 +13854,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   });
 }
 if ($('bundleZipBtn')) $('bundleZipBtn').addEventListener('click', downloadShowBundle);
+if ($('worldZipBtn')) $('worldZipBtn').addEventListener('click', downloadWorldZip);
 if ($('hideEmptyLayers')) $('hideEmptyLayers').addEventListener('change', (e) => {
   const ll = $('layerList');
   if (ll && ll.classList) ll.classList.toggle('hide-empty', !!e.target.checked);
