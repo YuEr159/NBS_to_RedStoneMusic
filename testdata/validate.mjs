@@ -4387,6 +4387,35 @@ try {
   if (!w17Ok) {
     console.log(`FAIL W17 攻城车声音还原联合校验：distinct=${siegeDistinct} sym=${siegeSym} vr=${vrSiege && vrSiege.length} vrNotes=${e2eSiege.result.stats.volRestoreNotes}`); ok = false;
   } else console.log(`PASS W17 攻城车式声音还原（±16 垂直分层）+ 屏障基底 + 宏大场景建筑联合零冲突通过（volNotes=${e2eSiege.result.stats.volRestoreNotes} / stage=${e2eSiege.result.stats.stageBlocks}）`);
+
+  // W18：沙盒 iframe 禁止读取 localStorage / indexedDB 时的安全降级校验（绝不抛 SecurityError）
+  const origLsDesc = Object.getOwnPropertyDescriptor(context, 'localStorage');
+  const origIdbDesc = Object.getOwnPropertyDescriptor(context, 'indexedDB');
+  let w18Ok = false;
+  try {
+    Object.defineProperty(context, 'localStorage', {
+      configurable: true,
+      get() { throw new Error("Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."); },
+    });
+    Object.defineProperty(context, 'indexedDB', {
+      configurable: true,
+      get() { throw new Error("Failed to read the 'indexedDB' property from 'Window': The document is sandboxed."); },
+    });
+    const lsSafe = api.getSafeLocalStorage();
+    const idbSafe = api.getSafeIndexedDB();
+    api.saveStateNow();
+    const loadedSafe = api.loadSavedState(e2eSiege.song);
+    const dbSafe = await api.audioPreview._openPackDb();
+    w18Ok = lsSafe === null && idbSafe === null && loadedSafe === null && dbSafe === null;
+  } finally {
+    if (origLsDesc) Object.defineProperty(context, 'localStorage', origLsDesc);
+    else delete context.localStorage;
+    if (origIdbDesc) Object.defineProperty(context, 'indexedDB', origIdbDesc);
+    else delete context.indexedDB;
+  }
+  if (!w18Ok) {
+    console.log('FAIL W18 沙盒禁读 localStorage/indexedDB 降级校验失败'); ok = false;
+  } else console.log('PASS W18 沙盒 iframe 禁读 localStorage / indexedDB 零报错平滑降级通过');
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

@@ -1278,6 +1278,21 @@ const INSTRUMENT_NAMES_EN = [
   'Harp', 'Bass', 'Bass Drum', 'Snare', 'Hat', 'Guitar', 'Flute', 'Bell',
   'Chime', 'Xylophone', 'Iron Xylo', 'Cow Bell', 'Didgeridoo', 'Bit', 'Banjo', 'Pling',
 ];
+function getSafeLocalStorage() {
+  try {
+    const ls = (typeof window !== 'undefined' && window && window.localStorage)
+      || (typeof localStorage !== 'undefined' ? localStorage : null);
+    return ls || null;
+  } catch (e) { return null; }
+}
+function getSafeIndexedDB() {
+  try {
+    const idb = (typeof window !== 'undefined' && window && window.indexedDB)
+      || (typeof indexedDB !== 'undefined' ? indexedDB : null);
+    return idb || null;
+  } catch (e) { return null; }
+}
+
 const I18N = {
   zh: {
     'page.title': 'NBS2schematic — 红石音乐投影转换器',
@@ -1652,10 +1667,11 @@ function applyLang(lang, persist = false) {
         if (typeof voxel3d !== 'undefined' && voxel3d && voxel3d.supported && previewTab === '3d') voxel3d.requestRender();
       }
     }
-    if (persist && typeof localStorage !== 'undefined') {
-      const ui = JSON.parse(localStorage.getItem('nbs2schematic:ui') || '{}') || {};
+    const lsLang = persist ? getSafeLocalStorage() : null;
+    if (lsLang) {
+      const ui = JSON.parse(lsLang.getItem('nbs2schematic:ui') || '{}') || {};
       ui.lang = CURRENT_LANG;
-      localStorage.setItem('nbs2schematic:ui', JSON.stringify(ui));
+      lsLang.setItem('nbs2schematic:ui', JSON.stringify(ui));
     }
   } catch (e) {}
 }
@@ -7359,43 +7375,37 @@ function renderTempoAdvice() {
   const D = plan.delay; // 恒 1（主链 1 档）
   const R = plan.tickRate;
   const rStr = String(Math.round(R * 100) / 100);
-  const cellsPerTick = 2; // 主链恒 1 档：每 tick 占 2 格（中继器格 + 主位传导格）
-  const speed = cellsPerTick * tempo;        // 链推进速度（块/秒，校正后）
-  const perTick = cellsPerTick / (D * 2);    // 每游戏 tick 前进格数（1 档 = 2 游戏刻推进 2 格 → 1 格/游戏 tick）
-  const defaultNbsTps = 20 / (D * 2);        // 默认 20tps 下红石链实际速度 = 10 NBS-ticks/秒
+  const cellsPerTick = 2;
+  const speed = cellsPerTick * tempo;
+  const speedStr = String(Math.round(speed * 100) / 100);
+  const perTick = cellsPerTick / (D * 2);
+  const defaultNbsTps = 20 / (D * 2);
   const defaultRatio = Math.round((defaultNbsTps / tempo) * 100) / 100;
   const estX = Math.round(effectiveTickCount(song) * cellsPerTick);
   const lines = [];
   if (getLang() === 'en') {
-    lines.push(`NBS tempo <b>${tempo}</b> t/s → Fixed <b>1-delay repeater</b> per tick (2 game ticks, zero jitter; nearest standard: ${plan.assumedTps} tps).`);
     if (Math.abs(R - 20) < 0.005) {
-      lines.push(`✅ Required game rate R = 2 × tempo = <b>${rStr}</b> ≈ 20: <b>default 20 tps works as-is</b>, no adjustment needed.`);
+      lines.push(`✅ <b>20 tps</b> default matches NBS tempo <b>${tempo}</b> t/s (1-delay repeater) — no command needed.`);
     } else {
-      lines.push(`🎮 Run before playback (OP required): <code>/tick rate ${rStr}</code> for exact speed, or <code>/tick rate 20</code> to restore (default 20 tps plays at ${defaultNbsTps} t/s = ${defaultRatio}× speed).`);
+      lines.push(`🎮 Run <code>/tick rate ${rStr}</code> before playback (NBS tempo <b>${tempo}</b> t/s · 1-delay · ${defaultRatio}× at 20 tps). <span class="info-tip" tabindex="0" title="Requires OP. Run /tick rate 20 afterwards to restore. Auto-configured when exporting Playable World .zip.">?</span>`);
     }
     if (R < 1.001 || R > 10000) {
-      lines.push(`🚫 /tick rate range is (1, 10000); R=${rStr} is out of bounds — adjust tempo in NBS.`);
+      lines.push(`🚫 /tick rate range is (1, 10000); R=${rStr} is out of bounds.`);
     }
-    lines.push(`🏃 <b>Follow Playback</b>: audible radius ~48 blocks; chain advances along +X at <b>${Math.round(speed * 100) / 100}</b> blocks/s (total length ~${estX} blocks). Enable <b>Listener Ride System</b> below for 1-click synchronized start & smooth ${perTick} block/tick gliding.`);
+    lines.push(`🏃 <b>Follow Playback</b>: <b>${speedStr}</b> b/s along +X (~${estX} blocks · <b>${perTick}</b> b/tick) — enable <b>Listener Vehicle</b> below for 1-click start &amp; gliding.`);
   } else {
-    lines.push(`NBS tempo <b>${tempo}</b> ticks/秒 → 主链每 tick 固定 <b>1 档中继器</b>（周期 2 游戏刻，零抖动）；本曲最接近的标准 tps 为 ${plan.assumedTps}（仅参考）。`);
     if (Math.abs(R - 20) < 0.005) {
-      lines.push(`✅ 需要的游戏速率 R = 2 × tempo = <b>${rStr}</b> ≈ 20：<b>保持默认 20tps 即可</b>，无需任何调整。`);
+      lines.push(`✅ <b>20 tps</b> 默认速率即精确（NBS <b>${tempo}</b> t/s · 1 档中继器），无需调整。`);
     } else {
-      lines.push(`🎮 播放前在游戏内执行（需管理员权限）：<code>/tick rate ${rStr}</code> → 每个 NBS tick 恰好 2/${rStr} 秒 = 原曲 1/${tempo} 秒，速度精确；改回 <code>/tick rate 20</code> 恢复。不执行时按默认 20tps 播放（实际 ${defaultNbsTps} ticks/秒，为原曲的 ${defaultRatio} 倍速）。`);
+      lines.push(`🎮 播放前执行 <code>/tick rate ${rStr}</code>（NBS <b>${tempo}</b> t/s · 1 档中继器 · 不改时 ${defaultRatio} 倍速）<span class="info-tip" tabindex="0" title="需管理员权限，播完执行 /tick rate 20 恢复；/tick rate 会影响世界速率，重进世界需重设。若使用「导出成品地图 .zip」则进图自动生效，无需手输。">?</span>`);
     }
     if (R < 1.001 || R > 10000) {
-      lines.push(`🚫 /tick rate 取值范围 (1, 10000)，本曲 R=${rStr} 越界，请回 NBS 调整 tempo。`);
+      lines.push(`🚫 /tick rate 超出允许范围 (1, 10000)，当前 R=${rStr}，请在 NBS 中调整 tempo。`);
     }
-    lines.push(`⚠ <code>/tick rate</code> 改变整个世界速度（实体/玩家/昼夜），建议每次进世界后重新执行；无管理员权限的服务器请让服主执行。`);
-    lines.push(`🏃 <b>跟随播放</b>：音符盒可听约 48 格，链以 <b>${(Math.round(speed * 100) / 100)}</b> 块/秒 沿 +X 推进（本曲全长约 ${estX} 格）。`);
-    // 10.5 = 创造飞行速度 10.9 块/秒留 4% 余量：低于它才能靠飞行紧跟链头
-    if (speed <= 10.5) {
-      lines.push(`　• 可<b>创造飞行</b>跟随（约 10.9 块/秒）：F3 将 facing 对齐 −90° (+X) 后按住 W 直飞，或直接勾选下方「矿车监听系统」一键启动跟随。`);
-    } else {
-      lines.push(`　• 推进快于飞行速度，推荐在设置中勾选<b>「矿车监听系统」</b>（按钮一键同步启动全轨、免重力静音矿车每游戏 tick 沿 +X 平滑前移 <b>${perTick}</b> 格，播完自动停止清理）；也可手动循环执行 <code>/execute as @e[tag=nbs2sfx_listener] at @s run tp @s ~${perTick} ~ ~</code>。`);
-    }
-    lines.push(`　• 建议拉大模拟距离或 <code>/forceload add</code> 常加载链所在区块；玩家跟随到位时前方区块已加载，信号不会断。`);
+    const followTip = speed <= 10.5
+      ? '可创造飞行（约 10.9 格/秒）直飞，或开启「矿车监听系统」一键跟随。'
+      : '快于创造飞行，推荐开启下方「矿车监听系统」一键启动与平滑跟随。';
+    lines.push(`🏃 <b>跟随播放</b>：沿 +X <b>${speedStr}</b> 格/秒（全长约 ${estX} 格 · 每游戏刻 <b>${perTick}</b> 格）— ${followTip}<span class="info-tip" tabindex="0" title="音符盒可听半径 48 格；手动粘贴投影建议拉大模拟距离或使用 /forceload，开启「矿车监听系统」会自动常加载。">?</span>`);
   }
   $('tempoAdvice').innerHTML = lines.map(l => `<div class="advice-line">${l}</div>`).join('');
 }
@@ -7563,9 +7573,10 @@ function buildStatePayload() {
   };
 }
 function saveStateNow() {
-  if (typeof localStorage === 'undefined' || !AppState.song) return;
+  const ls = getSafeLocalStorage();
+  if (!ls || !AppState.song) return;
   try {
-    localStorage.setItem(stateKey(AppState.song), JSON.stringify(buildStatePayload()));
+    ls.setItem(stateKey(AppState.song), JSON.stringify(buildStatePayload()));
   } catch (e) { /* 配额/安全异常：静默忽略，不影响主流程 */ }
 }
 let stateSaveTimer = null;
@@ -7581,9 +7592,10 @@ function scheduleStateSave() {
 }
 // 读取并校验已存状态；返回校验后的载荷或 null（任何一项不合法即整体放弃）
 function loadSavedState(song) {
-  if (typeof localStorage === 'undefined') return null;
+  const ls = getSafeLocalStorage();
+  if (!ls) return null;
   try {
-    const raw = localStorage.getItem(stateKey(song));
+    const raw = ls.getItem(stateKey(song));
     if (!raw) return null;
     return validateStatePayload(song, JSON.parse(raw));
   } catch (e) { return null; }
@@ -12152,7 +12164,7 @@ window.__NBS2SCHEMATIC = {
   laneTickCounts, unassignedTracks, assignUnassigned, duplicateLane, deleteLane, syncLaneStarts, onLayerToggle,
   lanePoolMembers, onRefToggle, onRefSoundToggle, onRefLaneTypeChange, refSpecOf,
   refLanePoolMembers, addToRefLanes, dropToRefLane, syncRefLaneStarts, duplicateRefLane, deleteRefLane, renderRefLaneSection,
-  saveStateNow, loadSavedState, applySavedState, stateKey, fnv1a32,
+  saveStateNow, loadSavedState, applySavedState, stateKey, fnv1a32, getSafeLocalStorage, getSafeIndexedDB,
   VoxelGrid, NbtWriter, NbtReader, packBlockStates, decodePacked, gzipBytes, gunzipBytes, verifyLitematic, sanitizeFilename, effectiveTickCount,
 };
 
@@ -12766,10 +12778,11 @@ class AudioPreviewPlayer {
     this.refreshSoundPackUI();
   }
   _openPackDb() {
-    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    const idb = getSafeIndexedDB();
+    if (!idb) return Promise.resolve(null);
     return new Promise((resolve) => {
       try {
-        const req = indexedDB.open('nbs2schematic_soundpacks', 1);
+        const req = idb.open('nbs2schematic_soundpacks', 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('packs')) db.createObjectStore('packs', { keyPath: 'id' });
