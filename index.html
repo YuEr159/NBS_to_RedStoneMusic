@@ -731,10 +731,15 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         <label data-i18n-title="tip.audioCam" title="开启后在 3D 视图中自由拖拽视角时，听感会按 3D 摄像机的实时位置与朝向动态计算距离衰减与声像">
           <input type="checkbox" id="audioCamCheck"> <span data-i18n="lbl.audioCam">随 3D 视角</span>
         </label>
-        <button id="soundPackBtn" type="button" class="ghost" data-i18n="btn.soundPack" data-i18n-title="tip.soundPack" title="导入 Minecraft 音符盒资源包 (.zip) 或 OpenNBS / 原版 .ogg（自动兼容 bassattack/dbass、bd/bdrum、icechime/chime、xylobone/xylophone、hat/click 等命名差异，本地解码不上传）">🎵 音色包</button>
+        <select id="soundPackPresetSel" style="max-width:210px" data-i18n-title="tip.soundPackPreset" title="选择试听音色源：内置原版近似合成、本机预置资源包（如 Ballad Plus）或你导入并自动保存的资源包">
+          <option value="synth" data-i18n="opt.packSynth">🎹 原版近似合成（默认）</option>
+        </select>
+        <button id="soundPackBtn" type="button" class="ghost" data-i18n="btn.soundPack" data-i18n-title="tip.soundPack" title="导入 Minecraft 音符盒资源包 (.zip) 或 OpenNBS / 原版 .ogg（自动兼容 bassattack/dbass、bd/bdrum、icechime/chime、xylobone/xylophone、hat/click 等命名差异，并自动保存到本机试听预置列表）">🎵 导入 .zip/.ogg</button>
+        <button id="soundPackDirBtn" type="button" class="ghost" data-i18n="btn.soundPackDir" data-i18n-title="tip.soundPackDir" title="直接选择已解压的 Minecraft 资源包文件夹（如 Ballad Plus 资源包），自动识别 sounds/note/*.ogg 与 sounds.json 音高参数并保存为试听预置">📁 导入文件夹</button>
         <input type="file" id="soundPackInput" accept=".zip,.ogg,.wav,.mp3" multiple hidden>
+        <input type="file" id="soundPackDirInput" webkitdirectory directory multiple hidden>
         <span id="soundPackStatus" class="soundpack-badge" hidden></span>
-        <button id="soundPackResetBtn" type="button" class="ghost" hidden data-i18n-title="tip.soundPackReset" title="卸载已导入的音色包，恢复内置合成音色">✕</button>
+        <button id="soundPackResetBtn" type="button" class="ghost" hidden data-i18n-title="tip.soundPackReset" title="卸载当前音色包，恢复内置合成音色">✕</button>
         <button id="miauOpenBtn" type="button" class="ghost" data-i18n="btn.miau" data-i18n-title="tip.miau" title="按需内嵌 OmniNBS / MiauNoteBlock（webnbs.com，含备用站自动回退）：可使用原版 OGG 采样试听钢琴窗，或在编辑模式下修改曲目并同步回本工具">🎹 MiauNoteBlock</button>
       </div>
       <div id="miauEmbedPanel" class="miau-panel" hidden>
@@ -957,6 +962,8 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         <option value="32" data-i18n="opt.ring32">R=32（1/4 音量）</option>
         <option value="48" data-i18n="opt.ring48">R=48（静音界）</option>
       </select>
+      <span class="sep"></span>
+      <button id="presetSiegeBtn" data-i18n="btn.preSiege" data-i18n-title="tip.preSiege" title="「攻城车」式声音还原一键部署：自动开启监听载具与全部车道音量还原，并按左右对称垂直阶梯排布（±16 格分层），确保每条车道的 ±15 格音量分支零碰撞且全部落在 48 格可听域内！">🏰 攻城车</button>
       <span class="sep"></span>
       <label class="hint"><span data-i18n="lbl.gridH">行距</span> <input type="number" id="gridHeight" min="3" max="30" value="5"></label>
       <button id="fitLayoutBtn" class="ghost" data-i18n="btn.fit">适配视野</button>
@@ -1242,6 +1249,8 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
 <div id="toastRoot" aria-live="polite"></div>
 <div id="tipRoot" hidden></div>
 
+<script src="soundpacks/ballad-plus.js" onerror="void 0"></script>
+<script src="local-soundpacks.js" onerror="void 0"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1295,8 +1304,11 @@ const I18N = {
     'tip.viz': '实时试听频谱',
     'lbl.spatial': '空间听感', 'tip.spatial': '按各音符盒真实坐标与监听路径模拟 Minecraft 48 格线性衰减与立体声像（含音量还原）',
     'lbl.audioCam': '随 3D 视角', 'tip.audioCam': '开启后在 3D 视图中自由拖拽视角时，听感会按 3D 摄像机的实时位置与朝向动态计算距离衰减与声像',
-    'btn.soundPack': '🎵 音色包', 'tip.soundPack': '导入 Minecraft 音符盒资源包 (.zip) 或 OpenNBS / 原版 .ogg（自动兼容 bassattack/dbass、bd/bdrum、icechime/chime、xylobone/xylophone、hat/click 等命名差异，本地解码不上传）',
-    'tip.soundPackReset': '卸载已导入的音色包，恢复内置合成音色',
+    'opt.packSynth': '🎹 原版近似合成（默认）',
+    'tip.soundPackPreset': '选择试听音色源：内置原版近似合成、本机预置资源包（如 Ballad Plus）或你导入并自动保存的资源包',
+    'btn.soundPack': '🎵 导入 .zip/.ogg', 'tip.soundPack': '导入 Minecraft 音符盒资源包 (.zip) 或 OpenNBS / 原版 .ogg（自动兼容 bassattack/dbass、bd/bdrum、icechime/chime、xylobone/xylophone、hat/click 等命名差异，并自动保存到本机试听预置列表）',
+    'btn.soundPackDir': '📁 导入文件夹', 'tip.soundPackDir': '直接选择已解压的 Minecraft 资源包文件夹（如 Ballad Plus 资源包），自动识别 sounds/note/*.ogg 与 sounds.json 音高参数并保存为试听预置',
+    'tip.soundPackReset': '卸载当前音色包，恢复内置合成音色',
     'btn.miau': '🎹 MiauNoteBlock', 'tip.miau': '按需内嵌 OmniNBS / MiauNoteBlock（webnbs.com，含备用站自动回退）：可使用原版 OGG 采样试听钢琴窗，或在编辑模式下修改曲目并同步回本工具',
     'opt.miauPreview': '只读预览', 'opt.miauEdit': '内嵌编辑', 'btn.miauPlay': '▶/⏸', 'btn.miauSync': '⟳ 推送',
     'btn.miauSave': '💾 同步回本工具', 'btn.miauExpand': '⤢ 展开', 'btn.miauExt': '↗ 独立打开', 'btn.close': '✕ 关闭',
@@ -1349,7 +1361,8 @@ const I18N = {
     'btn.addLane': '＋ 新增车道', 'btn.autoGroup': '自动分配', 'btn.applyPack': '🧩 应用无冲突打包', 'btn.assignRest': '＋ 并入未分配音轨',
     'sec.layout.h': '车道起点布局', 'sec.layout.sub': 'Y-Z 截面拖拽与预置模板',
     'tip.layoutSec': '点击标记选中并拖拽移动（选中后支持方向键微调，Shift=大步）。\n绑定式参考车道（紫）也可在此拖拽决定粒子偏移；预置模板仅重排普通车道。',
-    'btn.preLine': '单行', 'btn.preGrid': '网格', 'btn.preRadial': '放射', 'btn.prePan': '声像', 'btn.preRing': '圆环',
+    'btn.preLine': '单行', 'btn.preGrid': '网格', 'btn.preRadial': '放射', 'btn.prePan': '声像', 'btn.preRing': '圆环', 'btn.preSiege': '🏰 攻城车',
+    'tip.preSiege': '「攻城车」式声音还原一键部署：自动开启监听载具与全部车道音量还原，并按左右对称垂直阶梯排布（±16 格分层），确保每条车道的 ±15 格音量分支零碰撞且全部落在 48 格可听域内！',
     'opt.panPan': '按声像', 'opt.panVol': '按音量',
     'opt.ring16': 'R=16（满音量）', 'opt.ring32': 'R=32（1/4 音量）', 'opt.ring48': 'R=48（静音界）',
     'tip.ringRadius': '圆环半径（格）：可听范围 48 格，16/32/48 对应满/半/静音边界',
@@ -1444,8 +1457,11 @@ const I18N = {
     'tip.viz': 'Live audio spectrum',
     'lbl.spatial': 'Spatial Audio', 'tip.spatial': 'Simulates Minecraft 48-block linear falloff & stereo panning from real lane coordinates (incl. volume restore).',
     'lbl.audioCam': 'Follow 3D Cam', 'tip.audioCam': 'Dynamically computes 48-block distance attenuation & stereo pan from the live 3D preview camera position and heading.',
-    'btn.soundPack': '🎵 Sound Pack', 'tip.soundPack': 'Import a Minecraft note block resource pack (.zip) or loose .ogg/.wav files. Auto-maps vanilla & OpenNBS filename differences (bassattack/dbass, bd/bdrum, icechime/chime, xylobone/xylophone, hat/click, etc.) locally in browser.',
-    'tip.soundPackReset': 'Unload custom sound pack and restore synth preview',
+    'opt.packSynth': '🎹 Built-in Vanilla Synth',
+    'tip.soundPackPreset': 'Choose audio preview soundfont: built-in synth, local preset packs (e.g. Ballad Plus), or your saved resource packs.',
+    'btn.soundPack': '🎵 Import .zip/.ogg', 'tip.soundPack': 'Import a Minecraft note block resource pack (.zip) or OpenNBS/vanilla .ogg samples; auto-saved locally.',
+    'btn.soundPackDir': '📁 Import Folder', 'tip.soundPackDir': 'Select an unzipped Minecraft resource pack folder (e.g. Ballad Plus) directly; parses sounds/note/*.ogg and sounds.json pitch.',
+    'tip.soundPackReset': 'Unload current sound pack and restore synth preview',
     'btn.miau': '🎹 MiauNoteBlock', 'tip.miau': 'On-demand embed of OmniNBS / MiauNoteBlock (webnbs.com with automatic backup failover) for piano-roll preview or live editing.',
     'opt.miauPreview': 'Read-only', 'opt.miauEdit': 'Live Edit', 'btn.miauPlay': '▶/⏸', 'btn.miauSync': '⟳ Sync',
     'btn.miauSave': '💾 Save Back', 'btn.miauExpand': '⤢ Tall', 'btn.miauExt': '↗ Open Tab', 'btn.close': '✕ Close',
@@ -1498,7 +1514,8 @@ const I18N = {
     'btn.addLane': '+ Add Lane', 'btn.autoGroup': 'Auto Assign', 'btn.applyPack': '🧩 Apply Conflict-Free Pack', 'btn.assignRest': '+ Assign Remaining',
     'sec.layout.h': 'Lane Start Layout', 'sec.layout.sub': 'Y-Z cross-section & presets',
     'tip.layoutSec': 'Click a marker to select and drag (arrow keys nudge; Shift for larger steps).\nBound reference lanes (purple) can also be dragged here; presets rearrange regular lanes only.',
-    'btn.preLine': 'Line', 'btn.preGrid': 'Grid', 'btn.preRadial': 'Radial', 'btn.prePan': 'Stereo', 'btn.preRing': 'Ring',
+    'btn.preLine': 'Line', 'btn.preGrid': 'Grid', 'btn.preRadial': 'Radial', 'btn.prePan': 'Stereo', 'btn.preRing': 'Ring', 'btn.preSiege': '🏰 Siege Engine',
+    'tip.preSiege': '1-click Siege-Engine volume-restoration layout: enables Listener + Volume Restoration on all lanes and stacks them in symmetric ±16 Z vertical tiers so ±15 branches never collide.',
     'opt.panPan': 'By Panning', 'opt.panVol': 'By Velocity',
     'opt.ring16': 'R=16 (Full)', 'opt.ring32': 'R=32 (1/4 Vol)', 'opt.ring48': 'R=48 (Silent Edge)',
     'tip.ringRadius': 'Ring radius in blocks (audible cutoff is 48 blocks).',
@@ -3314,13 +3331,15 @@ function matchSoundFilename(rawPath, customInstruments = null, soundsJsonMap = n
   if (typeof rawPath !== 'string' || !rawPath.trim()) return null;
   const normPath = rawPath.replace(/\\/g, '/').toLowerCase();
   if (!/\.(ogg|wav|mp3|flac)$/i.test(normPath)) return null;
+  // 跳过资源包中常见的历史备份目录（如 sounds/archive/bassattack.ogg），避免覆盖 sounds/note/ 正式音色
+  if (/\/(archive|backup|old|bak)\//i.test(normPath)) return null;
   const base = normPath.split('/').pop().replace(/\.(ogg|wav|mp3|flac)$/i, '');
   // 1) 若提供了资源包 sounds.json 映射（相对 sounds/ 的路径 → 乐器 ID），优先命中
   if (soundsJsonMap instanceof Map) {
     const relIdx = normPath.indexOf('/sounds/');
     if (relIdx >= 0) {
       const rel = normPath.slice(relIdx + 8).replace(/\.(ogg|wav|mp3|flac)$/i, '');
-      if (soundsJsonMap.has(rel)) return { kind: 'builtin', id: soundsJsonMap.get(rel), matched: base };
+      if (soundsJsonMap.has(rel)) return { kind: 'builtin', id: soundsJsonMap.get(rel), matched: base, rel };
     }
   }
   // 2) 自定义 NBS 乐器（按 soundFile 文件名匹配，优先于内置以防同名自定义采样）
@@ -3337,7 +3356,6 @@ function matchSoundFilename(rawPath, customInstruments = null, soundsJsonMap = n
   const candidates = [base, base.replace(/[\s-]+/g, '_'), base.replace(/\d+$/, '')];
   for (const c of candidates) {
     if (NOTE_SOUND_ALIAS_MAP.has(c)) {
-      // 若在资源包 zip 里且不在 note/ 或 sounds/ 目录，需避免误抓无关音效（如 entity/cat/purr），仅要求路径含 note 或 sound 或在顶层
       if (inNoteDir || normPath.includes('sound') || normPath.includes('nbs') || normPath.includes('instrument')) {
         return { kind: 'builtin', id: NOTE_SOUND_ALIAS_MAP.get(c), matched: base };
       }
@@ -3345,13 +3363,14 @@ function matchSoundFilename(rawPath, customInstruments = null, soundsJsonMap = n
   }
   return null;
 }
-function parseSoundsJsonNoteMap(jsonText) {
+function parseSoundsJsonNoteMeta(jsonText) {
   const map = new Map();
   try {
     const obj = JSON.parse(jsonText);
     if (!obj || typeof obj !== 'object') return map;
     for (const [evKey, def] of Object.entries(obj)) {
-      const m = evKey.toLowerCase().match(/^(?:block\.note_block\.|note\.)([a-z0-9_]+)$/);
+      // 兼容 block.note_block.*（1.13+）、block.note.*（经典资源包如 Ballad Plus）与 note.*
+      const m = evKey.toLowerCase().match(/^(?:block\.note_block\.|block\.note\.|note\.)([a-z0-9_]+)$/);
       if (!m) continue;
       const instId = NOTE_SOUND_ALIAS_MAP.get(m[1]);
       if (instId === undefined) continue;
@@ -3359,10 +3378,18 @@ function parseSoundsJsonNoteMap(jsonText) {
       for (const s of sounds) {
         const sName = (typeof s === 'string' ? s : (s && typeof s.name === 'string' ? s.name : ''))
           .replace(/^minecraft:/i, '').toLowerCase();
-        if (sName) map.set(sName, instId);
+        if (!sName) continue;
+        const pitch = (s && typeof s === 'object' && Number.isFinite(Number(s.pitch)) && Number(s.pitch) > 0) ? Number(s.pitch) : 1;
+        const volume = (s && typeof s === 'object' && Number.isFinite(Number(s.volume)) && Number(s.volume) > 0) ? Number(s.volume) : 1;
+        map.set(sName, { id: instId, pitch, volume });
       }
     }
   } catch (e) {}
+  return map;
+}
+function parseSoundsJsonNoteMap(jsonText) {
+  const map = new Map();
+  for (const [k, v] of parseSoundsJsonNoteMeta(jsonText)) map.set(k, v.id);
   return map;
 }
 
@@ -12096,7 +12123,8 @@ window.__NBS2SCHEMATIC = {
   zlibDeflateBytes, zlibInflateBytes, packAnvilBlockStates, buildAnvilChunkNbt, buildAnvilRegionFile, buildLevelDatNbt, buildMinecraftWorldZip, pickHeroTracksForRole,
   analyzeSongSections, NOTE_LIGHT_DEFAULTS, normNoteLightSettings,
   SCENE_EVENT_KINDS, normSceneEvent, sceneEventToCommand,
-  NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap,
+  NOTE_SOUND_ALIASES, matchSoundFilename, parseSoundsJsonNoteMap, parseSoundsJsonNoteMeta,
+  get siegePreset() { return siegePreset; },
   readZipAsync, patchZipEntries, buildReplayModTimeline, buildShowBundleZip,
   get computeSpatialAudioFromCamera() { return computeSpatialAudioFromCamera; },
   get UndoManager() { return UndoManager; },
@@ -12621,7 +12649,10 @@ class AudioPreviewPlayer {
     this.vizRaf = 0;
     this.noiseBuf = null;
     this.customBuffers = new Map(); // V10: instId -> AudioBuffer
-    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [] };
+    this.customSoundMeta = new Map(); // V10: instId -> { pitch, volume }
+    this.activePackId = 'synth';
+    this.savedPacks = new Map(); // id -> { id, name, nameEn, soundsJson, files:[{path, bytes|b64}], local?:bool }
+    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [], packName: '' };
     this.playing = false;
     this.events = [];
     this.durationSec = 0;
@@ -12689,12 +12720,29 @@ class AudioPreviewPlayer {
   refreshSoundPackUI() {
     const st = $('soundPackStatus');
     const rst = $('soundPackResetBtn');
-    const { builtinCount, customCount, matchedNames } = this.soundPackMeta;
+    const sel = $('soundPackPresetSel');
+    const { builtinCount, customCount, matchedNames, packName } = this.soundPackMeta;
     const total = builtinCount + customCount;
+    if (sel && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      const isEn = getLang() === 'en';
+      sel.innerHTML = '';
+      const opt0 = document.createElement('option');
+      opt0.value = 'synth';
+      opt0.textContent = t('opt.packSynth');
+      sel.appendChild(opt0);
+      for (const pk of this.savedPacks.values()) {
+        const o = document.createElement('option');
+        o.value = pk.id;
+        o.textContent = isEn ? (pk.nameEn || pk.name) : pk.name;
+        sel.appendChild(o);
+      }
+      sel.value = this.savedPacks.has(this.activePackId) ? this.activePackId : 'synth';
+    }
     if (st) {
       st.hidden = total === 0;
       if (total > 0) {
-        st.textContent = `音色包：${builtinCount}/16 原版` + (customCount > 0 ? ` + ${customCount} 自定` : '');
+        const prefix = packName ? `${packName} · ` : '';
+        st.textContent = `${prefix}${builtinCount}/16` + (customCount > 0 ? ` + ${customCount}` : '');
         st.title = '已匹配音色：' + matchedNames.join('、');
       }
     }
@@ -12702,43 +12750,111 @@ class AudioPreviewPlayer {
   }
   clearSoundPack() {
     this.customBuffers.clear();
-    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [] };
+    this.customSoundMeta.clear();
+    this.activePackId = 'synth';
+    this.soundPackMeta = { builtinCount: 0, customCount: 0, matchedNames: [], packName: '' };
     this.refreshSoundPackUI();
   }
-  async loadSoundPackFiles(fileList) {
+  registerLocalSoundPacks() {
+    const list = (typeof window !== 'undefined' && Array.isArray(window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS))
+      ? window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS : [];
+    for (const pk of list) {
+      if (!pk || !pk.id || !Array.isArray(pk.files)) continue;
+      this.savedPacks.set(pk.id, { ...pk, local: true });
+    }
+    this.loadSavedPacksFromIdb();
+    this.refreshSoundPackUI();
+  }
+  _openPackDb() {
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('nbs2schematic_soundpacks', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('packs')) db.createObjectStore('packs', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async loadSavedPacksFromIdb() {
+    const db = await this._openPackDb();
+    if (!db) return;
+    try {
+      const tx = db.transaction('packs', 'readonly');
+      const req = tx.objectStore('packs').getAll();
+      req.onsuccess = () => {
+        for (const pk of (req.result || [])) {
+          if (pk && pk.id && !this.savedPacks.has(pk.id)) this.savedPacks.set(pk.id, pk);
+        }
+        this.refreshSoundPackUI();
+      };
+    } catch (e) {}
+  }
+  async persistPackToIdb(pack) {
+    const db = await this._openPackDb();
+    if (!db || !pack || !pack.id) return;
+    try {
+      const tx = db.transaction('packs', 'readwrite');
+      tx.objectStore('packs').put(pack);
+    } catch (e) {}
+  }
+  async activateSoundPackPreset(packId) {
+    if (!packId || packId === 'synth') { this.clearSoundPack(); return { builtinCount: 0, customCount: 0 }; }
+    const pk = this.savedPacks.get(packId);
+    if (!pk) return { builtinCount: 0, customCount: 0 };
+    const candidates = (pk.files || []).map((f) => {
+      let bytes = f.bytes;
+      if (!(bytes instanceof Uint8Array) && typeof f.b64 === 'string') bytes = lyricBase64ToBytes(f.b64);
+      return { path: f.path, bytes };
+    }).filter(x => x.bytes && x.bytes.length > 0);
+    return this._decodeSoundCandidates(candidates, pk.soundsJson || '', {
+      packId: pk.id,
+      packName: pk.name,
+      replaceExisting: true,
+    });
+  }
+  async _decodeSoundCandidates(candidates, soundsJsonText, opts = {}) {
     const ctx = this.ensureCtx();
     if (!ctx) { showError('当前浏览器不支持 Web Audio 解码音色包'); return { builtinCount: 0, customCount: 0 }; }
     const customInsts = (AppState.song && AppState.song.customInstruments) || [];
-    const candidates = []; // { path, bytes }
-    let soundsJsonMap = null;
-    for (const file of Array.from(fileList || [])) {
-      const buf = await file.arrayBuffer();
-      const u8 = new Uint8Array(buf);
-      if (/\.zip$/i.test(file.name)) {
-        const entries = await readZipAsync(u8, (name) => /sounds\.json$|\.(ogg|wav|mp3|flac)$/i.test(name));
-        for (const [path, data] of entries) {
-          if (/assets\/minecraft\/sounds\.json$/i.test(path.replace(/\\/g, '/'))) {
-            soundsJsonMap = parseSoundsJsonNoteMap(new TextDecoder().decode(data));
-          }
-        }
-        for (const [path, data] of entries) {
-          if (/\.(ogg|wav|mp3|flac)$/i.test(path)) candidates.push({ path, bytes: data });
-        }
-      } else if (/\.(ogg|wav|mp3|flac)$/i.test(file.name)) {
-        candidates.push({ path: file.name, bytes: u8 });
-      }
+    const soundsMetaMap = soundsJsonText ? parseSoundsJsonNoteMeta(soundsJsonText) : new Map();
+    const soundsJsonMap = new Map();
+    for (const [k, v] of soundsMetaMap) soundsJsonMap.set(k, v.id);
+    // 优先解码 assets/minecraft/sounds/note/ 目录下的正式采样，避免同包内其他目录误抢占
+    const sorted = [...candidates].sort((a, b) => {
+      const pa = /\/sounds\/note\//i.test(a.path.replace(/\\/g, '/')) ? 0 : 1;
+      const pb = /\/sounds\/note\//i.test(b.path.replace(/\\/g, '/')) ? 0 : 1;
+      return pa - pb;
+    });
+    if (opts.replaceExisting) {
+      this.customBuffers.clear();
+      this.customSoundMeta.clear();
     }
     let builtinCount = 0, customCount = 0;
     const matchedNames = [];
+    const matchedFiles = [];
     const seenIds = new Set();
-    for (const c of candidates) {
+    for (const c of sorted) {
       const m = matchSoundFilename(c.path, customInsts, soundsJsonMap);
       if (!m || seenIds.has(m.id)) continue;
       try {
         const ab = c.bytes.buffer.slice(c.bytes.byteOffset, c.bytes.byteOffset + c.bytes.byteLength);
         const decoded = await ctx.decodeAudioData(ab);
         this.customBuffers.set(m.id, decoded);
+        const relNorm = c.path.replace(/\\/g, '/').toLowerCase();
+        const rIdx = relNorm.indexOf('/sounds/');
+        const relKey = rIdx >= 0 ? relNorm.slice(rIdx + 8).replace(/\.(ogg|wav|mp3|flac)$/i, '') : null;
+        if (relKey && soundsMetaMap.has(relKey)) {
+          const sm = soundsMetaMap.get(relKey);
+          this.customSoundMeta.set(m.id, { pitch: sm.pitch, volume: sm.volume });
+        } else {
+          this.customSoundMeta.delete(m.id);
+        }
         seenIds.add(m.id);
+        matchedFiles.push({ path: c.path, bytes: new Uint8Array(c.bytes) });
         if (m.kind === 'builtin') {
           builtinCount++;
           matchedNames.push(`${INSTRUMENT_NAMES_CN[m.id] || INSTRUMENT_NAMES[m.id]}(${m.matched})`);
@@ -12748,15 +12864,70 @@ class AudioPreviewPlayer {
         }
       } catch (e) { /* 个别浏览器不支持的编码跳过，保留合成兜底 */ }
     }
-    // 重新统计总已载入数（支持追加导入）
     let bAll = 0, cAll = 0;
     for (const id of this.customBuffers.keys()) { if (id < 16) bAll++; else cAll++; }
+    if (opts.packId) this.activePackId = opts.packId;
     this.soundPackMeta = {
       builtinCount: bAll, customCount: cAll,
-      matchedNames: [...new Set([...this.soundPackMeta.matchedNames, ...matchedNames])],
+      packName: opts.packName || this.soundPackMeta.packName || '',
+      matchedNames: opts.replaceExisting ? matchedNames : [...new Set([...this.soundPackMeta.matchedNames, ...matchedNames])],
     };
     this.refreshSoundPackUI();
-    return { builtinCount, customCount, totalBuiltin: bAll, totalCustom: cAll };
+    return { builtinCount, customCount, totalBuiltin: bAll, totalCustom: cAll, matchedFiles };
+  }
+  async loadSoundPackFiles(fileList, opts = {}) {
+    const filesArr = Array.from(fileList || []);
+    const candidates = []; // { path, bytes }
+    let soundsJsonText = '';
+    let detectedName = opts.packName || '';
+    for (const file of filesArr) {
+      const relPath = (file.webkitRelativePath || file.name || '').replace(/\\/g, '/');
+      if (!detectedName && file.webkitRelativePath) {
+        const seg = relPath.split('/')[0];
+        if (seg) detectedName = seg;
+      }
+      if (/\.zip$/i.test(file.name)) {
+        if (!detectedName) detectedName = file.name.replace(/\.zip$/i, '');
+        const u8 = new Uint8Array(await file.arrayBuffer());
+        const entries = await readZipAsync(u8, (name) => /sounds\.json$|\.(ogg|wav|mp3|flac)$/i.test(name));
+        for (const [path, data] of entries) {
+          if (/assets\/minecraft\/sounds\.json$/i.test(path.replace(/\\/g, '/'))) {
+            soundsJsonText = new TextDecoder().decode(data);
+          }
+        }
+        for (const [path, data] of entries) {
+          if (/\.(ogg|wav|mp3|flac)$/i.test(path)) candidates.push({ path, bytes: data });
+        }
+      } else if (/assets\/minecraft\/sounds\.json$/i.test(relPath) || /^sounds\.json$/i.test(file.name)) {
+        soundsJsonText = await file.text();
+      } else if (/\.(ogg|wav|mp3|flac)$/i.test(file.name)) {
+        const u8 = new Uint8Array(await file.arrayBuffer());
+        candidates.push({ path: relPath || file.name, bytes: u8 });
+      }
+    }
+    const label = detectedName ? `🎵 ${detectedName}` : '🎵 自定义音色包';
+    const packId = opts.savePreset !== false && detectedName
+      ? ('user_' + sanitizeFilename(detectedName).slice(0, 28).toLowerCase())
+      : null;
+    const res = await this._decodeSoundCandidates(candidates, soundsJsonText, {
+      packId: packId || this.activePackId,
+      packName: detectedName,
+      replaceExisting: !!opts.replaceExisting,
+    });
+    if (packId && res.matchedFiles && res.matchedFiles.length > 0) {
+      const saved = {
+        id: packId,
+        name: `${label}（${res.builtinCount}/16）`,
+        nameEn: `${label} (${res.builtinCount}/16)`,
+        soundsJson: soundsJsonText,
+        files: res.matchedFiles,
+      };
+      this.savedPacks.set(packId, saved);
+      this.activePackId = packId;
+      this.persistPackToIdb(saved);
+      this.refreshSoundPackUI();
+    }
+    return res;
   }
   refreshUI() {
     const bar = $('audioPreviewBar');
@@ -12812,11 +12983,12 @@ class AudioPreviewPlayer {
     const customBuf = this.customBuffers.get(ev.inst)
       || (ev.inst >= 16 && AppState.settings && AppState.settings.customInstrumentMap && this.customBuffers.get(AppState.settings.customInstrumentMap.get(ev.inst)));
     if (customBuf) {
-      const peak = Math.min(0.45, gainVal * 0.35);
+      const meta = this.customSoundMeta.get(ev.inst) || { pitch: 1, volume: 1 };
+      const peak = Math.min(0.48, gainVal * 0.35 * meta.volume);
       g.gain.setValueAtTime(peak, when);
       const src = ctx.createBufferSource();
       src.buffer = customBuf;
-      const rate = Math.max(0.25, Math.min(4.0, Math.pow(2, ((Number.isFinite(ev.key) ? ev.key : 45) - 45) / 12)));
+      const rate = Math.max(0.25, Math.min(4.0, Math.pow(2, ((Number.isFinite(ev.key) ? ev.key : 45) - 45) / 12) * meta.pitch));
       src.playbackRate.setValueAtTime(rate, when);
       src.connect(g);
       src.start(when);
@@ -14906,21 +15078,43 @@ if ($('sceneAutoBtn')) $('sceneAutoBtn').addEventListener('click', () => {
   renderSceneEvents();
   scheduleStateSave();
 });
-// V10 音色包导入 / 卸载
+// V10 音色包预置切换 / 导入（.zip/.ogg 或解压文件夹）/ 卸载
+audioPreview.registerLocalSoundPacks();
+if ($('soundPackPresetSel')) $('soundPackPresetSel').addEventListener('change', async (e) => {
+  const id = e.target && e.target.value;
+  try {
+    const r = await audioPreview.activateSoundPackPreset(id);
+    if (id && id !== 'synth') {
+      showToast(getLang() === 'en'
+        ? `🎵 Loaded sound pack (${r.totalBuiltin || r.builtinCount}/16 instruments)`
+        : `🎵 已切换试听音色包（${r.totalBuiltin || r.builtinCount}/16 原版音色就绪）`);
+    }
+  } catch (err) {
+    showError('切换音色包失败：' + (err.message || err));
+  }
+});
 if ($('soundPackBtn')) $('soundPackBtn').addEventListener('click', () => $('soundPackInput') && $('soundPackInput').click());
-if ($('soundPackInput')) $('soundPackInput').addEventListener('change', async (e) => {
+if ($('soundPackDirBtn')) $('soundPackDirBtn').addEventListener('click', () => $('soundPackDirInput') && $('soundPackDirInput').click());
+const handleSoundPackImport = async (e, isDir = false) => {
   const files = e.target && e.target.files;
   if (!files || !files.length) return;
   try {
-    const r = await audioPreview.loadSoundPackFiles(files);
-    if (r.builtinCount + r.customCount === 0) showError('未在所选文件中识别到音符盒音色（支持 Minecraft 资源包 .zip 或 OpenNBS/原版 .ogg）');
-    else clearError();
+    const r = await audioPreview.loadSoundPackFiles(files, { replaceExisting: isDir });
+    if (r.builtinCount + r.customCount === 0) showError('未在所选文件中识别到音符盒音色（支持 Minecraft 资源包 .zip、解压文件夹或 OpenNBS/原版 .ogg）');
+    else {
+      clearError();
+      showToast(getLang() === 'en'
+        ? `🎵 Imported & saved sound pack (${r.totalBuiltin}/16 instruments)`
+        : `🎵 已导入并保存为试听预置（${r.totalBuiltin}/16 原版音色）`);
+    }
   } catch (err) {
     showError('导入音色包失败：' + (err.message || err));
   } finally {
     if (e.target) e.target.value = '';
   }
-});
+};
+if ($('soundPackInput')) $('soundPackInput').addEventListener('change', (e) => handleSoundPackImport(e, false));
+if ($('soundPackDirInput')) $('soundPackDirInput').addEventListener('change', (e) => handleSoundPackImport(e, true));
 if ($('soundPackResetBtn')) $('soundPackResetBtn').addEventListener('click', () => audioPreview.clearSoundPack());
 // U4 撤销 / 重做 & U7 命令面板
 if ($('undoBtn')) $('undoBtn').addEventListener('click', () => { if (UndoManager.undo()) showToast('↶ 已撤销上一步'); });
@@ -15192,6 +15386,46 @@ function ringPreset(radius, nLanes, c0) {
   }
   return pos;
 }
+// 「攻城车」式声音还原布局：将全部普通车道按左右对称垂直阶梯排布（±16 格分层），
+// 确保每条车道的 ±15 格水平音量分支零碰撞、不越过行走行 z=0，且全部落在 48 格可听域内。
+function siegePreset(n, gridH = 4) {
+  const h = Math.max(4, Math.min(12, Math.round(Number(gridH) || 4)));
+  const pos = [];
+  for (let k = 0; k < n; k++) {
+    const side = (k % 2 === 0) ? 1 : -1;       // 左右对称展开
+    const pairIdx = Math.floor(k / 2);         // 0, 1, 2, ...
+    const tierSign = (pairIdx % 2 === 0) ? 1 : -1;
+    const tierMag = Math.ceil(pairIdx / 2);    // 0, +1, -1, +2, -2, ...
+    const dy = pairIdx === 0 ? 0 : tierSign * tierMag * h;
+    pos.push({ dz: side * 16, dy });
+  }
+  return pos;
+}
+if ($('presetSiegeBtn')) $('presetSiegeBtn').addEventListener('click', () => {
+  const n = AppState.lanes.length;
+  if (n === 0) return;
+  if (!AppState.settings.listener) AppState.settings.listener = { enabled: true, bossbar: false, loop: false, vehicle: 'item_display' };
+  else {
+    AppState.settings.listener.enabled = true;
+    if (!AppState.settings.listener.vehicle) AppState.settings.listener.vehicle = 'item_display';
+  }
+  const h = Math.max(4, parseInt($('gridHeight') ? $('gridHeight').value : '4', 10) || 4);
+  const pos = siegePreset(n, h);
+  AppState.lanes.forEach((l, i) => {
+    l.volRestore = true;
+    l.start = pos[i];
+  });
+  // 将轨道 0 挪到攻城车正上方安全高度，避免触发行走行平移
+  const maxDy = pos.reduce((m, p) => Math.max(m, p.dy), 0);
+  if (AppState.lane0) AppState.lane0.start = { dz: 0, dy: maxDy + h };
+  if (typeof renderSettings === 'function') renderSettings(AppState.song);
+  renderLaneSection();
+  renderLayoutEditor();
+  scheduleStateSave();
+  showToast(getLang() === 'en'
+    ? `🏰 Siege-Engine volume-restoration layout applied (${n} lanes · ±16 Z vertical tiers). Tip: pair with Barrier base + Scenic Stage!`
+    : `🏰 已一键部署「攻城车」式声音还原结构（${n} 条车道 · 左右 ±16 格垂直分层，零分支碰撞）。推荐搭配「屏障方块」基底与 16 套宏大场景建筑！`);
+});
 $('presetRingBtn').addEventListener('click', () => {
   const n = AppState.lanes.length;
   if (n === 0) return;

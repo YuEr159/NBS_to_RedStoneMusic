@@ -4343,6 +4343,50 @@ try {
   if (!w15Ok) {
     console.log(`FAIL W15 中英歌词字体扩展校验：total=${lfcW.length} zh=${zhFonts.length} en=${enFonts.length}`); ok = false;
   } else console.log(`PASS W15 中英歌词字体库扩展校验通过（共 ${lfcW.length} 款：中文 ${zhFonts.length} / 英文 ${enFonts.length} / 本地上传 1）`);
+
+  // W16：预置 Ballad Plus 音色包 + sounds.json 兼容 block.note.* 音高解析 + 忽略 archive/ 备份
+  const bpScript = readFileSync(path.join(__dirname, '..', 'soundpacks', 'ballad-plus.js'), 'utf8');
+  const bpCtx = { window: {} }; bpCtx.globalThis = bpCtx.window;
+  vm.runInNewContext(bpScript, bpCtx);
+  const bpPack = Array.isArray(bpCtx.window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS) && bpCtx.window.__NBS2SCHEMATIC_LOCAL_SOUNDPACKS[0];
+  const bpMeta = bpPack ? api.parseSoundsJsonNoteMeta(bpPack.soundsJson) : new Map();
+  const bpMap = bpPack ? api.parseSoundsJsonNoteMap(bpPack.soundsJson) : new Map();
+  const matchedInsts = new Set();
+  for (const f of (bpPack && bpPack.files) || []) {
+    const m = api.matchSoundFilename(f.path, null, bpMap);
+    if (m && m.kind === 'builtin') matchedInsts.add(m.id);
+  }
+  const archIgnored = api.matchSoundFilename('assets/minecraft/sounds/archive/bassattack.ogg', null, bpMap) === null
+    && api.matchSoundFilename('assets/minecraft/sounds/archive/guitar.ogg', null, bpMap) === null;
+  const bdMeta = bpMeta.get('note/bd');
+  const w16Ok = !!bpPack && bpPack.id === 'ballad_plus' && matchedInsts.size === 16
+    && archIgnored && !!bdMeta && bdMeta.id === 2 && bdMeta.pitch === 2;
+  if (!w16Ok) {
+    console.log(`FAIL W16 Ballad Plus 音色包校验：insts=${matchedInsts.size} archIgnored=${archIgnored} bdMeta=${JSON.stringify(bdMeta)}`); ok = false;
+  } else console.log(`PASS W16 预置 Ballad Plus 资源包 16/16 原版音色全匹配 + block.note.basedrum pitch=2 解析 + archive/ 过滤通过`);
+
+  // W17：「攻城车」式声音还原布局预设 + 屏障基底 + 宏大场景建筑联合零冲突校验
+  const siegePos = api.siegePreset(6, 4);
+  const siegeStarts = siegePos.map(p => ({ dz: p.dz, dy: p.dy }));
+  const siegeDistinct = new Set(siegePos.map(p => `${p.dz},${p.dy}`)).size === 6;
+  const siegeSym = siegePos.every(p => Math.abs(p.dz) === 16) && siegePos[0].dz === 16 && siegePos[1].dz === -16;
+  const e2eSiege = runE2E('demo_song.nbs', {
+    autoGroup: false,
+    groups: [{ layers: [0], volRestore: true }, { layers: [1], volRestore: true }],
+    groupStarts: siegeStarts.slice(0, 2),
+    settings: {
+      baseBlock: 'minecraft:barrier',
+      listener: { enabled: true, vehicle: 'item_display', bossbar: true, loop: false },
+      stage: nssW({ preset: 'starlight_bridge', scale: 'grand', spacing: 24, floor: true, arches: true, lights: true, gates: true }),
+    },
+  });
+  const vrSiege = e2eSiege.result.geometry.volRestore;
+  const w17Ok = siegeDistinct && siegeSym && Array.isArray(vrSiege) && vrSiege.length === 2
+    && e2eSiege.result.stats.volRestoreNotes > 0 && e2eSiege.result.stats.stageBlocks > 0
+    && e2eSiege.palette.includes('minecraft:barrier') && !e2eSiege.palette.includes('minecraft:snow_block');
+  if (!w17Ok) {
+    console.log(`FAIL W17 攻城车声音还原联合校验：distinct=${siegeDistinct} sym=${siegeSym} vr=${vrSiege && vrSiege.length} vrNotes=${e2eSiege.result.stats.volRestoreNotes}`); ok = false;
+  } else console.log(`PASS W17 攻城车式声音还原（±16 垂直分层）+ 屏障基底 + 宏大场景建筑联合零冲突通过（volNotes=${e2eSiege.result.stats.volRestoreNotes} / stage=${e2eSiege.result.stats.stageBlocks}）`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

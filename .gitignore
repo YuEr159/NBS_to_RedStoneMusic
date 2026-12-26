@@ -9,3 +9,5 @@ vm.json
 *LAUDE.md
 # validate.mjs 运行期写入的合成 NBS（只写不读，每次运行前预清理）
 testdata/synth_*.nbs
+# 本地预置音色包（含第三方资源包采样，仅本机试听，严禁入库）
+local-soundpacks.js

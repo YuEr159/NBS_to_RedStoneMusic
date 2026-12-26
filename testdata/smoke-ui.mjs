@@ -2452,6 +2452,16 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   lyrSel.value = 'lxgw'; lyrSel.dispatch('change', { target: lyrSel });
   check(cardCnt === 16 && stagePicked && bbSaved && enSampleOk && zhSampleOk,
     `Z24 16 主题画廊选型 + 屏障方块红石基底 + 中英歌词字体样例切换全部通过（cards=${cardCnt} stage=${stagePicked} barrier=${bbSaved} en=${enSampleOk} zh=${zhSampleOk}）`);
+
+  // Z25：「攻城车」一键声音还原布局预设 + 音色包预置选择器/文件夹导入控件就绪
+  const siegeBtn = documentStub.getElementById('presetSiegeBtn');
+  const spSel = documentStub.getElementById('soundPackPresetSel');
+  const spDirBtn = documentStub.getElementById('soundPackDirBtn');
+  siegeBtn.dispatch('click', {});
+  const allVolOn = st.lanes.length > 0 && st.lanes.every(l => l.volRestore === true && Math.abs(l.start.dz) === 16);
+  const lisAutoOn = !!(st.settings.listener && st.settings.listener.enabled);
+  check(allVolOn && lisAutoOn && !!spSel && !!spDirBtn,
+    `Z25 攻城车一键布局（lanes=${st.lanes.length} 全开启音量还原 ±16 分层 + 自动开监听）与音色包预置/文件夹控件就绪`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);
