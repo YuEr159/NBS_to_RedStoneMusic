@@ -1287,6 +1287,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
     <button id="sfxZipBtn" hidden data-i18n="btn.dlDp" data-i18n-title="tip.dlDp" title="数据包：放入世界 datapacks/ 后 /reload；内置 nbs2sfx:setup 与 doctor">⬇ 数据包</button>
     <button id="bundleZipBtn" hidden data-i18n="btn.dlBundle" data-i18n-title="tip.dlBundle" title="将 .litematic、数据包、资源包、ReplayMod 轨迹与安装说明一键打包">📦 一键整包</button>
     <button id="worldZipBtn" hidden data-i18n="btn.dlWorld" data-i18n-title="tip.dlWorld" title="直接导出可玩 Minecraft 虚空存档（含 level.dat、region/*.mca 建筑与自动启用的数据包）；解压到 .minecraft/saves/ 即可进图按按钮播放，无需 Litematica 粘贴！">🗺 成品地图 .zip</button>
+    <button id="autoRenderBtn" hidden data-i18n="btn.autoRender" data-i18n-title="tip.autoRender" title="连接本机 NBS2Video 桥接服务（http://127.0.0.1:18787），自动解压成品地图、拉起 Minecraft 1.21.11 无人值守录播 .mcpr、注入全部勾选的 ReplayMod 视角并批量渲染输出 MP4！">🎥 自动录播渲染</button>
     <button id="debugBtn" class="ghost" hidden data-i18n="btn.dlDebug">调试 JSON</button>
     <button id="exportProjBtn" class="ghost" hidden data-i18n="btn.dlProj" data-i18n-title="tip.dlProj" title="把 NBS 文件与当前全部设置打包成单个 .nbsproj 归档">⬇ .nbsproj</button>
     <span class="hint" id="genStatus"></span>
@@ -1503,11 +1504,12 @@ const I18N = {
     'v3d.ghost': '幽灵', 'tip.v3dGhost': '未勾选类别以 20% 半透明保留轮廓', 'v3d.lane': '轨道', 'v3d.allLanes': '全部',
     'v3d.fallback': '⚠ 当前浏览器不支持 WebGL 3D 预览，请切回「2D 三视图」查看。',
     'v3d.hint': '左键旋转 · 右键/Shift 平移 · 滚轮缩放 · A/D 巡航 · 单击联动 2D',
-    'btn.generate': '生成 schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ 数据包', 'btn.dlBundle': '📦 一键整包', 'btn.dlWorld': '🗺 成品地图 .zip',
+    'btn.generate': '生成 schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ 数据包', 'btn.dlBundle': '📦 一键整包', 'btn.dlWorld': '🗺 成品地图 .zip', 'btn.autoRender': '🎥 自动录播渲染',
     'btn.dlDebug': '调试 JSON', 'btn.dlProj': '⬇ .nbsproj',
     'tip.dlDp': '数据包：放入世界 datapacks/ 后 /reload；内置 nbs2sfx:setup 与 doctor',
     'tip.dlBundle': '将 .litematic、数据包、资源包、ReplayMod 轨迹与安装说明一键打包',
     'tip.dlWorld': '直接导出可玩 Minecraft 虚空存档（含 level.dat、region/*.mca 建筑与自动启用的数据包）；解压到 .minecraft/saves/ 即可进图按按钮播放，无需 Litematica 粘贴！',
+    'tip.autoRender': '连接本机 NBS2Video 桥接服务（http://127.0.0.1:18787），自动解压成品地图、拉起 Minecraft 1.21.11 无人值守录播 .mcpr、注入全部勾选的 ReplayMod 视角并批量渲染输出 MP4！',
     'tip.dlProj': '把 NBS 文件与当前全部设置打包成单个 .nbsproj 归档',
     'ph.cmd': '搜索操作或跳转区块（生成 / 试听 / 3D / 萤火虫 / ReplayMod）…',
     'step.0': '导入', 'step.1': '歌曲', 'step.2': '设置', 'step.3': '车道', 'step.4': '布局',
@@ -1668,11 +1670,12 @@ const I18N = {
     'v3d.ghost': 'Ghost', 'tip.v3dGhost': 'Show hidden categories at 20% ghost opacity', 'v3d.lane': 'Lane', 'v3d.allLanes': 'All',
     'v3d.fallback': '⚠ WebGL is unavailable in this browser. Switch back to 2D Views.',
     'v3d.hint': 'LMB Orbit · RMB/Shift Pan · Wheel Zoom · A/D Cruise · Click to sync 2D',
-    'btn.generate': 'Generate Schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ Datapack', 'btn.dlBundle': '📦 Full Bundle', 'btn.dlWorld': '🗺 Playable World .zip',
+    'btn.generate': 'Generate Schematic', 'btn.dlLite': '⬇ .litematic', 'btn.dlDp': '⬇ Datapack', 'btn.dlBundle': '📦 Full Bundle', 'btn.dlWorld': '🗺 Playable World .zip', 'btn.autoRender': '🎥 Auto Record & Render',
     'btn.dlDebug': 'Debug JSON', 'btn.dlProj': '⬇ .nbsproj',
     'tip.dlDp': 'Datapack zip: place in saves/<world>/datapacks/ and run /reload (includes nbs2sfx:setup & doctor)',
     'tip.dlBundle': 'One-click bundle: .litematic + datapack + RP + ReplayMod timelines.json + setup guide',
     'tip.dlWorld': 'Export a ready-to-play Minecraft Anvil void world save (level.dat + region/*.mca + auto-enabled datapack); unzip into .minecraft/saves/ and press the start button — no Litematica pasting needed!',
+    'tip.autoRender': 'Sends the playable world + all selected ReplayMod camera angles to the local NBS2Video bridge (http://127.0.0.1:18787) for unattended MC 1.21.11 recording and batch MP4 rendering.',
     'tip.dlProj': 'Bundle NBS song + all project settings into a single .nbsproj archive',
     'ph.cmd': 'Search actions or jump to section (Generate / Play / 3D / Firefly / ReplayMod)…',
     'step.0': 'Import', 'step.1': 'Song', 'step.2': 'Settings', 'step.3': 'Lanes', 'step.4': 'Layout',
@@ -7892,6 +7895,7 @@ function onSongLoaded(song, bytes, overrideState = null, statusMsg = null) {
   $('sfxZipBtn').hidden = true;
   if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
   if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
+  if ($('autoRenderBtn')) $('autoRenderBtn').hidden = true;
   $('debugBtn').hidden = true;
   $('exportProjBtn').hidden = false;   // 工程文件导出不依赖生成成功（载歌即可用）
   $('statsPanel').hidden = true;
@@ -12663,6 +12667,7 @@ async function generate() {
     $('sfxZipBtn').hidden = true;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
   if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
+  if ($('autoRenderBtn')) $('autoRenderBtn').hidden = true;
     $('debugBtn').hidden = true;
     while (lyricWarnDivs.length) lyricWarnDivs.pop().remove();
     $('statsPanel').innerHTML = '';
@@ -12697,6 +12702,7 @@ async function generate() {
     $('sfxZipBtn').hidden = true;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = true;
   if ($('worldZipBtn')) $('worldZipBtn').hidden = true;
+  if ($('autoRenderBtn')) $('autoRenderBtn').hidden = true;
     $('debugBtn').hidden = true;
     const delays = computeDelays(song.tempo, effectiveTickCount(song)); // 覆盖 songLength 及可能的超出音符；固定挡位全歌恒定
     // 体积上限预估（Uint16Array 内存 ×2 字节 + 位打包开销）；主链恒 1 档：每 NBS tick 恒 2 格
@@ -12827,6 +12833,7 @@ async function generate() {
     $('downloadBtn').hidden = false;
     if ($('bundleZipBtn')) $('bundleZipBtn').hidden = false;
     if ($('worldZipBtn')) $('worldZipBtn').hidden = false;
+    if ($('autoRenderBtn')) $('autoRenderBtn').hidden = false;
     $('debugBtn').hidden = false;
     lastPct = 100; genFill.style.width = '100%';
     $('genStatus').textContent = `完成（NBT ${(nbtBytes.length / 1024).toFixed(1)} KB → gzip ${(gz.length / 1024).toFixed(1)} KB，自检通过）`
@@ -13714,6 +13721,119 @@ async function downloadWorldZip() {
   } catch (err) {
     showError('导出成品地图失败：' + (err.message || err));
   } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+const NBS2VIDEO_BRIDGE_URL = 'http://127.0.0.1:18787';
+function bytesToBase64(u8) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < u8.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+async function submitAutoRenderJob() {
+  if (!AppState.result || !AppState.song) return;
+  const btn = $('autoRenderBtn');
+  const statusEl = $('genStatus');
+  const isEn = getLang() === 'en';
+  if (btn) btn.disabled = true;
+  try {
+    let health = null;
+    try {
+      const hr = await fetch(`${NBS2VIDEO_BRIDGE_URL}/health`, { method: 'GET' });
+      if (hr.ok) health = await hr.json();
+    } catch (e) {}
+    if (!health || !health.ok) {
+      showError(isEn
+        ? 'Local NBS2Video bridge is not running. Start C:\\00_Data\\RGM\\NBS2Video\\start-bridge.bat first.'
+        : '未检测到本机 NBS2Video 渲染桥接服务：请先双击运行 C:\\00_Data\\RGM\\NBS2Video\\start-bridge.bat，再点「🎥 自动录播渲染」。');
+      return;
+    }
+    if (health.busy) {
+      showError(isEn ? `A render job (${health.activeJobId}) is already running.` : `已有渲染任务（${health.activeJobId}）正在运行，请等待完成。`);
+      return;
+    }
+    if (statusEl) statusEl.textContent = isEn ? 'Packaging world & camera angles for MC 1.21.11...' : '正在打包成品世界与多视角镜头轨…';
+    const song = AppState.song;
+    const base = sanitizeFilename(song.songName || (song.sourceFileName || '').replace(/\.(nbs|mid|midi)$/i, '') || 'redstone_music');
+    const title = [song.songName, song.songAuthor].filter(Boolean).join(' - ') || base;
+    const lisOn = !!(AppState.settings && AppState.settings.listener && AppState.settings.listener.enabled);
+    const extraDp = {
+      includeUtility: true, autoLoadWorld: true,
+      tempo: song.tempo, title,
+      vehicle: (AppState.settings.listener && AppState.settings.listener.vehicle) || 'item_display',
+    };
+    const dpBytes = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion,
+      AppState.result.result.sfxTickList, AppState.lastLyricPngs || null, lisOn,
+      AppState.result.result.geometry.listener ? AppState.result.result.geometry.listener.geom : null, extraDp).bytes;
+    const stgMeta = stagePresetMeta(normStageSettings(AppState.settings && AppState.settings.stage).preset);
+    const world = await buildMinecraftWorldZip({
+      result: AppState.result.result,
+      palette: AppState.result.palette,
+      targetVersion: AppState.settings.targetVersion,
+      worldName: `${base}_show`,
+      title,
+      tempo: song.tempo,
+      dayTime: stgMeta.dayTime,
+      datapackBytes: dpBytes,
+    });
+    const repOpts = {
+      ...getReplayModOpts(),
+      originX: world.origin.x, originY: world.origin.y, originZ: world.origin.z,
+      startSec: 0,
+    };
+    const multiRep = buildReplayModTimelines(song, AppState.result.result, repOpts);
+    const geom = AppState.result.result.geometry || {};
+    let triggerCommand = '';
+    if (geom.listener && geom.listener.start) {
+      const s = geom.listener.start;
+      triggerCommand = `execute positioned ${world.origin.x + s.x} ${world.origin.y + s.y} ${world.origin.z + s.z} run function ${SFX_NAMESPACE}:listener_start`;
+    }
+    const durMs = Math.round((multiRep.durationSec || 30) * 1000);
+    const resp = await fetch(`${NBS2VIDEO_BRIDGE_URL}/api/render-job`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        baseName: base,
+        worldFolder: world.folder,
+        worldZipB64: bytesToBase64(world.bytes),
+        durationMs: durMs,
+        triggerCommand,
+        timelinesObj: multiRep.mergedTimelines,
+        timelineNames: multiRep.perPreset.map(p => p.presetName),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+    clearError();
+    showToast(isEn
+      ? `🎥 Auto Record & Render started (${data.jobId}) — Minecraft 1.21.11 is launching!`
+      : `🎥 已提交全自动录播与渲染任务（${data.jobId}），正在拉起 Minecraft 1.21.11…`);
+    const poll = setInterval(async () => {
+      try {
+        const pr = await fetch(`${NBS2VIDEO_BRIDGE_URL}/api/job/${data.jobId}`);
+        if (!pr.ok) return;
+        const pj = await pr.json();
+        const j = pj && pj.job;
+        if (!j) return;
+        if (statusEl) statusEl.textContent = `🎥 [${j.stage}] ${j.message || ''}`;
+        if (j.stage === 'done') {
+          clearInterval(poll);
+          if (btn) btn.disabled = false;
+          showToast(isEn
+            ? `✅ Render complete! ${(j.outputs || []).length} MP4 file(s) saved to replay_videos/`
+            : `✅ 自动出片完成！已输出 ${(j.outputs || []).length} 个 1080p60 MP4 到 replay_videos/`);
+        } else if (j.stage === 'error') {
+          clearInterval(poll);
+          if (btn) btn.disabled = false;
+          showError('自动录播渲染失败：' + (j.error || '未知错误'));
+        }
+      } catch (e) {}
+    }, 2500);
+  } catch (err) {
+    showError('提交自动录播渲染失败：' + (err.message || err));
     if (btn) btn.disabled = false;
   }
 }
@@ -15723,6 +15843,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 }
 if ($('bundleZipBtn')) $('bundleZipBtn').addEventListener('click', downloadShowBundle);
 if ($('worldZipBtn')) $('worldZipBtn').addEventListener('click', downloadWorldZip);
+if ($('autoRenderBtn')) $('autoRenderBtn').addEventListener('click', submitAutoRenderJob);
 if ($('hideEmptyLayers')) $('hideEmptyLayers').addEventListener('change', (e) => {
   const ll = $('layerList');
   if (ll && ll.classList) ll.classList.toggle('hide-empty', !!e.target.checked);

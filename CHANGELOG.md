@@ -5,6 +5,7 @@
 ## 2026-12
 
 ### 新增
+- 新增**「🎥 自动录播渲染」本机内核桥接入口（`#autoRenderBtn`）**：配合独立伴侣项目 `NBS2Video`（Fabric `1.21.11` 伴侣 Mod + 本机 Node.js 桥接 `http://127.0.0.1:18787`），一键将成品世界存档与全部勾选的 ReplayMod 镜头轨发送至本机 Minecraft 内核，实现无人值守自动进图录制 `.mcpr`、精确毫秒对齐注入多视角并调用 ReplayMod 原生渲染队列 + FFmpeg 批量输出 1080p60 MP4。
 - 全面收尾审视优化（P0–P2 全量落地）：
   - **成品地图存档增强**：`downloadWorldZip()` 补齐粒子歌词 PNG 打包（缓存 `AppState.lastLyricPngs`），且哪怕纯红石曲目也始终自动内嵌 `autoLoadWorld` 数据包校准 `/tick rate`；`welcome.mcfunction` 新增 `tellraw` 可点击聊天栏快捷按钮（重设速度 / 自检 / 停止）；`buildMinecraftWorldZip()` 自动钳位 `originY` 防止史诗级建筑或深层攻城车越出主世界 `[-64, 319]` 高度。
   - **「🏰 攻城车」自动拆轨零丢音**：点击「攻城车」时自动检测多轨车道是否存在同刻多音重叠并拆分为单轨垂直分层，避免音量还原 1 音/tick 规则导致丢音。
