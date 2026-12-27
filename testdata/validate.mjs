@@ -4496,6 +4496,25 @@ try {
   if (!w22Ok) {
     console.log(`FAIL W22 v6 铜喇叭与成品地图增强校验：tr=${trOk} originY=${clampedWorld.origin.y} sy=${e2eWorld.result.grid.sy}`); ok = false;
   } else console.log(`PASS W22 NBS v6 铜喇叭涂蜡铜块底座 + 成品地图高度安全钳位（y=${clampedWorld.origin.y}）+ tellraw 快捷按钮通过`);
+
+  // W23：encodeNBS 二进制往返（MIDI → NBS v5 → parseNBS 逐音还原）+ tellraw MC 1.21.4/1.21.5+ 严格版本分流 + 纯红石世界省略 listener_stop + 双语 i18n 零缺失
+  const encBytes = api.encodeNBS(midiSong);
+  const reParsed = api.parseNBS(encBytes);
+  let reNotes = 0;
+  for (const l of reParsed.layers) reNotes += l.notes.size;
+  const dp1214 = bsdpW(e2eWorld.song, new Map(), '1.21.4', [], null, false, null, { includeUtility: true, autoLoadWorld: true, tempo: 10, title: 'Legacy' });
+  const w1214Txt = new TextDecoder().decode(rzW(dp1214.bytes).get('data/nbs2sfx/function/welcome.mcfunction'));
+  const w12111Txt = welcomeTxt;
+  const tellSplitOk = w1214Txt.includes('"clickEvent"') && !w1214Txt.includes('"click_event"') && !w1214Txt.includes('listener_stop')
+    && w12111Txt.includes('"click_event"') && !w12111Txt.includes('"clickEvent"') && w12111Txt.includes('listener_stop');
+  const domI18nKeys = [...html.slice(0, html.indexOf('<script>')).matchAll(/data-i18n(?:-(?:tip|title|ph|html|label))?="([^"]+)"/g)].map(m => m[1]);
+  const missZh = domI18nKeys.filter(k => api.I18N.zh[k] === undefined);
+  const missEn = domI18nKeys.filter(k => api.I18N.en[k] === undefined);
+  const w23Ok = reParsed.version === 5 && reParsed.layers.length === midiSong.layers.length && reNotes === midiNotes
+    && tellSplitOk && missZh.length === 0 && missEn.length === 0;
+  if (!w23Ok) {
+    console.log(`FAIL W23 深度审视回归校验：reNotes=${reNotes}/${midiNotes} tellSplit=${tellSplitOk} missZh=${missZh} missEn=${missEn}`); ok = false;
+  } else console.log(`PASS W23 encodeNBS(MIDI→NBSv5 往返 ${reNotes} 音) + tellraw 1.21.4/1.21.5+ 严格分流 + 全页 ${new Set(domI18nKeys).size} 项中英 i18n 零缺失通过`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

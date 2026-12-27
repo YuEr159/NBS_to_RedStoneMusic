@@ -12,7 +12,8 @@
   - **NBS v6 铜喇叭（ID 16–19）兼容**：识别 `defaultInstruments >= 20` 的四档铜喇叭，自动放置涂蜡铜块底座（`waxed_*_copper`，MC 26.1+ 原生生效，1.19.4–1.21.11 兼容写入 `harp`）。
   - **零依赖标准 MIDI（`.mid` / `.midi`）直导**：内置 `parseMIDI`（SMF Type 0/1），自动解析 Tempo/轨道名/Program/Ch.10 打击乐与和弦拆轨，拖入 `.mid` 即可一键直出成品地图。
   - **16 套场景建筑「换色板微调」**：支持独立覆写主石材 / 玻璃色 / 主灯具，并同步生效于可复制单跨 `.litematic` 导出。
-  - **音色包并行解码 & 完整工作态持久化**：16 采样改用 `Promise.all` 并行解码提速 4–6 倍；ReplayMod 多视角选择与当前试听音色包 ID 完整纳入 `localStorage` 与 `.nbsproj` 工程存档；同步更新双语 `README.md` / `README.en.md`。
+  - **音色包并行解码 & 完整工作态持久化**：16 采样改用 `Promise.all` 并行解码提速 4–6 倍；ReplayMod 多视角选择与当前试听音色包 ID 完整纳入 `localStorage` 与 `.nbsproj` 工程存档，补齐全部控件变更保存触发；同步更新双语 `README.md` / `README.en.md` 与界面截图 `docs/assets/screenshot.png`。
+  - **第二轮深度审视修补**：新增零依赖 OpenNBS v5 二进制编码器 `encodeNBS(song)`，拖入 `.mid` 时同步生成 NBS 字节以打通 `.nbsproj` 工程导出与 MiauNoteBlock 精修；`welcome.mcfunction` 的 `tellraw` 按钮按目标版本严格区分 `click_event`（MC `1.21.5+`）与 `clickEvent`（`1.19.4–1.21.4`），纯红石世界自动省略不存在的 `listener_stop` 按钮；补全 `<optgroup data-i18n-label>` 与 27 项场景换色选项的英文翻译（全页 359 项中英 i18n 零缺失），全部剩余 `localStorage` 访问统一收口至 `getSafeLocalStorage()`。
 - 新增**ReplayMod 多视角勾选同时生成多份录像轨迹**：
   - 摄像机视角扩充至 6 套（新增「左侧全景横移」与面向宏大建筑穹顶的「低空宏大仰拍」），支持多选任意视角组合或一键「全选 6 视角」；多选导出 `timelines.json` 自动打包合并版与每视角独立 JSON 的 `.zip`，注入 `.mcpr` 支持多文件批量选择并按开关自动为每个视角分别输出独立 `.mcpr`（可直接批量扔进 ReplayMod 渲染队列）或合并为单份多轨道 `.mcpr`。
 - 新增**单文件内置流行抒情试听音色包**、**文件夹导入 + IndexedDB 音色预置持久化**与**「🏰 攻城车」式声音还原一键布局预设**：

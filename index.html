@@ -882,41 +882,41 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         <label><input type="checkbox" id="stageGates" checked> <span data-i18n="lbl.stageGates">首尾凯旋门</span></label>
         <label><span data-i18n="lbl.stagePalPrimary">换主材</span>
           <select id="stagePalPrimary" style="max-width:108px">
-            <option value="">默认材质</option>
-            <option value="minecraft:polished_deepslate">深板岩</option>
-            <option value="minecraft:smooth_quartz">平滑石英</option>
-            <option value="minecraft:polished_blackstone_bricks">黑石砖</option>
-            <option value="minecraft:prismarine_bricks">海晶石砖</option>
-            <option value="minecraft:blue_ice">蓝冰</option>
-            <option value="minecraft:smooth_sandstone">平滑砂岩</option>
-            <option value="minecraft:red_nether_bricks">红下界砖</option>
-            <option value="minecraft:purpur_block">紫珀块</option>
-            <option value="minecraft:oxidized_cut_copper">氧化铜块</option>
+            <option value="" data-i18n="opt.palDefPrimary">默认材质</option>
+            <option value="minecraft:polished_deepslate" data-i18n="opt.palDeepslate">深板岩</option>
+            <option value="minecraft:smooth_quartz" data-i18n="opt.palQuartz">平滑石英</option>
+            <option value="minecraft:polished_blackstone_bricks" data-i18n="opt.palBlackstone">黑石砖</option>
+            <option value="minecraft:prismarine_bricks" data-i18n="opt.palPrismarine">海晶石砖</option>
+            <option value="minecraft:blue_ice" data-i18n="opt.palBlueIce">蓝冰</option>
+            <option value="minecraft:smooth_sandstone" data-i18n="opt.palSandstone">平滑砂岩</option>
+            <option value="minecraft:red_nether_bricks" data-i18n="opt.palRedNether">红下界砖</option>
+            <option value="minecraft:purpur_block" data-i18n="opt.palPurpur">紫珀块</option>
+            <option value="minecraft:oxidized_cut_copper" data-i18n="opt.palCopper">氧化铜块</option>
           </select>
         </label>
         <label><span data-i18n="lbl.stagePalGlass">换玻璃</span>
           <select id="stagePalGlass" style="max-width:96px">
-            <option value="">默认玻璃</option>
-            <option value="minecraft:light_blue_stained_glass">淡蓝玻璃</option>
-            <option value="minecraft:cyan_stained_glass">青色玻璃</option>
-            <option value="minecraft:purple_stained_glass">紫色玻璃</option>
-            <option value="minecraft:pink_stained_glass">粉色玻璃</option>
-            <option value="minecraft:white_stained_glass">白色玻璃</option>
-            <option value="minecraft:yellow_stained_glass">金黄玻璃</option>
-            <option value="minecraft:black_stained_glass">黑色玻璃</option>
+            <option value="" data-i18n="opt.palDefGlass">默认玻璃</option>
+            <option value="minecraft:light_blue_stained_glass" data-i18n="opt.palGBlue">淡蓝玻璃</option>
+            <option value="minecraft:cyan_stained_glass" data-i18n="opt.palGCyan">青色玻璃</option>
+            <option value="minecraft:purple_stained_glass" data-i18n="opt.palGPurple">紫色玻璃</option>
+            <option value="minecraft:pink_stained_glass" data-i18n="opt.palGPink">粉色玻璃</option>
+            <option value="minecraft:white_stained_glass" data-i18n="opt.palGWhite">白色玻璃</option>
+            <option value="minecraft:yellow_stained_glass" data-i18n="opt.palGYellow">金黄玻璃</option>
+            <option value="minecraft:black_stained_glass" data-i18n="opt.palGBlack">黑色玻璃</option>
           </select>
         </label>
         <label><span data-i18n="lbl.stagePalLight">换灯具</span>
           <select id="stagePalLight" style="max-width:98px">
-            <option value="">默认灯具</option>
-            <option value="minecraft:sea_lantern">海晶灯</option>
-            <option value="minecraft:pearlescent_froglight">珠光蛙灯</option>
-            <option value="minecraft:ochre_froglight">赭黄蛙灯</option>
-            <option value="minecraft:verdant_froglight">青翠蛙灯</option>
-            <option value="minecraft:shroomlight">菌光体</option>
-            <option value="minecraft:lantern">灯笼</option>
-            <option value="minecraft:soul_lantern">灵魂灯笼</option>
-            <option value="minecraft:end_rod">末地烛</option>
+            <option value="" data-i18n="opt.palDefLight">默认灯具</option>
+            <option value="minecraft:sea_lantern" data-i18n="opt.palLSea">海晶灯</option>
+            <option value="minecraft:pearlescent_froglight" data-i18n="opt.palLPearl">珠光蛙灯</option>
+            <option value="minecraft:ochre_froglight" data-i18n="opt.palLOchre">赭黄蛙灯</option>
+            <option value="minecraft:verdant_froglight" data-i18n="opt.palLVerdant">青翠蛙灯</option>
+            <option value="minecraft:shroomlight" data-i18n="opt.palLShroom">菌光体</option>
+            <option value="minecraft:lantern" data-i18n="opt.palLLantern">灯笼</option>
+            <option value="minecraft:soul_lantern" data-i18n="opt.palLSoul">灵魂灯笼</option>
+            <option value="minecraft:end_rod" data-i18n="opt.palLEndRod">末地烛</option>
           </select>
         </label>
         <button id="stageExportBayBtn" type="button" class="ghost" data-i18n="btn.stageExportBay" data-i18n-title="tip.stageExportBay" title="仅导出当前主题的 1 跨标准可平铺建筑模块（.litematic），可在任意世界用 Litematica / WorldEdit //stack 无限复制拼接">📦 导出可复制单跨 .litematic</button>
@@ -1420,6 +1420,14 @@ const I18N = {
     'tip.stage': '内置 16 套不同主题的宏大模块化背景建筑（星空/科幻/和风/古典/深海/虚空/哥特/宫廷/冰雪/沙漠/地狱/天空/精灵林/蒸汽朋克/星环天文/末地圣城）。\n全部采用 MC 1.19.4–1.21.11 通用方块，严守电路 2 格隔离带与音符盒 y+1 零遮挡；支持单独导出可平铺复制的单跨建筑 .litematic！',
     'lbl.stageSpacing': '跨距', 'lbl.stageFloor': '步道/翼台', 'lbl.stageArches': '穹拱/巨塔', 'lbl.stageLights': '建筑灯饰', 'lbl.stageGates': '首尾凯旋门',
     'lbl.stagePalPrimary': '换主材', 'lbl.stagePalGlass': '换玻璃', 'lbl.stagePalLight': '换灯具',
+    'opt.palDefPrimary': '默认材质', 'opt.palDeepslate': '深板岩', 'opt.palQuartz': '平滑石英', 'opt.palBlackstone': '黑石砖',
+    'opt.palPrismarine': '海晶石砖', 'opt.palBlueIce': '蓝冰', 'opt.palSandstone': '平滑砂岩', 'opt.palRedNether': '红下界砖',
+    'opt.palPurpur': '紫珀块', 'opt.palCopper': '氧化铜块',
+    'opt.palDefGlass': '默认玻璃', 'opt.palGBlue': '淡蓝玻璃', 'opt.palGCyan': '青色玻璃', 'opt.palGPurple': '紫色玻璃',
+    'opt.palGPink': '粉色玻璃', 'opt.palGWhite': '白色玻璃', 'opt.palGYellow': '金黄玻璃', 'opt.palGBlack': '黑色玻璃',
+    'opt.palDefLight': '默认灯具', 'opt.palLSea': '海晶灯', 'opt.palLPearl': '珠光蛙灯', 'opt.palLOchre': '赭黄蛙灯',
+    'opt.palLVerdant': '青翠蛙灯', 'opt.palLShroom': '菌光体', 'opt.palLLantern': '灯笼', 'opt.palLSoul': '灵魂灯笼', 'opt.palLEndRod': '末地烛',
+    'optgrp.fontZh': '中文字体 · Chinese', 'optgrp.fontEn': '英文字体 · English', 'optgrp.fontCustom': '自定义字体 · Custom',
     'lbl.replayTitle': '🎬 ReplayMod 摄像机轨迹',
     'tip.replayBox': '与收音载具解耦：按 Litematica 粘贴原点 (X,Y,Z) 生成平滑摄像机 timelines.json，或直接选择已录制的 .mcpr 文件无损注入轨迹（不重压缩录像主体）。',
     'lbl.originX': '原点 X', 'lbl.startSec': '起始(s)', 'lbl.camPreset': '主视角', 'lbl.camInterp': '插值',
@@ -1577,6 +1585,14 @@ const I18N = {
     'tip.stage': '16 monumental, modular scenic architecture themes (100% MC 1.19.4–1.21.11 safe). Keeps a 2-block redstone buffer, never mutes note blocks (y+1), and exports tileable single-bay .litematic modules.',
     'lbl.stageSpacing': 'Bay Gap', 'lbl.stageFloor': 'Walkways', 'lbl.stageArches': 'Vaults/Towers', 'lbl.stageLights': 'Lanterns', 'lbl.stageGates': 'Triumphal Gates',
     'lbl.stagePalPrimary': 'Stone', 'lbl.stagePalGlass': 'Glass', 'lbl.stagePalLight': 'Light',
+    'opt.palDefPrimary': 'Default Stone', 'opt.palDeepslate': 'Deepslate', 'opt.palQuartz': 'Smooth Quartz', 'opt.palBlackstone': 'Blackstone',
+    'opt.palPrismarine': 'Prismarine', 'opt.palBlueIce': 'Blue Ice', 'opt.palSandstone': 'Sandstone', 'opt.palRedNether': 'Red Nether',
+    'opt.palPurpur': 'Purpur', 'opt.palCopper': 'Oxidized Copper',
+    'opt.palDefGlass': 'Default Glass', 'opt.palGBlue': 'Light Blue', 'opt.palGCyan': 'Cyan', 'opt.palGPurple': 'Purple',
+    'opt.palGPink': 'Pink', 'opt.palGWhite': 'White', 'opt.palGYellow': 'Gold', 'opt.palGBlack': 'Black',
+    'opt.palDefLight': 'Default Light', 'opt.palLSea': 'Sea Lantern', 'opt.palLPearl': 'Pearlescent Frog', 'opt.palLOchre': 'Ochre Frog',
+    'opt.palLVerdant': 'Verdant Frog', 'opt.palLShroom': 'Shroomlight', 'opt.palLLantern': 'Lantern', 'opt.palLSoul': 'Soul Lantern', 'opt.palLEndRod': 'End Rod',
+    'optgrp.fontZh': 'Chinese Fonts', 'optgrp.fontEn': 'English Fonts', 'optgrp.fontCustom': 'Custom Upload',
     'lbl.replayTitle': '🎬 ReplayMod Camera Path',
     'tip.replayBox': 'Decoupled from the audio-capture vehicle: generates smooth ReplayStudio timelines.json from your Litematica paste origin, or patches an existing .mcpr archive losslessly.',
     'lbl.originX': 'Origin X', 'lbl.startSec': 'Start(s)', 'lbl.camPreset': 'Primary', 'lbl.camInterp': 'Spline',
@@ -1698,6 +1714,10 @@ function applyLang(lang, persist = false) {
       document.querySelectorAll('[data-i18n-tip]').forEach((el) => {
         const v = t(el.getAttribute('data-i18n-tip'));
         if (v !== undefined) el.title = v;
+      });
+      document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+        const v = t(el.getAttribute('data-i18n-label'));
+        if (v !== undefined) el.label = v;
       });
       document.querySelectorAll('#stepnav button[data-step-idx]').forEach((b) => {
         const i = parseInt(b.getAttribute('data-step-idx'), 10);
@@ -3568,7 +3588,9 @@ const sfxNormParticleCmd = (cmd) => {
 };
 const sfxPresetLoad = () => {
   let raw;
-  try { raw = localStorage.getItem(SFX_PRESET_KEY); } catch (e) { return []; }
+  const ls = getSafeLocalStorage();
+  if (!ls) return [];
+  try { raw = ls.getItem(SFX_PRESET_KEY); } catch (e) { return []; }
   let arr;
   try { arr = raw ? JSON.parse(raw) : null; } catch (e) { return []; }
   if (!Array.isArray(arr)) return [];
@@ -3584,7 +3606,9 @@ const sfxPresetLoad = () => {
   return out;
 };
 const sfxPresetSave = (list) => {
-  try { localStorage.setItem(SFX_PRESET_KEY, JSON.stringify(list || [])); } catch (e) { /* 存储满/隐私模式：忽略，下次 load 回退 */ }
+  const ls = getSafeLocalStorage();
+  if (!ls) return;
+  try { ls.setItem(SFX_PRESET_KEY, JSON.stringify(list || [])); } catch (e) { /* 存储满/隐私模式：忽略，下次 load 回退 */ }
 };
 const sfxPresetByName = (name) => sfxPresetLoad().find(p => p.name === name) || null;
 // 内置触发型预设库（全部经 AnotherColorBlock 源码核对，速度表达式统一用 t 递增而非恒零的 age）
@@ -4679,6 +4703,68 @@ function parseMIDI(bytes, fileName = 'imported.mid') {
     customInstruments: [],
     sourceFileName: fileName,
   };
+}
+
+// ===== 02c 标准 OpenNBS v5 二进制编码器（让直接拖入的 .mid 可完整支持 .nbsproj 存档、MiauNoteBlock 精修与 .nbs 导出）=====
+function encodeNBS(song) {
+  const out = [];
+  const enc = new TextEncoder();
+  const u8 = (v) => out.push(v & 0xFF);
+  const i16 = (v) => { const n = v | 0; out.push(n & 0xFF, (n >> 8) & 0xFF); };
+  const i32 = (v) => { const n = v | 0; out.push(n & 0xFF, (n >> 8) & 0xFF, (n >> 16) & 0xFF, (n >> 24) & 0xFF); };
+  const str = (s) => { const b = enc.encode(String(s || '')); i32(b.length); for (let i = 0; i < b.length; i++) out.push(b[i]); };
+  const layers = Array.isArray(song.layers) ? song.layers : [];
+  const tickMap = new Map();
+  let maxTick = Math.max(0, Math.round(Number(song.songLength) || 0));
+  layers.forEach((l, li) => {
+    if (!l || !l.notes) return;
+    for (const [t, n] of l.notes) {
+      const ti = Math.max(0, Math.round(t));
+      if (ti > maxTick) maxTick = ti;
+      if (!tickMap.has(ti)) tickMap.set(ti, []);
+      tickMap.get(ti).push({ li, n });
+    }
+  });
+  i16(0); u8(5); u8(song.defaultInstruments || 16);
+  i16(Math.min(32767, maxTick));
+  i16(layers.length);
+  str(song.songName || ''); str(song.songAuthor || ''); str(song.originalAuthor || ''); str(song.description || '');
+  i16(Math.max(100, Math.min(32767, Math.round((song.tempo || 10) * 100))));
+  u8(song.autoSave ? 1 : 0); u8(song.autoSaveDuration || 10); u8(song.timeSignature || 4);
+  i32(song.minutesSpent || 0); i32(song.leftClicks || 0); i32(song.rightClicks || 0);
+  i32(song.blocksAdded || 0); i32(song.blocksRemoved || 0);
+  str(song.midiFileName || '');
+  u8(song.loop ? 1 : 0); u8(song.maxLoopCount || 0); i16(song.loopStartTick || 0);
+  let prevTick = -1;
+  for (const t of [...tickMap.keys()].sort((a, b) => a - b)) {
+    i16(t - prevTick);
+    prevTick = t;
+    const entries = tickMap.get(t).sort((a, b) => a.li - b.li);
+    let prevLayer = -1;
+    for (const { li, n } of entries) {
+      i16(li - prevLayer);
+      prevLayer = li;
+      u8(n.instrument | 0);
+      u8(n.key | 0);
+      u8(n.velocity != null ? n.velocity : 100);
+      u8(n.panning != null ? n.panning : 100);
+      i16(n.pitch | 0);
+    }
+    i16(0);
+  }
+  i16(0);
+  for (const l of layers) {
+    str(l.name || '');
+    u8(l.lock ? 1 : 0);
+    u8(l.volume != null ? l.volume : 100);
+    u8(l.stereo != null ? l.stereo : 100);
+  }
+  const customs = Array.isArray(song.customInstruments) ? song.customInstruments : [];
+  u8(customs.length);
+  for (const ci of customs) {
+    str(ci.name || ''); str(ci.soundFile || ''); u8(ci.pitch != null ? ci.pitch : 45); u8(ci.pressKey ? 1 : 0);
+  }
+  return new Uint8Array(out);
 }
 
 /* ===== 03 数据模型与层/组处理 ===== */
@@ -6676,19 +6762,27 @@ function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyri
       const tempo = (Number.isFinite(extraOpts.tempo) && extraOpts.tempo > 0) ? extraOpts.tempo : 10;
       const tickRate = Math.max(1, Math.min(9999, Math.round(tempo * 2 * 100) / 100));
       const title = (typeof extraOpts.title === 'string' && extraOpts.title.trim()) ? extraOpts.title.trim().slice(0, 64) : 'Redstone Music';
+      const dv = targetEntry(targetMc).dataVersion;
+      // MC 1.21.5+ (DataVersion >= 4325) 使用 click_event.command；MC 1.19.4–1.21.4 使用 clickEvent.value（严禁混写避免 codec 拒收）
+      const mkClickBtn = (label, color, cmd) => (dv >= 4325
+        ? { text: label, color, click_event: { action: 'run_command', command: cmd } }
+        : { text: label, color, clickEvent: { action: 'run_command', value: cmd } });
+      const tellParts = [
+        { text: '[NBS2schematic] ', color: 'gold', bold: true },
+        { text: listenerEnabled
+          ? `《${title}》已就绪！已自动设置 /tick rate ${tickRate}，按眼前石质按钮开始。`
+          : `《${title}》已就绪！已自动设置 /tick rate ${tickRate}。`, color: 'green' },
+        mkClickBtn(' [⚡重设速度]', 'aqua', `/tick rate ${tickRate}`),
+        mkClickBtn(' [🔍自检]', 'yellow', `/function ${SFX_NAMESPACE}:doctor`),
+      ];
+      if (listenerEnabled) tellParts.push(mkClickBtn(' [⏹停止]', 'red', `/function ${SFX_NAMESPACE}:listener_stop`));
       const welcomeLines = [
         `tick rate ${tickRate}`,
         'gamerule commandBlockOutput false',
         'gamerule doDaylightCycle false',
         'gamerule doWeatherCycle false',
         'gamerule doMobSpawning false',
-        `tellraw @a ${JSON.stringify([
-          { text: '[NBS2schematic] ', color: 'gold', bold: true },
-          { text: `《${title}》已就绪！已自动设置 /tick rate ${tickRate}。`, color: 'green' },
-          { text: ' [⚡重设速度]', color: 'aqua', click_event: { action: 'run_command', command: `/tick rate ${tickRate}` }, clickEvent: { action: 'run_command', value: `/tick rate ${tickRate}` } },
-          { text: ' [🔍自检]', color: 'yellow', click_event: { action: 'run_command', command: `/function ${SFX_NAMESPACE}:doctor` }, clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:doctor` } },
-          { text: ' [⏹停止]', color: 'red', click_event: { action: 'run_command', command: `/function ${SFX_NAMESPACE}:listener_stop` }, clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:listener_stop` } },
-        ])}`,
+        `tellraw @a ${JSON.stringify(tellParts)}`,
       ];
       files.push({ name: `data/${SFX_NAMESPACE}/${pf.dir}/welcome.mcfunction`, data: new TextEncoder().encode(welcomeLines.join('\n') + '\n') });
       const loadTag = JSON.stringify({ values: [`${SFX_NAMESPACE}:welcome`] }, null, 2) + '\n';
@@ -11312,7 +11406,8 @@ class Voxel3DView {
     // 低配电脑性能优化状态：视锥复用缓冲 + 自动硬件探测 + 动态帧率保护 + 悬停节流
     this.perfMode = 'auto'; // 'auto' | 'high' | 'eco'
     try {
-      const ui = JSON.parse(localStorage.getItem('nbs2schematic:ui') || '{}') || {};
+      const ls = getSafeLocalStorage();
+      const ui = JSON.parse((ls && ls.getItem('nbs2schematic:ui')) || '{}') || {};
       if (ui.v3dPerf === 'high' || ui.v3dPerf === 'eco' || ui.v3dPerf === 'auto') this.perfMode = ui.v3dPerf;
     } catch (e) {}
     this.isLowEndHw = false;
@@ -11358,9 +11453,12 @@ class Voxel3DView {
     this._slowFrames = 0;
     if (persist) {
       try {
-        const ui = JSON.parse(localStorage.getItem('nbs2schematic:ui') || '{}') || {};
-        ui.v3dPerf = this.perfMode;
-        localStorage.setItem('nbs2schematic:ui', JSON.stringify(ui));
+        const ls = getSafeLocalStorage();
+        if (ls) {
+          const ui = JSON.parse(ls.getItem('nbs2schematic:ui') || '{}') || {};
+          ui.v3dPerf = this.perfMode;
+          ls.setItem('nbs2schematic:ui', JSON.stringify(ui));
+        }
       } catch (e) {}
     }
     if (this.data) {
@@ -12467,7 +12565,7 @@ window.__NBS2SCHEMATIC = {
   get topPreview() { return topPreview; },
   get frontPreview() { return frontPreview; },
   get sidePreview() { return sidePreview; },
-  parseNBS, parseMIDI, gmProgramToMcInst, computeDelays, noteFromKey, baseBlockFor, instrumentNameFor,
+  parseNBS, encodeNBS, parseMIDI, gmProgramToMcInst, computeDelays, noteFromKey, baseBlockFor, instrumentNameFor,
   V6_TRUMPET_BLOCKS, V6_TRUMPET_NAMES, V6_TRUMPET_NAMES_CN, V6_TRUMPET_NAMES_EN, VOXEL_CAT_STAGE,
   buildLayout, buildPalette, buildLitematic,
   buildStatePayload, validateStatePayload, readZip, exportProject, importProject,
@@ -13968,7 +14066,9 @@ function validateStyleTemplate(raw) {
 
 function styleTemplatesLoad() {
   let raw;
-  try { raw = localStorage.getItem(STYLE_TEMPLATE_KEY); } catch (e) { return []; }
+  const ls = getSafeLocalStorage();
+  if (!ls) return [];
+  try { raw = ls.getItem(STYLE_TEMPLATE_KEY); } catch (e) { return []; }
   if (!raw) return [];
   try {
     const arr = JSON.parse(raw);
@@ -13982,7 +14082,9 @@ function styleTemplatesLoad() {
   } catch (e) { return []; }
 }
 function styleTemplatesSave(list) {
-  try { localStorage.setItem(STYLE_TEMPLATE_KEY, JSON.stringify(list || [])); } catch (e) {}
+  const ls = getSafeLocalStorage();
+  if (!ls) return;
+  try { ls.setItem(STYLE_TEMPLATE_KEY, JSON.stringify(list || [])); } catch (e) {}
 }
 function getAllStyleTemplates() {
   const custom = styleTemplatesLoad();
@@ -14965,10 +15067,11 @@ function loadFile(file) {
       if (isProject) { importProject(bytes); return; }
       const song = isMidi ? parseMIDI(bytes, file.name) : parseNBS(bytes);
       song.sourceFileName = file.name;
-      onSongLoaded(song, isMidi ? null : bytes);
+      const nbsBytes = isMidi ? encodeNBS(song) : bytes;
+      onSongLoaded(song, nbsBytes);
       if (isMidi) showToast(getLang() === 'en'
-        ? `🎹 Imported MIDI "${song.songName}" (${song.layers.length} layers · ${song.tempo} t/s)`
-        : `🎹 已直接解析 MIDI「${song.songName}」（自动映射 ${song.layers.length} 条音轨 · ${song.tempo} t/s）`);
+        ? `🎹 Imported MIDI "${song.songName}" (${song.layers.length} layers · ${song.tempo} t/s — ready for .nbsproj & MiauNoteBlock)`
+        : `🎹 已直接解析 MIDI「${song.songName}」（${song.layers.length} 轨 · ${song.tempo} t/s，已同步生成 NBS 数据支持存档与 MiauNoteBlock）`);
     } catch (err) {
       showError(err.message || String(err), err);
     }
@@ -15193,14 +15296,17 @@ const SIDEBAR_UI_KEY = 'nbs2schematic:ui';
 function setSidebarState(collapsed) {
   $('content').classList.toggle('sidebar-collapsed', collapsed);
   try {
-    const ui = JSON.parse(localStorage.getItem(SIDEBAR_UI_KEY) || '{}');
+    const ls = getSafeLocalStorage();
+    if (!ls) return;
+    const ui = JSON.parse(ls.getItem(SIDEBAR_UI_KEY) || '{}');
     ui.sidebarCollapsed = collapsed;
-    localStorage.setItem(SIDEBAR_UI_KEY, JSON.stringify(ui));
+    ls.setItem(SIDEBAR_UI_KEY, JSON.stringify(ui));
   } catch { /* 存储不可用时仅本次会话生效 */ }
 }
 (function initSidebar() {
   try {
-    const ui = JSON.parse(localStorage.getItem(SIDEBAR_UI_KEY) || '{}');
+    const ls = getSafeLocalStorage();
+    const ui = JSON.parse((ls && ls.getItem(SIDEBAR_UI_KEY)) || '{}');
     if (ui.sidebarCollapsed) $('content').classList.add('sidebar-collapsed');
   } catch { /* 忽略损坏载荷 */ }
   $('sidebarToggle').addEventListener('click', () => setSidebarState(true));   // 侧栏顶栏 ◀ = 收起
@@ -15413,7 +15519,13 @@ if ($('replayPreset')) $('replayPreset').addEventListener('change', () => {
   if (typeof document !== 'undefined' && document.querySelectorAll) {
     document.querySelectorAll('.replay-preset-ck').forEach((ck) => { if (ck.value === v) ck.checked = true; });
   }
+  scheduleStateSave();
 });
+if ($('replayInterp')) $('replayInterp').addEventListener('change', scheduleStateSave);
+if ($('replaySplitMcpr')) $('replaySplitMcpr').addEventListener('change', scheduleStateSave);
+if (typeof document !== 'undefined' && document.querySelectorAll) {
+  document.querySelectorAll('.replay-preset-ck').forEach((ck) => ck.addEventListener('change', scheduleStateSave));
+}
 if ($('replaySelectAllBtn')) $('replaySelectAllBtn').addEventListener('click', () => {
   if (typeof document === 'undefined' || !document.querySelectorAll) return;
   const cks = [...document.querySelectorAll('.replay-preset-ck')];
@@ -15421,6 +15533,7 @@ if ($('replaySelectAllBtn')) $('replaySelectAllBtn').addEventListener('click', (
   const primary = ($('replayPreset') && $('replayPreset').value) || 'cinematic';
   cks.forEach((c) => { c.checked = allOn ? (c.value === primary) : true; });
   $('replaySelectAllBtn').textContent = allOn ? t('btn.replayAll') : (getLang() === 'en' ? 'Primary Only' : '仅留主视角');
+  scheduleStateSave();
 });
 // V4 一键萤火虫 & 差异化背景模板 & 整套演出风格模板（保存 / 导出 / 导入 / 套用）
 if ($('addFireflyLaneBtn')) $('addFireflyLaneBtn').addEventListener('click', addFireflyBackgroundLane);
@@ -15541,6 +15654,7 @@ if ($('soundPackPresetSel')) $('soundPackPresetSel').addEventListener('change', 
   const id = e.target && e.target.value;
   try {
     const r = await audioPreview.activateSoundPackPreset(id);
+    scheduleStateSave();
     if (id && id !== 'synth') {
       showToast(getLang() === 'en'
         ? `🎵 Loaded sound pack (${r.totalBuiltin || r.builtinCount}/16 instruments)`
@@ -15642,7 +15756,8 @@ $('v3dResetBtn').addEventListener('click', () => {
 $('v3dShotBtn').addEventListener('click', () => voxel3d && voxel3d.exportPng());
 if ($('v3dPerfSel')) {
   try {
-    const ui = JSON.parse(localStorage.getItem('nbs2schematic:ui') || '{}') || {};
+    const ls = getSafeLocalStorage();
+    const ui = JSON.parse((ls && ls.getItem('nbs2schematic:ui')) || '{}') || {};
     if (ui.v3dPerf) $('v3dPerfSel').value = ui.v3dPerf;
   } catch (e) {}
   $('v3dPerfSel').addEventListener('change', (e) => {
@@ -16179,8 +16294,8 @@ try {
 (function initUiEnhance() {
   try {
     const UI_KEY = 'nbs2schematic:ui';
-    const readUi = () => { try { return JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (e) { return {}; } };
-    const patchUi = (fn) => { try { const ui = readUi(); fn(ui); localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 存储不可用：仅本次会话生效 */ } };
+    const readUi = () => { try { const ls = getSafeLocalStorage(); return JSON.parse((ls && ls.getItem(UI_KEY)) || '{}') || {}; } catch (e) { return {}; } };
+    const patchUi = (fn) => { try { const ls = getSafeLocalStorage(); if (!ls) return; const ui = readUi(); fn(ui); ls.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 存储不可用：仅本次会话生效 */ } };
 
     // ---- 主题 ----
     function applyTheme(name, persist) {
