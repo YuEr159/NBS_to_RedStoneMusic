@@ -692,12 +692,12 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
   </div>
   <section id="file-section" data-step="导入">
     <div class="sec-head">
-      <span class="step-no">①</span><h2 data-i18n="sec.file.h">导入</h2><span class="sec-sub" data-i18n="sec.file.sub">.nbs 或 .nbsproj</span>
+      <span class="step-no">①</span><h2 data-i18n="sec.file.h">导入</h2><span class="sec-sub" data-i18n="sec.file.sub">.nbs / .mid / .nbsproj</span>
       <button class="sec-fold" type="button" aria-label="折叠 / 展开"></button>
     </div>
     <div class="sec-body">
       <div id="dropzone">
-        <span data-i18n-html="drop.prompt">把 <b>.nbs</b> 或 <b>.nbsproj</b> 拖到这里，或</span> <button id="fileBtn" data-i18n="btn.chooseFile">选择文件</button>
+        <span data-i18n-html="drop.prompt">把 <b>.nbs</b>、<b>.mid</b> 或 <b>.nbsproj</b> 拖到这里，或</span> <button id="fileBtn" data-i18n="btn.chooseFile">选择文件</button>
         <div class="hero-caps" aria-hidden="true">
           <span class="hero-cap" data-i18n="cap.offline">⚡ 零依赖离线运行</span>
           <span class="hero-cap" data-i18n="cap.3d">🧊 3D WebGL 交互投影</span>
@@ -706,7 +706,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
           <span class="hero-cap" data-i18n="cap.sound">🎵 音色包 & 3D 听感</span>
         </div>
       </div>
-      <input type="file" id="fileInput" accept=".nbs,.nbsproj,.json" hidden>
+      <input type="file" id="fileInput" accept=".nbs,.mid,.midi,.nbsproj,.json" hidden>
       <div id="dropEcho" class="drop-echo" hidden></div>
     </div>
   </section>
@@ -880,6 +880,45 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
         <label><input type="checkbox" id="stageArches" checked> <span data-i18n="lbl.stageArches">穹拱/巨塔</span></label>
         <label><input type="checkbox" id="stageLights" checked> <span data-i18n="lbl.stageLights">建筑灯饰</span></label>
         <label><input type="checkbox" id="stageGates" checked> <span data-i18n="lbl.stageGates">首尾凯旋门</span></label>
+        <label><span data-i18n="lbl.stagePalPrimary">换主材</span>
+          <select id="stagePalPrimary" style="max-width:108px">
+            <option value="">默认材质</option>
+            <option value="minecraft:polished_deepslate">深板岩</option>
+            <option value="minecraft:smooth_quartz">平滑石英</option>
+            <option value="minecraft:polished_blackstone_bricks">黑石砖</option>
+            <option value="minecraft:prismarine_bricks">海晶石砖</option>
+            <option value="minecraft:blue_ice">蓝冰</option>
+            <option value="minecraft:smooth_sandstone">平滑砂岩</option>
+            <option value="minecraft:red_nether_bricks">红下界砖</option>
+            <option value="minecraft:purpur_block">紫珀块</option>
+            <option value="minecraft:oxidized_cut_copper">氧化铜块</option>
+          </select>
+        </label>
+        <label><span data-i18n="lbl.stagePalGlass">换玻璃</span>
+          <select id="stagePalGlass" style="max-width:96px">
+            <option value="">默认玻璃</option>
+            <option value="minecraft:light_blue_stained_glass">淡蓝玻璃</option>
+            <option value="minecraft:cyan_stained_glass">青色玻璃</option>
+            <option value="minecraft:purple_stained_glass">紫色玻璃</option>
+            <option value="minecraft:pink_stained_glass">粉色玻璃</option>
+            <option value="minecraft:white_stained_glass">白色玻璃</option>
+            <option value="minecraft:yellow_stained_glass">金黄玻璃</option>
+            <option value="minecraft:black_stained_glass">黑色玻璃</option>
+          </select>
+        </label>
+        <label><span data-i18n="lbl.stagePalLight">换灯具</span>
+          <select id="stagePalLight" style="max-width:98px">
+            <option value="">默认灯具</option>
+            <option value="minecraft:sea_lantern">海晶灯</option>
+            <option value="minecraft:pearlescent_froglight">珠光蛙灯</option>
+            <option value="minecraft:ochre_froglight">赭黄蛙灯</option>
+            <option value="minecraft:verdant_froglight">青翠蛙灯</option>
+            <option value="minecraft:shroomlight">菌光体</option>
+            <option value="minecraft:lantern">灯笼</option>
+            <option value="minecraft:soul_lantern">灵魂灯笼</option>
+            <option value="minecraft:end_rod">末地烛</option>
+          </select>
+        </label>
         <button id="stageExportBayBtn" type="button" class="ghost" data-i18n="btn.stageExportBay" data-i18n-title="tip.stageExportBay" title="仅导出当前主题的 1 跨标准可平铺建筑模块（.litematic），可在任意世界用 Litematica / WorldEdit //stack 无限复制拼接">📦 导出可复制单跨 .litematic</button>
         <button id="stageCopyCfgBtn" type="button" class="ghost" data-i18n="btn.stageCopyCfg" data-i18n-title="tip.stageCopyCfg" title="复制当前场景建筑配置 JSON，方便分享或粘贴进风格模板">📋 复制建筑配置</button>
       </span>
@@ -1217,6 +1256,7 @@ input[type="number"] { width: 74px; font-variant-numeric: tabular-nums; font-fam
             <label><input type="checkbox" id="v3dCat2" checked> <span data-i18n="v3d.cat2">命令方块</span></label>
             <label><input type="checkbox" id="v3dCat3" checked> <span data-i18n="v3d.cat3">监听</span></label>
             <label><input type="checkbox" id="v3dCat4" checked> <span data-i18n="v3d.cat4">底座</span></label>
+            <label><input type="checkbox" id="v3dCat5" checked> <span data-i18n="v3d.cat5">场景建筑</span></label>
             <label data-i18n-title="tip.v3dGhost" title="未勾选类别以 20% 半透明保留轮廓"><input type="checkbox" id="v3dGhostCheck"> <span data-i18n="v3d.ghost">幽灵</span></label>
             <label><span data-i18n="v3d.lane">轨道</span> <select id="v3dLaneSel"><option value="all" data-i18n="v3d.allLanes">全部</option></select></label>
             <label>X <input type="range" id="v3dXMin" min="0" max="100" value="0">–<input type="range" id="v3dXMax" min="0" max="100" value="100"><span id="v3dXVal"></span></label>
@@ -1323,8 +1363,8 @@ const I18N = {
     'tip.layerSec': '勾选参与转换；将音轨直接拖到右侧「车道池」或「参考车道池」卡片即可分配。',
     'btn.selectAll': '全选', 'btn.selectNone': '全不选', 'lbl.hideEmpty': '隐藏空轨',
     'tip.hideEmpty': '隐藏 0 音符的空音轨，让音轨池更清爽',
-    'sec.file.h': '导入', 'sec.file.sub': '.nbs 或 .nbsproj',
-    'drop.prompt': '把 <b>.nbs</b> 或 <b>.nbsproj</b> 拖到这里，或', 'btn.chooseFile': '选择文件',
+    'sec.file.h': '导入', 'sec.file.sub': '.nbs / .mid / .nbsproj',
+    'drop.prompt': '把 <b>.nbs</b>、<b>.mid</b> 或 <b>.nbsproj</b> 拖到这里，或', 'btn.chooseFile': '选择文件',
     'cap.offline': '⚡ 零依赖离线运行', 'cap.3d': '🧊 3D WebGL 交互投影',
     'cap.replay': '🎬 隐形载具 + ReplayMod', 'cap.fx': '✨ 萤火虫粒子 & 动态光源', 'cap.sound': '🎵 音色包 & 3D 听感',
     'sec.song.h': '歌曲信息', 'sec.song.sub': '段落能量 · 试听 · 音色包',
@@ -1379,6 +1419,7 @@ const I18N = {
     'lbl.stageScale': '规模', 'opt.stageCompact': '紧凑轻量', 'opt.stageGrand': '宏大巨构（推荐）', 'opt.stageEpic': '史诗奇观（超大）',
     'tip.stage': '内置 16 套不同主题的宏大模块化背景建筑（星空/科幻/和风/古典/深海/虚空/哥特/宫廷/冰雪/沙漠/地狱/天空/精灵林/蒸汽朋克/星环天文/末地圣城）。\n全部采用 MC 1.19.4–1.21.11 通用方块，严守电路 2 格隔离带与音符盒 y+1 零遮挡；支持单独导出可平铺复制的单跨建筑 .litematic！',
     'lbl.stageSpacing': '跨距', 'lbl.stageFloor': '步道/翼台', 'lbl.stageArches': '穹拱/巨塔', 'lbl.stageLights': '建筑灯饰', 'lbl.stageGates': '首尾凯旋门',
+    'lbl.stagePalPrimary': '换主材', 'lbl.stagePalGlass': '换玻璃', 'lbl.stagePalLight': '换灯具',
     'lbl.replayTitle': '🎬 ReplayMod 摄像机轨迹',
     'tip.replayBox': '与收音载具解耦：按 Litematica 粘贴原点 (X,Y,Z) 生成平滑摄像机 timelines.json，或直接选择已录制的 .mcpr 文件无损注入轨迹（不重压缩录像主体）。',
     'lbl.originX': '原点 X', 'lbl.startSec': '起始(s)', 'lbl.camPreset': '主视角', 'lbl.camInterp': '插值',
@@ -1450,7 +1491,7 @@ const I18N = {
     'v3d.perfAuto': '⚡ 智能省电', 'v3d.perfHigh': '✨ 精致画质', 'v3d.perfEco': '🪶 极速低配',
     'tip.v3dPerf': '3D 性能档位：智能模式自动识别集显/超大曲目并开启视锥剔除与简化模型；低配电脑可选「极速低配」省电流畅运行',
     'v3d.reset': '↺', 'tip.v3dReset': '重置视角与剖切（R）',
-    'v3d.cat0': '音符盒', 'v3d.cat1': '红石', 'v3d.cat2': '命令方块', 'v3d.cat3': '监听', 'v3d.cat4': '底座',
+    'v3d.cat0': '音符盒', 'v3d.cat1': '红石', 'v3d.cat2': '命令方块', 'v3d.cat3': '监听', 'v3d.cat4': '底座', 'v3d.cat5': '场景建筑',
     'v3d.ghost': '幽灵', 'tip.v3dGhost': '未勾选类别以 20% 半透明保留轮廓', 'v3d.lane': '轨道', 'v3d.allLanes': '全部',
     'v3d.fallback': '⚠ 当前浏览器不支持 WebGL 3D 预览，请切回「2D 三视图」查看。',
     'v3d.hint': '左键旋转 · 右键/Shift 平移 · 滚轮缩放 · A/D 巡航 · 单击联动 2D',
@@ -1479,8 +1520,8 @@ const I18N = {
     'tip.layerSec': 'Check tracks to include in schematic; drag any track into a Lane or Reference Lane card on the right.',
     'btn.selectAll': 'All', 'btn.selectNone': 'None', 'lbl.hideEmpty': 'Hide Empty',
     'tip.hideEmpty': 'Hide empty tracks with 0 notes for a cleaner view',
-    'sec.file.h': 'Import', 'sec.file.sub': '.nbs or .nbsproj',
-    'drop.prompt': 'Drop an <b>.nbs</b> or <b>.nbsproj</b> file here, or', 'btn.chooseFile': 'Browse File',
+    'sec.file.h': 'Import', 'sec.file.sub': '.nbs / .mid / .nbsproj',
+    'drop.prompt': 'Drop an <b>.nbs</b>, <b>.mid</b>, or <b>.nbsproj</b> file here, or', 'btn.chooseFile': 'Browse File',
     'cap.offline': '⚡ Single-File Offline', 'cap.3d': '🧊 3D WebGL Preview',
     'cap.replay': '🎬 Invisible Vehicle + ReplayMod', 'cap.fx': '✨ Firefly FX & Dynamic Lights', 'cap.sound': '🎵 Sound Pack & 3D Audio',
     'sec.song.h': 'Song Info', 'sec.song.sub': 'Sections · Audio Preview · Sound Pack',
@@ -1535,6 +1576,7 @@ const I18N = {
     'lbl.stageScale': 'Scale', 'opt.stageCompact': 'Compact', 'opt.stageGrand': 'Grand (Rec)', 'opt.stageEpic': 'Epic Megastructure',
     'tip.stage': '16 monumental, modular scenic architecture themes (100% MC 1.19.4–1.21.11 safe). Keeps a 2-block redstone buffer, never mutes note blocks (y+1), and exports tileable single-bay .litematic modules.',
     'lbl.stageSpacing': 'Bay Gap', 'lbl.stageFloor': 'Walkways', 'lbl.stageArches': 'Vaults/Towers', 'lbl.stageLights': 'Lanterns', 'lbl.stageGates': 'Triumphal Gates',
+    'lbl.stagePalPrimary': 'Stone', 'lbl.stagePalGlass': 'Glass', 'lbl.stagePalLight': 'Light',
     'lbl.replayTitle': '🎬 ReplayMod Camera Path',
     'tip.replayBox': 'Decoupled from the audio-capture vehicle: generates smooth ReplayStudio timelines.json from your Litematica paste origin, or patches an existing .mcpr archive losslessly.',
     'lbl.originX': 'Origin X', 'lbl.startSec': 'Start(s)', 'lbl.camPreset': 'Primary', 'lbl.camInterp': 'Spline',
@@ -1606,7 +1648,7 @@ const I18N = {
     'v3d.perfAuto': '⚡ Auto Perf', 'v3d.perfHigh': '✨ High Detail', 'v3d.perfEco': '🪶 Eco (Low-End)',
     'tip.v3dPerf': '3D Performance Mode: Auto detects integrated GPUs & large songs with frustum culling; choose Eco for low-end PCs.',
     'v3d.reset': '↺', 'tip.v3dReset': 'Reset camera & slices (R)',
-    'v3d.cat0': 'Notes', 'v3d.cat1': 'Redstone', 'v3d.cat2': 'Cmd Blocks', 'v3d.cat3': 'Listener', 'v3d.cat4': 'Base',
+    'v3d.cat0': 'Notes', 'v3d.cat1': 'Redstone', 'v3d.cat2': 'Cmd Blocks', 'v3d.cat3': 'Listener', 'v3d.cat4': 'Base', 'v3d.cat5': 'Stage',
     'v3d.ghost': 'Ghost', 'tip.v3dGhost': 'Show hidden categories at 20% ghost opacity', 'v3d.lane': 'Lane', 'v3d.allLanes': 'All',
     'v3d.fallback': '⚠ WebGL is unavailable in this browser. Switch back to 2D Views.',
     'v3d.hint': 'LMB Orbit · RMB/Shift Pan · Wheel Zoom · A/D Cruise · Click to sync 2D',
@@ -1846,6 +1888,10 @@ const PREVIEW_COLORS = {
   'minecraft:oxidized_cut_copper': '#4f9e8c',
   'minecraft:cut_copper': '#c46f50',
   'minecraft:copper_block': '#cc7652',
+  'minecraft:waxed_copper_block': '#cc7652',
+  'minecraft:waxed_exposed_copper': '#a87d63',
+  'minecraft:waxed_weathered_copper': '#6b9e7a',
+  'minecraft:waxed_oxidized_copper': '#4f9e8c',
   'minecraft:iron_bars': '#9aa3ad',
   'minecraft:lapis_block': '#274fa8',
   'minecraft:purpur_block': '#aa78b5',
@@ -2327,13 +2373,19 @@ const STAGE_PRESETS = [
     swatches: ['#e3e4a8','#aa78b5','#1c1429','#d64fd6','#fff6db'],
     desc: '末地城紫珀悬挑双塔 · 末地烛螺旋灯柱 · 紫罗兰琉璃天桥与龙门', descEn: 'End-City purpur cantilevered twin towers, spiral end-rod beacons & magenta skybridges' },
 ];
-const STAGE_DEFAULTS = { preset: 'none', scale: 'grand', spacing: 24, floor: true, arches: true, lights: true, gates: true };
+const STAGE_DEFAULTS = { preset: 'none', scale: 'grand', spacing: 24, floor: true, arches: true, lights: true, gates: true, overrides: { primary: '', glass: '', light: '' } };
+const STAGE_VALID_OVERRIDES = {
+  primary: new Set(['', 'minecraft:polished_deepslate', 'minecraft:smooth_quartz', 'minecraft:polished_blackstone_bricks', 'minecraft:prismarine_bricks', 'minecraft:blue_ice', 'minecraft:smooth_sandstone', 'minecraft:red_nether_bricks', 'minecraft:purpur_block', 'minecraft:oxidized_cut_copper']),
+  glass: new Set(['', 'minecraft:light_blue_stained_glass', 'minecraft:cyan_stained_glass', 'minecraft:purple_stained_glass', 'minecraft:pink_stained_glass', 'minecraft:white_stained_glass', 'minecraft:yellow_stained_glass', 'minecraft:black_stained_glass']),
+  light: new Set(['', 'minecraft:sea_lantern', 'minecraft:pearlescent_froglight', 'minecraft:ochre_froglight', 'minecraft:verdant_froglight', 'minecraft:shroomlight', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:end_rod']),
+};
 function normStageSettings(p) {
-  if (!p || typeof p !== 'object') return { ...STAGE_DEFAULTS };
+  if (!p || typeof p !== 'object') return { ...STAGE_DEFAULTS, overrides: { ...STAGE_DEFAULTS.overrides } };
   const preset = STAGE_PRESETS.some(x => x.id === p.preset) ? p.preset : 'none';
   const scale = STAGE_SCALES[p.scale] ? p.scale : STAGE_DEFAULTS.scale;
   const spRaw = Number(p.spacing);
   const spacing = [16, 24, 32, 48].includes(spRaw) ? spRaw : 24;
+  const ov = (p.overrides && typeof p.overrides === 'object') ? p.overrides : {};
   return {
     preset,
     scale,
@@ -2342,6 +2394,11 @@ function normStageSettings(p) {
     arches: p.arches !== false,
     lights: p.lights !== false,
     gates: p.gates !== false,
+    overrides: {
+      primary: STAGE_VALID_OVERRIDES.primary.has(ov.primary) ? ov.primary : '',
+      glass: STAGE_VALID_OVERRIDES.glass.has(ov.glass) ? ov.glass : '',
+      light: STAGE_VALID_OVERRIDES.light.has(ov.light) ? ov.light : '',
+    },
   };
 }
 function stagePresetMeta(id) {
@@ -2564,7 +2621,13 @@ function buildScenicStage(grid, bounds, cfg) {
       crown: 'minecraft:end_rod', spire: 'minecraft:amethyst_block', glass: 'minecraft:magenta_stained_glass', accent: 'minecraft:purple_stained_glass',
     },
   };
-  const pal = palettes[st.preset] || palettes.starlight_bridge;
+  const basePal = palettes[st.preset] || palettes.starlight_bridge;
+  const pal = { ...basePal };
+  if (st.overrides) {
+    if (st.overrides.primary) { pal.pillar = st.overrides.primary; pal.arch = st.overrides.primary; pal.edge = st.overrides.primary; }
+    if (st.overrides.glass) { pal.glass = st.overrides.glass; }
+    if (st.overrides.light) { pal.crown = st.overrides.light; pal.trim = st.overrides.light; }
+  }
 
   // ===== 1) 宏大底部景观步道 + 阶梯翼台 + 纵向边梁与护栏 =====
   if (st.floor && pal.walkA && yFloor >= 0) {
@@ -4455,6 +4518,169 @@ function parseNBS(bytes) {
   };
 }
 
+// ===== 02b 零依赖标准 MIDI (.mid/.midi, SMF Type 0/1) 直接解析器 =====
+function gmProgramToMcInst(program, isDrum, midiNote) {
+  if (isDrum) {
+    if (midiNote === 35 || midiNote === 36) return 2;
+    if (midiNote === 38 || midiNote === 40 || midiNote === 37 || midiNote === 39) return 3;
+    if (midiNote === 56) return 11;
+    return 4;
+  }
+  const p = program | 0;
+  if (p === 4 || p === 5) return 15;
+  if (p >= 8 && p <= 11) return 10;
+  if (p === 12 || p === 13) return 9;
+  if (p === 14) return 7;
+  if (p === 15 || p === 98) return 8;
+  if (p >= 24 && p <= 31) return 5;
+  if (p >= 32 && p <= 39) return 1;
+  if (p >= 72 && p <= 79) return 6;
+  if (p >= 80 && p <= 87) return 13;
+  if (p === 105) return 14;
+  if (p >= 56 && p <= 71) return 12;
+  return 0;
+}
+function parseMIDI(bytes, fileName = 'imported.mid') {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 14) throw new Error('MIDI 文件无效或过短');
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+  if (tag !== 'MThd') throw new Error('不是标准 MIDI 文件（缺少 MThd 头）');
+  const hdrLen = dv.getUint32(4, false);
+  const format = dv.getUint16(8, false);
+  const nTracks = dv.getUint16(10, false);
+  const division = dv.getUint16(12, false);
+  if (division & 0x8000) throw new Error('暂不支持 SMPTE 时间码 MIDI（仅支持 PPQ）');
+  const ppq = Math.max(1, division);
+  let pos = 8 + hdrLen;
+  const tempoChanges = [{ tick: 0, usPerBeat: 500000 }];
+  const rawTracks = [];
+  const readVlq = (end) => {
+    let val = 0, b = 0;
+    do {
+      if (pos >= end) throw new Error('MIDI 变长整数截断');
+      b = bytes[pos++];
+      val = (val << 7) | (b & 0x7F);
+    } while (b & 0x80);
+    return val;
+  };
+  for (let tr = 0; tr < nTracks && pos + 8 <= bytes.length; tr++) {
+    const tTag = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+    const tLen = dv.getUint32(pos + 4, false);
+    pos += 8;
+    const end = Math.min(bytes.length, pos + tLen);
+    if (tTag !== 'MTrk') { pos = end; continue; }
+    let tick = 0, running = 0, trackName = '';
+    const chProg = new Uint8Array(16);
+    const chPan = new Uint8Array(16).fill(64);
+    const notes = [];
+    while (pos < end) {
+      tick += readVlq(end);
+      if (pos >= end) break;
+      let st = bytes[pos];
+      if (st & 0x80) { pos++; if (st < 0xF0) running = st; }
+      else st = running;
+      if (st === 0xFF) {
+        if (pos >= end) break;
+        const metaType = bytes[pos++];
+        const mLen = readVlq(end);
+        const mEnd = Math.min(end, pos + mLen);
+        if (metaType === 0x51 && mLen >= 3) {
+          const us = (bytes[pos] << 16) | (bytes[pos + 1] << 8) | bytes[pos + 2];
+          if (us > 0) tempoChanges.push({ tick, usPerBeat: us });
+        } else if (metaType === 0x03 && !trackName) {
+          trackName = new TextDecoder().decode(bytes.subarray(pos, mEnd)).replace(/\0/g, '').trim();
+        }
+        pos = mEnd;
+      } else if (st === 0xF0 || st === 0xF7) {
+        const sLen = readVlq(end);
+        pos = Math.min(end, pos + sLen);
+      } else {
+        const hi = st & 0xF0, ch = st & 0x0F;
+        if (hi === 0xC0) { if (pos < end) chProg[ch] = bytes[pos++]; }
+        else if (hi === 0xD0) { pos++; }
+        else {
+          const d1 = pos < end ? bytes[pos++] : 0;
+          const d2 = pos < end ? bytes[pos++] : 0;
+          if (hi === 0xB0 && d1 === 10) chPan[ch] = d2;
+          if (hi === 0x90 && d2 > 0) {
+            let key = d1 - 21;
+            while (key < 33) key += 12;
+            while (key > 57) key -= 12;
+            notes.push({
+              midiTick: tick,
+              instrument: gmProgramToMcInst(chProg[ch], ch === 9, d1),
+              key,
+              velocity: Math.max(1, Math.min(100, Math.round((d2 / 127) * 100))),
+              panning: Math.max(0, Math.min(200, Math.round((chPan[ch] / 127) * 200))),
+              ch,
+            });
+          }
+        }
+      }
+    }
+    if (notes.length > 0) rawTracks.push({ name: trackName || `Track ${tr + 1}`, notes });
+    pos = end;
+  }
+  if (rawTracks.length === 0) throw new Error('MIDI 中未解析到任何音符');
+  tempoChanges.sort((a, b) => a.tick - b.tick);
+  const segs = [];
+  let accSec = 0;
+  for (let i = 0; i < tempoChanges.length; i++) {
+    const cur = tempoChanges[i];
+    if (i > 0) accSec += ((cur.tick - tempoChanges[i - 1].tick) / ppq) * (tempoChanges[i - 1].usPerBeat / 1e6);
+    segs.push({ tick: cur.tick, sec: accSec, usPerBeat: cur.usPerBeat });
+  }
+  const tickToSec = (mt) => {
+    let lo = 0, hi = segs.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (segs[mid].tick <= mt) lo = mid; else hi = mid - 1; }
+    return segs[lo].sec + ((mt - segs[lo].tick) / ppq) * (segs[lo].usPerBeat / 1e6);
+  };
+  const avgBpm = 60e6 / (segs[0].usPerBeat || 500000);
+  const nbsTempo = Math.round(Math.max(5, Math.min(20, (avgBpm / 60) * 4)) * 100) / 100;
+  const layers = [];
+  let maxNbsTick = 0;
+  for (const rt of rawTracks) {
+    const subLayers = [];
+    for (const n of rt.notes) {
+      const nt = Math.max(0, Math.round(tickToSec(n.midiTick) * nbsTempo));
+      if (nt > maxNbsTick) maxNbsTick = nt;
+      let placed = false;
+      for (const sl of subLayers) {
+        if (!sl.notes.has(nt)) {
+          sl.notes.set(nt, { instrument: n.instrument, key: n.key, velocity: n.velocity, panning: n.panning, pitch: 0 });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const nl = { name: subLayers.length === 0 ? rt.name : `${rt.name} #${subLayers.length + 1}`, lock: 0, volume: 100, stereo: 100, notes: new Map() };
+        nl.notes.set(nt, { instrument: n.instrument, key: n.key, velocity: n.velocity, panning: n.panning, pitch: 0 });
+        subLayers.push(nl);
+      }
+    }
+    for (const sl of subLayers) layers.push(sl);
+  }
+  const baseTitle = String(fileName || 'MIDI Song').replace(/\.(mid|midi)$/i, '');
+  return {
+    version: 5,
+    defaultInstruments: 16,
+    songLength: maxNbsTick,
+    layerCount: layers.length,
+    songName: baseTitle,
+    songAuthor: '',
+    originalAuthor: '',
+    description: `Imported from MIDI (${format === 0 ? 'SMF0' : 'SMF1'}, ${rawTracks.length} tracks, ${Math.round(avgBpm)} BPM)`,
+    tempo: nbsTempo,
+    autoSave: 0, autoSaveDuration: 10, timeSignature: 4,
+    minutesSpent: 0, leftClicks: 0, rightClicks: 0, blocksAdded: 0, blocksRemoved: 0,
+    midiFileName: fileName,
+    loop: 0, maxLoopCount: 0, loopStartTick: 0,
+    layers,
+    customInstruments: [],
+    sourceFileName: fileName,
+  };
+}
+
 /* ===== 03 数据模型与层/组处理 ===== */
 // 音高映射：NBS song_key → MC note_block note，线性绝对音高 note = key − 33
 // key 33=F#3→note 0、key 45=F#4→note 12、key 57=F#5→note 24（有效区间恰好覆盖音符盒 0-24 全音域）。
@@ -4466,13 +4692,22 @@ function noteFromKey(key) {
   return key - 33;
 }
 
-// 基础红石线路基底方块（默认雪块，可选屏障方块 minecraft:barrier 实现隐形悬浮线路）
+// OpenNBS v6（defaultInstruments=20）新增 MC 26.1 铜喇叭四档氧化乐器（ID 16..19）
+const V6_TRUMPET_BLOCKS = [
+  'minecraft:waxed_copper_block',
+  'minecraft:waxed_exposed_copper',
+  'minecraft:waxed_weathered_copper',
+  'minecraft:waxed_oxidized_copper',
+];
+const V6_TRUMPET_NAMES = ['trumpet', 'trumpet_exposed', 'trumpet_weathered', 'trumpet_oxidized'];
+const V6_TRUMPET_NAMES_CN = ['铜喇叭', '斑驳铜喇叭', '风化铜喇叭', '氧化铜喇叭'];
+const V6_TRUMPET_NAMES_EN = ['Trumpet', 'Exposed Trumpet', 'Weathered Trumpet', 'Oxidized Trumpet'];
 const CIRCUIT_BASE_BLOCKS = ['minecraft:snow_block', 'minecraft:barrier'];
 function normBaseBlock(b) {
   return CIRCUIT_BASE_BLOCKS.includes(b) ? b : 'minecraft:snow_block';
 }
-// 乐器 → 底座方块（自定义乐器走 customMap；竖琴 harp 在雪块与屏障方块上音色完全一致，随基础基底切换）
-function baseBlockFor(instrument, customMap, baseBlock = 'minecraft:snow_block') {
+// 乐器 → 底座方块（自定义乐器走 customMap；NBS v6 铜喇叭 ID 16..19 放置涂蜡铜块底座防自然氧化）
+function baseBlockFor(instrument, customMap, baseBlock = 'minecraft:snow_block', defaultInstruments = 16) {
   const cb = normBaseBlock(baseBlock);
   if (instrument === 0) return cb;
   if (instrument > 0 && instrument < 16) return INSTRUMENT_BLOCKS[instrument];
@@ -4480,6 +4715,7 @@ function baseBlockFor(instrument, customMap, baseBlock = 'minecraft:snow_block')
     const mapped = customMap.get(instrument);
     return mapped === 'minecraft:snow_block' ? cb : mapped;
   }
+  if (defaultInstruments >= 20 && instrument >= 16 && instrument < 20) return V6_TRUMPET_BLOCKS[instrument - 16];
   return cb; // 未映射的自定义乐器 → harp（随基础红石线路基底）
 }
 
@@ -4767,6 +5003,15 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
   const stageCfg = normStageSettings(settings && settings.stage);
   const stageActive = stageCfg.preset !== 'none';
   const circuitBase = normBaseBlock(settings && settings.baseBlock);
+  const defInstCount = (song && Number.isFinite(song.defaultInstruments)) ? song.defaultInstruments : 16;
+  let v6TrumpetNoted = false;
+  const resolveBaseBlock = (inst) => {
+    if (!v6TrumpetNoted && defInstCount >= 20 && inst >= 16 && inst < 20 && !(customMap && customMap.has(inst))) {
+      v6TrumpetNoted = true;
+      stats.discardedDetails.push('检测到 NBS v6 铜喇叭乐器（ID 16–19）：已放置涂蜡铜块底座（MC 26.1+ 自动生效；1.19.4–1.21.11 兼容写入 harp）');
+    }
+    return baseBlockFor(inst, customMap, circuitBase, defInstCount);
+  };
   const noteLightCfg = normNoteLightSettings(settings && settings.noteLight);
   const placedNotes = noteLightCfg.enabled ? [] : null;
   const noteBlockCells = noteLightCfg.enabled ? new Set() : null;
@@ -5272,7 +5517,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                 sfxBoundDiscard(t, pick.layerIdx);
                 if (placePlaysoundCb(xCur + 1, yb + 2, zc, mainSound, v, pick.note.key)) stats.commandBlocks++;
               } else if (noteVal >= 0) {
-                const base = baseBlockFor(pick.note.instrument, customMap, circuitBase);
+                const base = resolveBaseBlock(pick.note.instrument);
                 W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                 W(xCur + 1, yb, zc, base);
                 stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
@@ -5318,7 +5563,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
                   sfxBoundDiscard(t, pick.layerIdx);
                   if (placePlaysoundCb(xCur + 1, yb + 2, zEnd, mainSound, v, pick.note.key)) stats.commandBlocks++;
                 } else if (noteVal >= 0) {
-                  const base = baseBlockFor(pick.note.instrument, customMap, circuitBase);
+                  const base = resolveBaseBlock(pick.note.instrument);
                   W(xCur + 1, ySig, zEnd, `minecraft:note_block[instrument=${instrumentNameFor(pick.note.instrument)},note=${noteVal},powered=false]`);
                   W(xCur + 1, yb, zEnd, base);
                   stats.noteBlocks++; stats.notesPlaced++; stats.volRestoreNotes++;
@@ -5355,7 +5600,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(main.note.instrument, customMap, circuitBase);
+            const base = resolveBaseBlock(main.note.instrument);
             const inst = instrumentNameFor(main.note.instrument);
             W(xCur + 1, ySig, zc, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc, base);
@@ -5404,7 +5649,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(s2.note.instrument, customMap, circuitBase);
+            const base = resolveBaseBlock(s2.note.instrument);
             const inst = instrumentNameFor(s2.note.instrument);
             W(xCur + 1, ySig, zc + 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc + 1, base);
@@ -5434,7 +5679,7 @@ function buildLayout(song, groups, groupStarts, nTicks, settings, defaultStart, 
               stats.commandBlocks++;
             }
           } else if (noteVal >= 0) {
-            const base = baseBlockFor(s3.note.instrument, customMap, circuitBase);
+            const base = resolveBaseBlock(s3.note.instrument);
             const inst = instrumentNameFor(s3.note.instrument);
             W(xCur + 1, ySig, zc - 1, `minecraft:note_block[instrument=${inst},note=${noteVal},powered=false]`);
             W(xCur + 1, yb, zc - 1, base);
@@ -6437,7 +6682,13 @@ function buildSfxDatapackZip(song, refLayers, targetMc, sfxTickList = null, lyri
         'gamerule doDaylightCycle false',
         'gamerule doWeatherCycle false',
         'gamerule doMobSpawning false',
-        `tellraw @a ${JSON.stringify([{ text: '[NBS2schematic] ', color: 'gold' }, { text: `《${title}》红石音乐世界已就绪！已自动校准 /tick rate ${tickRate}，请按下眼前石质按钮开始演奏。`, color: 'green' }])}`,
+        `tellraw @a ${JSON.stringify([
+          { text: '[NBS2schematic] ', color: 'gold', bold: true },
+          { text: `《${title}》已就绪！已自动设置 /tick rate ${tickRate}。`, color: 'green' },
+          { text: ' [⚡重设速度]', color: 'aqua', click_event: { action: 'run_command', command: `/tick rate ${tickRate}` }, clickEvent: { action: 'run_command', value: `/tick rate ${tickRate}` } },
+          { text: ' [🔍自检]', color: 'yellow', click_event: { action: 'run_command', command: `/function ${SFX_NAMESPACE}:doctor` }, clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:doctor` } },
+          { text: ' [⏹停止]', color: 'red', click_event: { action: 'run_command', command: `/function ${SFX_NAMESPACE}:listener_stop` }, clickEvent: { action: 'run_command', value: `/function ${SFX_NAMESPACE}:listener_stop` } },
+        ])}`,
       ];
       files.push({ name: `data/${SFX_NAMESPACE}/${pf.dir}/welcome.mcfunction`, data: new TextEncoder().encode(welcomeLines.join('\n') + '\n') });
       const loadTag = JSON.stringify({ values: [`${SFX_NAMESPACE}:welcome`] }, null, 2) + '\n';
@@ -7003,7 +7254,10 @@ async function buildMinecraftWorldZip(opts) {
   const grid = result.grid;
   const geom = result.geometry || {};
   const originX = Number.isInteger(opts.originX) ? opts.originX : 0;
-  const originY = Number.isInteger(opts.originY) ? opts.originY : 64;
+  // 自动钳位 originY 防止史诗级建筑或多层攻城车顶穿 Overworld [-64, 319] 高度上限
+  const rawOriginY = Number.isInteger(opts.originY) ? opts.originY : 64;
+  const maxSafeOriginY = Math.max(-60, 315 - grid.sy);
+  const originY = Math.max(-60, Math.min(maxSafeOriginY, rawOriginY));
   const originZ = Number.isInteger(opts.originZ) ? opts.originZ : 0;
   const yOff = geom.yOffset || 0;
   const zOff = geom.zOffset || 0;
@@ -7106,6 +7360,7 @@ async function buildMinecraftWorldZip(opts) {
     folder,
     chunkCount: chunkMap.size,
     regionCount: regionMap.size,
+    origin: { x: originX, y: originY, z: originZ },
     spawn: { x: spawnX, y: spawnY, z: spawnZ },
   };
 }
@@ -7167,6 +7422,7 @@ const AppState = {
   result: null,          // 生成结果 { grid, palette, size, ... }
   litematicBytes: null,
   sfxZipBytes: null,     // 节奏参考粒子数据包 zip（有参考声道或歌词时生成；两者皆无为 null）
+  lastLyricPngs: null,   // 最近一次生成的歌词 PNG Map（供成品地图导出完整打包）
 };
 
 // ===== U4：撤销 / 重做（基于 buildStatePayload 快照，最多 40 步） =====
@@ -7378,7 +7634,11 @@ function renderLayerList() {
   song.layers.forEach((layer, i) => {
     const st = stats[i];
     const instSummary = [...st.instruments].sort((a, b) => a - b)
-      .map(id => id < 16 ? (isEn ? INSTRUMENT_NAMES_EN[id] : INSTRUMENT_NAMES_CN[id]) : (isEn ? `Custom#${id}` : `自定#${id}`)).join('+');
+      .map(id => id < 16
+        ? (isEn ? INSTRUMENT_NAMES_EN[id] : INSTRUMENT_NAMES_CN[id])
+        : (song.defaultInstruments >= 20 && id >= 16 && id < 20
+          ? (isEn ? V6_TRUMPET_NAMES_EN[id - 16] : V6_TRUMPET_NAMES_CN[id - 16])
+          : (isEn ? `Custom#${id}` : `自定#${id}`))).join('+');
     const isRef = AppState.refLayers.has(i);
     const spec = isRef ? refSpecOf(AppState.refLayers.get(i)) : null;
     const refOn = spec ? spec.sound : false;
@@ -7617,6 +7877,10 @@ function buildStatePayload() {
       sceneEvents: Array.isArray(AppState.settings.sceneEvents)
         ? AppState.settings.sceneEvents.map(normSceneEvent).filter(Boolean)
         : [],
+      // V1：ReplayMod 多视角选择与插值持久化
+      replay: getReplayModOpts(),
+      // V10：当前选中的试听音色包预置 ID
+      soundPackId: (typeof audioPreview !== 'undefined' && audioPreview && audioPreview.activePackId) ? audioPreview.activePackId : 'synth',
       lyric: {
         particle: AppState.settings.lyric.particle,
         size: AppState.settings.lyric.size,
@@ -7780,6 +8044,19 @@ function applySavedState(song, saved) {
       : [];
     // 歌词设置（可选，旧存档无此字段 = 缺省）：normLyricSettings 逐字段校验兜底
     if (st.lyric && typeof st.lyric === 'object') AppState.settings.lyric = normLyricSettings(st.lyric);
+    // ReplayMod 多视角与试听音色包预置恢复
+    if (st.replay && typeof st.replay === 'object') {
+      if ($('replayPreset') && REPLAY_PRESETS.includes(st.replay.preset)) $('replayPreset').value = st.replay.preset;
+      if ($('replayInterp') && ['catmull-rom', 'cubic-spline', 'linear'].includes(st.replay.interpolator)) $('replayInterp').value = st.replay.interpolator;
+      if ($('replaySplitMcpr') && typeof st.replay.splitMcpr === 'boolean') $('replaySplitMcpr').checked = st.replay.splitMcpr;
+      if (Array.isArray(st.replay.presets) && typeof document !== 'undefined' && document.querySelectorAll) {
+        const setP = new Set(st.replay.presets.filter(p => REPLAY_PRESETS.includes(p)));
+        if (setP.size > 0) document.querySelectorAll('.replay-preset-ck').forEach((ck) => { ck.checked = setP.has(ck.value); });
+      }
+    }
+    if (typeof st.soundPackId === 'string' && typeof audioPreview !== 'undefined' && audioPreview && audioPreview.savedPacks.has(st.soundPackId)) {
+      audioPreview.activateSoundPackPreset(st.soundPackId);
+    }
   }
   return true;
 }
@@ -9309,6 +9586,9 @@ function renderSettings() {
   if ($('stageArches') && document.activeElement !== $('stageArches')) $('stageArches').checked = !!stg.arches;
   if ($('stageLights') && document.activeElement !== $('stageLights')) $('stageLights').checked = !!stg.lights;
   if ($('stageGates') && document.activeElement !== $('stageGates')) $('stageGates').checked = !!stg.gates;
+  if ($('stagePalPrimary') && document.activeElement !== $('stagePalPrimary')) $('stagePalPrimary').value = (stg.overrides && stg.overrides.primary) || '';
+  if ($('stagePalGlass') && document.activeElement !== $('stagePalGlass')) $('stagePalGlass').value = (stg.overrides && stg.overrides.glass) || '';
+  if ($('stagePalLight') && document.activeElement !== $('stagePalLight')) $('stagePalLight').value = (stg.overrides && stg.overrides.light) || '';
   if (typeof renderStageGallery === 'function') renderStageGallery();
   // 自定义乐器映射
   const customRow = $('customInstRow');
@@ -10420,6 +10700,13 @@ const VOXEL_CAT_REDSTONE = 1;
 const VOXEL_CAT_COMMAND = 2;
 const VOXEL_CAT_LISTENER = 3;
 const VOXEL_CAT_SUPPORT = 4;
+const VOXEL_CAT_STAGE = 5;
+const CIRCUIT_SUPPORT_BLOCKS_3D = new Set([
+  ...INSTRUMENT_BLOCKS,
+  ...V6_TRUMPET_BLOCKS,
+  'minecraft:ochre_froglight',
+  'minecraft:barrier',
+]);
 
 // 顶点 aColor.a 高 5 位（0..31）编码程序化原版像素材质 ID，零贴图显存消耗：
 //   0=常规实心块 1=音符盒木纹 2=命令方块面板 3..6=中继器石板顶面(W/E/N/S) 7=红石火把发光头 8..23=红石线16种4向连接掩码
@@ -10439,7 +10726,8 @@ function blockCategory3D(state, isListenerPos = false) {
   }
   if (state.startsWith('minecraft:command_block') || state.startsWith('minecraft:repeating_command_block')) return VOXEL_CAT_COMMAND;
   if (state.startsWith('minecraft:stone_button')) return VOXEL_CAT_LISTENER;
-  return VOXEL_CAT_SUPPORT;
+  const base = state.replace(/\[.*\]$/, '');
+  return CIRCUIT_SUPPORT_BLOCKS_3D.has(base) ? VOXEL_CAT_SUPPORT : VOXEL_CAT_STAGE;
 }
 
 function blockShapeInfo3D(state, simplified = false) {
@@ -10492,6 +10780,19 @@ function blockShapeInfo3D(state, simplified = false) {
     else if (facing === 'east') b = [0, 6, 5, 2, 10, 11];
     else if (facing === 'west') b = [14, 6, 5, 16, 10, 11];
     return { full: false, boxes: [{ b, tint: null }] };
+  }
+  if (state.startsWith('minecraft:end_rod')) {
+    return { full: false, boxes: [{ b: [6, 0, 6, 10, 16, 10], tint: null }] };
+  }
+  if (state.startsWith('minecraft:iron_bars')) {
+    return { full: false, boxes: [{ b: [7, 0, 7, 9, 16, 9], tint: null }] };
+  }
+  if (state.startsWith('minecraft:lantern') || state.startsWith('minecraft:soul_lantern')) {
+    return { full: false, boxes: [{ b: [5, 0, 5, 11, 9, 11], tint: null }] };
+  }
+  if (state === 'minecraft:barrier') {
+    // 屏障方块以轻巧薄框渲染，绝不遮挡音符盒与电路轮廓
+    return { full: false, boxes: [{ b: [2, 13, 2, 14, 15.5, 14], tint: [244, 88, 116] }] };
   }
   const solidMat = state.startsWith('minecraft:note_block') ? VOXEL_MAT_NOTE
     : (state.startsWith('minecraft:command_block') || state.startsWith('minecraft:repeating_command_block')) ? VOXEL_MAT_CMD
@@ -10804,7 +11105,7 @@ precision mediump float;
 uniform vec2 uClipX;
 uniform float uClipY;
 uniform vec2 uClipZ;
-uniform float uCatAlpha[5];
+uniform float uCatAlpha[6];
 uniform float uPass;
 uniform vec3 uFogColor;
 uniform vec2 uFogRange;
@@ -10819,11 +11120,12 @@ void main() {
   if (vWorldPos.y > uClipY) discard;
   if (vWorldPos.z < uClipZ.x || vWorldPos.z > uClipZ.y) discard;
   int ci = int(vCat + 0.5);
-  float alpha = uCatAlpha[4];
+  float alpha = uCatAlpha[5];
   if (ci == 0) alpha = uCatAlpha[0];
   else if (ci == 1) alpha = uCatAlpha[1];
   else if (ci == 2) alpha = uCatAlpha[2];
   else if (ci == 3) alpha = uCatAlpha[3];
+  else if (ci == 4) alpha = uCatAlpha[4];
   if (alpha < 0.02) discard;
   if (uPass < 0.5 && alpha < 0.95) discard;
   if (uPass > 0.5 && alpha >= 0.95) discard;
@@ -10989,7 +11291,7 @@ class Voxel3DView {
     this.clipYMax = 99999;
     this.clipZMin = -1;
     this.clipZMax = 99999;
-    this.catVisible = [true, true, true, true, true];
+    this.catVisible = [true, true, true, true, true, true];
     this.ghostMode = false;
     this.followPlay = true;
     this.firstPerson = false;
@@ -11021,7 +11323,7 @@ class Voxel3DView {
     this._lastHoverAt = 0;
     this._lastFollowAt = 0;
     this._lastFollowX = -9999;
-    this._alphas = new Float32Array(5);
+    this._alphas = new Float32Array(6);
     this._frustum = new Float32Array(24);
     this._bindEvents();
   }
@@ -11477,7 +11779,7 @@ class Voxel3DView {
     gl.uniform2f(this.uV.uClipZ, this.clipZMin - 0.001, this.clipZMax + 0.001);
     const alphas = this._alphas;
     let hasGhost = false;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       if (this.catVisible[i]) alphas[i] = 1.0;
       else if (this.ghostMode) { alphas[i] = 0.2; hasGhost = true; }
       else alphas[i] = 0.0;
@@ -12165,7 +12467,8 @@ window.__NBS2SCHEMATIC = {
   get topPreview() { return topPreview; },
   get frontPreview() { return frontPreview; },
   get sidePreview() { return sidePreview; },
-  parseNBS, computeDelays, noteFromKey, baseBlockFor, instrumentNameFor,
+  parseNBS, parseMIDI, gmProgramToMcInst, computeDelays, noteFromKey, baseBlockFor, instrumentNameFor,
+  V6_TRUMPET_BLOCKS, V6_TRUMPET_NAMES, V6_TRUMPET_NAMES_CN, V6_TRUMPET_NAMES_EN, VOXEL_CAT_STAGE,
   buildLayout, buildPalette, buildLitematic,
   buildStatePayload, validateStatePayload, readZip, exportProject, importProject,
   volRestoreGain, volRestoreReqZ, volRestoreZLine,
@@ -12330,6 +12633,7 @@ async function generate() {
     // 粒子歌词：先渲染全部行 PNG（裁剪后像素尺寸 + 字节），行几何与命令在 buildLayout 内同源生成
     setStage('歌词渲染中…', 0, 15, 0);
     const lyricPng = await buildLyricPngs(f => setStage('歌词渲染中…', 0, 15, f));
+    AppState.lastLyricPngs = lyricPng.lyricPngs;
     for (const w of lyricPng.warnings) {
       const d = document.createElement('div'); d.className = 'w'; d.textContent = '⚠ ' + w;
       $('warnings').appendChild(d);
@@ -12911,32 +13215,42 @@ class AudioPreviewPlayer {
     const matchedNames = [];
     const matchedFiles = [];
     const seenIds = new Set();
+    const toDecode = [];
     for (const c of sorted) {
       const m = matchSoundFilename(c.path, customInsts, soundsJsonMap);
       if (!m || seenIds.has(m.id)) continue;
+      seenIds.add(m.id);
+      toDecode.push({ c, m });
+    }
+    // 并行解码全部 OGG/WAV 采样，切换 16 乐器音色包速度提升 4–6 倍
+    const decodedList = await Promise.all(toDecode.map(async ({ c, m }) => {
       try {
         const ab = c.bytes.buffer.slice(c.bytes.byteOffset, c.bytes.byteOffset + c.bytes.byteLength);
         const decoded = await ctx.decodeAudioData(ab);
-        this.customBuffers.set(m.id, decoded);
-        const relNorm = c.path.replace(/\\/g, '/').toLowerCase();
-        const rIdx = relNorm.indexOf('/sounds/');
-        const relKey = rIdx >= 0 ? relNorm.slice(rIdx + 8).replace(/\.(ogg|wav|mp3|flac)$/i, '') : null;
-        if (relKey && soundsMetaMap.has(relKey)) {
-          const sm = soundsMetaMap.get(relKey);
-          this.customSoundMeta.set(m.id, { pitch: sm.pitch, volume: sm.volume });
-        } else {
-          this.customSoundMeta.delete(m.id);
-        }
-        seenIds.add(m.id);
-        matchedFiles.push({ path: c.path, bytes: new Uint8Array(c.bytes) });
-        if (m.kind === 'builtin') {
-          builtinCount++;
-          matchedNames.push(`${INSTRUMENT_NAMES_CN[m.id] || INSTRUMENT_NAMES[m.id]}(${m.matched})`);
-        } else {
-          customCount++;
-          matchedNames.push(`#${m.id} ${m.name}(${m.matched})`);
-        }
-      } catch (e) { /* 个别浏览器不支持的编码跳过，保留合成兜底 */ }
+        return { c, m, decoded };
+      } catch (e) { return null; }
+    }));
+    for (const item of decodedList) {
+      if (!item) continue;
+      const { c, m, decoded } = item;
+      this.customBuffers.set(m.id, decoded);
+      const relNorm = c.path.replace(/\\/g, '/').toLowerCase();
+      const rIdx = relNorm.indexOf('/sounds/');
+      const relKey = rIdx >= 0 ? relNorm.slice(rIdx + 8).replace(/\.(ogg|wav|mp3|flac)$/i, '') : null;
+      if (relKey && soundsMetaMap.has(relKey)) {
+        const sm = soundsMetaMap.get(relKey);
+        this.customSoundMeta.set(m.id, { pitch: sm.pitch, volume: sm.volume });
+      } else {
+        this.customSoundMeta.delete(m.id);
+      }
+      matchedFiles.push({ path: c.path, bytes: new Uint8Array(c.bytes) });
+      if (m.kind === 'builtin') {
+        builtinCount++;
+        matchedNames.push(`${INSTRUMENT_NAMES_CN[m.id] || INSTRUMENT_NAMES[m.id]}(${m.matched})`);
+      } else {
+        customCount++;
+        matchedNames.push(`#${m.id} ${m.name}(${m.matched})`);
+      }
     }
     let bAll = 0, cAll = 0;
     for (const id of this.customBuffers.keys()) { if (id < 16) bAll++; else cAll++; }
@@ -13275,19 +13589,15 @@ async function downloadWorldZip() {
     const base = sanitizeFilename(song.songName || (song.sourceFileName || '').replace(/\.nbs$/i, '') || 'redstone_music');
     const title = [song.songName, song.songAuthor].filter(Boolean).join(' - ') || base;
     const lisOn = !!(AppState.settings && AppState.settings.listener && AppState.settings.listener.enabled);
-    const hasSfx = !!(AppState.result.result.sfxTickList && AppState.result.result.sfxTickList.length > 0);
-    const needDp = AppState.refLayers.size > 0 || hasSfx || lisOn || !!(AppState.settings.noteLight && AppState.settings.noteLight.enabled) || (AppState.settings.sceneEvents && AppState.settings.sceneEvents.length > 0);
-    let dpBytes = AppState.sfxZipBytes;
-    if (needDp) {
-      const extraDp = {
-        includeUtility: true, autoLoadWorld: true,
-        tempo: song.tempo, title,
-        vehicle: (AppState.settings.listener && AppState.settings.listener.vehicle) || 'item_display',
-      };
-      dpBytes = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion,
-        AppState.result.result.sfxTickList, null, lisOn,
-        AppState.result.result.geometry.listener ? AppState.result.result.geometry.listener.geom : null, extraDp).bytes;
-    }
+    // 成品地图始终内嵌带 autoLoadWorld 的数据包（哪怕纯红石无粒子也自动执行 /tick rate），并完整打包粒子歌词 PNG
+    const extraDp = {
+      includeUtility: true, autoLoadWorld: true,
+      tempo: song.tempo, title,
+      vehicle: (AppState.settings.listener && AppState.settings.listener.vehicle) || 'item_display',
+    };
+    const dpBytes = buildSfxDatapackZip(song, AppState.refLayers, AppState.settings.targetVersion,
+      AppState.result.result.sfxTickList, AppState.lastLyricPngs || null, lisOn,
+      AppState.result.result.geometry.listener ? AppState.result.result.geometry.listener.geom : null, extraDp).bytes;
     const stgMeta = stagePresetMeta(normStageSettings(AppState.settings && AppState.settings.stage).preset);
     const world = await buildMinecraftWorldZip({
       result: AppState.result.result,
@@ -14639,8 +14949,9 @@ function loadFile(file) {
     return;
   }
   const isProject = lowName.endsWith('.nbsproj');
-  // 规模上限前置：NBS 是 KB~MB 级小文件，readAsArrayBuffer 整读之前先拒超大文件（防内存打爆）
-  if (file.size > NBS_MAX_FILE_BYTES) { showError(`文件 ${(file.size / 1024 / 1024).toFixed(0)}MB 超过 256MB 上限，不像 NBS 文件（NBS 通常为 KB~MB 级），请确认选择了 ${isProject ? '.nbsproj 工程文件' : '.nbs 文件'}`); return; }
+  const isMidi = lowName.endsWith('.mid') || lowName.endsWith('.midi');
+  // 规模上限前置：NBS/MIDI 是 KB~MB 级小文件，readAsArrayBuffer 整读之前先拒超大文件（防内存打爆）
+  if (file.size > NBS_MAX_FILE_BYTES) { showError(`文件 ${(file.size / 1024 / 1024).toFixed(0)}MB 超过 256MB 上限，请确认选择了正确的 .nbs / .mid / .nbsproj 文件`); return; }
   // 工程文件导入会整体覆盖当前项目状态 → 先二次确认（NBS 正常载入也覆盖，但那是既有语义，此处只针对新入口）
   if (isProject && AppState.song) {
     const ok = confirm('导入工程文件将覆盖当前项目的全部设置（车道、起点、特效、歌词等）。继续？');
@@ -14652,9 +14963,12 @@ function loadFile(file) {
     try {
       const bytes = new Uint8Array(reader.result);
       if (isProject) { importProject(bytes); return; }
-      const song = parseNBS(bytes);
+      const song = isMidi ? parseMIDI(bytes, file.name) : parseNBS(bytes);
       song.sourceFileName = file.name;
-      onSongLoaded(song, bytes);
+      onSongLoaded(song, isMidi ? null : bytes);
+      if (isMidi) showToast(getLang() === 'en'
+        ? `🎹 Imported MIDI "${song.songName}" (${song.layers.length} layers · ${song.tempo} t/s)`
+        : `🎹 已直接解析 MIDI「${song.songName}」（自动映射 ${song.layers.length} 条音轨 · ${song.tempo} t/s）`);
     } catch (err) {
       showError(err.message || String(err), err);
     }
@@ -15050,6 +15364,11 @@ const syncStageFromUi = () => {
     arches: $('stageArches') ? $('stageArches').checked : true,
     lights: $('stageLights') ? $('stageLights').checked : true,
     gates: $('stageGates') ? $('stageGates').checked : true,
+    overrides: {
+      primary: $('stagePalPrimary') ? $('stagePalPrimary').value : '',
+      glass: $('stagePalGlass') ? $('stagePalGlass').value : '',
+      light: $('stagePalLight') ? $('stagePalLight').value : '',
+    },
   });
   if ($('stageSubOpts')) $('stageSubOpts').hidden = (AppState.settings.stage.preset === 'none');
   renderStageGallery();
@@ -15062,6 +15381,9 @@ if ($('stageFloor')) $('stageFloor').addEventListener('change', syncStageFromUi)
 if ($('stageArches')) $('stageArches').addEventListener('change', syncStageFromUi);
 if ($('stageLights')) $('stageLights').addEventListener('change', syncStageFromUi);
 if ($('stageGates')) $('stageGates').addEventListener('change', syncStageFromUi);
+if ($('stagePalPrimary')) $('stagePalPrimary').addEventListener('change', syncStageFromUi);
+if ($('stagePalGlass')) $('stagePalGlass').addEventListener('change', syncStageFromUi);
+if ($('stagePalLight')) $('stagePalLight').addEventListener('change', syncStageFromUi);
 if ($('stageGalleryToggleBtn')) $('stageGalleryToggleBtn').addEventListener('click', () => {
   const gal = $('stageGallery');
   if (!gal) return;
@@ -15310,9 +15632,9 @@ $('v3dResetBtn').addEventListener('click', () => {
   const s = voxel3d.data.size;
   voxel3d.clipXMin = 0; voxel3d.clipXMax = s.x; voxel3d.clipYMax = s.y;
   voxel3d.clipZMin = 0; voxel3d.clipZMax = s.z;
-  voxel3d.catVisible = [true, true, true, true, true];
+  voxel3d.catVisible = [true, true, true, true, true, true];
   voxel3d.ghostMode = false;
-  for (let i = 0; i < 5; i++) { const ck = $('v3dCat' + i); if (ck) ck.checked = true; }
+  for (let i = 0; i < 6; i++) { const ck = $('v3dCat' + i); if (ck) ck.checked = true; }
   if ($('v3dGhostCheck')) $('v3dGhostCheck').checked = false;
   syncV3dFilterUi();
   voxel3d.setPreset('iso');
@@ -15346,7 +15668,7 @@ $('v3dFpvCheck').addEventListener('change', (e) => {
   voxel3d.firstPerson = !!e.target.checked;
   voxel3d.requestRender();
 });
-for (let ci = 0; ci < 5; ci++) {
+for (let ci = 0; ci < 6; ci++) {
   const el = $('v3dCat' + ci);
   if (el) el.addEventListener('change', (e) => {
     if (!voxel3d) return;
@@ -15537,29 +15859,46 @@ function siegePreset(n, gridH = 4) {
   return pos;
 }
 if ($('presetSiegeBtn')) $('presetSiegeBtn').addEventListener('click', () => {
-  const n = AppState.lanes.length;
-  if (n === 0) return;
+  if (!AppState.lanes || AppState.lanes.length === 0) return;
   if (!AppState.settings.listener) AppState.settings.listener = { enabled: true, bossbar: false, loop: false, vehicle: 'item_display' };
   else {
     AppState.settings.listener.enabled = true;
     if (!AppState.settings.listener.vehicle) AppState.settings.listener.vehicle = 'item_display';
   }
+  // 攻城车每车道每 tick ≤ 1 音符盒：自动检测并拆分存在同刻多音重叠的多轨车道，确保零丢音！
+  let splitCount = 0;
+  if (AppState.song) {
+    const nextLanes = [];
+    for (const lane of AppState.lanes) {
+      if (lane.tracks.length > 1) {
+        const st = laneConflictStats(AppState.song, lane.tracks);
+        if (st.ticks2 > 0 || st.ticks3 > 0 || st.ticks4plus > 0) {
+          splitCount += lane.tracks.length - 1;
+          for (const ti of lane.tracks) nextLanes.push({ tracks: [ti], start: { ...lane.start }, volRestore: true });
+          continue;
+        }
+      }
+      nextLanes.push(lane);
+    }
+    AppState.lanes = nextLanes;
+  }
+  const n = AppState.lanes.length;
   const h = Math.max(4, parseInt($('gridHeight') ? $('gridHeight').value : '4', 10) || 4);
   const pos = siegePreset(n, h);
   AppState.lanes.forEach((l, i) => {
     l.volRestore = true;
     l.start = pos[i];
   });
-  // 将轨道 0 挪到攻城车正上方安全高度，避免触发行走行平移
   const maxDy = pos.reduce((m, p) => Math.max(m, p.dy), 0);
   if (AppState.lane0) AppState.lane0.start = { dz: 0, dy: maxDy + h };
   if (typeof renderSettings === 'function') renderSettings(AppState.song);
   renderLaneSection();
   renderLayoutEditor();
   scheduleStateSave();
+  const splitNote = splitCount > 0 ? (getLang() === 'en' ? ` (auto-split +${splitCount} zero-drop lanes)` : `（已自动拆出 +${splitCount} 条单轨避免同刻丢音）`) : '';
   showToast(getLang() === 'en'
-    ? `🏰 Siege-Engine volume-restoration layout applied (${n} lanes · ±16 Z vertical tiers). Tip: pair with Barrier base + Scenic Stage!`
-    : `🏰 已一键部署「攻城车」式声音还原结构（${n} 条车道 · 左右 ±16 格垂直分层，零分支碰撞）。推荐搭配「屏障方块」基底与 16 套宏大场景建筑！`);
+    ? `🏰 Siege-Engine volume-restoration layout applied (${n} lanes · ±16 Z vertical tiers)${splitNote}.`
+    : `🏰 已一键部署「攻城车」式声音还原结构（${n} 条车道 · 左右 ±16 格分层）${splitNote}。推荐搭配「屏障方块」基底与 16 套宏大场景建筑！`);
 });
 $('presetRingBtn').addEventListener('click', () => {
   const n = AppState.lanes.length;

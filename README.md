@@ -2,7 +2,7 @@
 
 简体中文 | [English](README.en.md)
 
-把 Note Block Studio 的 `.nbs` 音乐一键变成 Minecraft Litematica 红石音乐投影（`.litematic`），附带数据包、隐形载具、粒子演出与 ReplayMod 运镜轨迹。无需安装软件，打开网页就能用。
+把 Note Block Studio 的 `.nbs` 或标准 `.mid`（MIDI）音乐一键变成 **可直接游玩的 Minecraft 成品世界存档**（`.zip`）或 Litematica 红石音乐投影（`.litematic`），附带 16 套宏大可复制场景建筑、粒子演出、中英粒子歌词与 ReplayMod 6 视角批量运镜。无需安装软件，打开网页就能用。
 
 ![许可证](https://img.shields.io/badge/license-MIT-green)
 ![零依赖](https://img.shields.io/badge/dependencies-zero-brightgreen)
@@ -18,20 +18,20 @@
 - **在线打开（最简单，免下载）**：直接点击 [https://yuer159.github.io/NBS_to_RedStoneMusic/](https://yuer159.github.io/NBS_to_RedStoneMusic/)，所有文件仅在你本机浏览器中处理，不上传服务器。
 - **离线使用（断网也能用）**：在本页右上方点绿色按钮 `Code` -> 点击 `Download ZIP` -> 解压压缩包 -> 双击里面的 `index.html` 用浏览器（Edge / Chrome / Firefox / Safari）打开。
 
-### 第二步：3 步生成投影
+### 第二步：3 步生成成品地图或投影
 
-1. 把 `.nbs` 曲目文件（或 `.nbsproj` 工程文件）直接拖进网页虚线框，右上角可一键切换中 / 英文界面与深 / 浅色主题。
-2. 在「设置」里选好你的 Minecraft 版本；建议勾选「矿车监听系统」（选 `item_display` 或 `armor_stand` 可免资源包隐形乘坐收音）。页面里所有详细参数说明都藏在标题旁的 `?` 图标中，鼠标移上去即可查看。
-3. 点击底部绿色按钮「生成 schematic」，自动校验通过后点「一键整包」（或分别下载 `.litematic` 与数据包）。
+1. 把 `.nbs`、`.mid`（MIDI）或 `.nbsproj` 文件直接拖进网页虚线框，右上角可一键切换中 / 英文界面与深 / 浅色主题；试听栏已内置原版近似合成与流行抒情 16/16 真实采样音色包。
+2. 在「设置」里选好 Minecraft 版本，可一键启用「监听系统（载具收音）」、「屏障方块」隐形红石基底、16 套宏大场景建筑（支持换材质/玻璃/灯具并单独导出可平铺单跨 `.litematic`）以及「🏰 攻城车」声音还原布局。页面详细说明均收纳在 `?` 悬停提示中。
+3. 点击底部绿色按钮「生成 schematic」，自动校验通过后推荐直接点 **「🗺 成品地图 .zip」**（免装 Litematica、免粘贴、进图自动校准 `/tick rate`），或点「📦 演出整包」/ 分别下载。
 
 ### 第三步：放进 Minecraft 播放
 
 | 下载的文件 | 放到哪里 | 游戏内怎么做 |
 | --- | --- | --- |
-| `*.litematic` | `.minecraft/schematics/` | 用 Litematica 模组粘贴投影到世界 |
+| `*_world.zip`（推荐，零门槛） | 解压到 `.minecraft/saves/` | 单人游戏直接进图，自动执行 `/tick rate`，按眼前石质按钮开演 |
+| `*.litematic` | `.minecraft/schematics/` | 用 Litematica 模组粘贴投影到已有世界 |
 | `*_datapack.zip` | `saves/<世界名>/datapacks/` | 进入世界执行 `/reload`，再执行 `/function nbs2sfx:setup` 自动校准倍速 |
-| 隐形矿车资源包（可选） | `.minecraft/resourcepacks/` | 仅选择经典矿车时需要；游戏内资源包界面启用 |
-| `*_timelines.json`（可选） | ReplayMod 录像 `.mcpr` 内 | 在工具里点「注入 .mcpr」即可无损写入运镜轨迹 |
+| `*_timelines.json` / `.mcpr` | ReplayMod 录像 `.mcpr` 内 | 在工具里勾选多套视角并点「🎬 注入 .mcpr」无损批量生成多视角录像 |
 
 > [!TIP]
 > 开启「矿车监听系统」后，走到投影起跑命令方块旁按下石质按钮，系统会自动让你坐上隐形载具沿轨道平滑前行并同步启动所有音轨；如遇异常可运行 `/function nbs2sfx:doctor` 一键排查。
@@ -50,13 +50,14 @@
 
 ## 核心功能
 
-- **零安装、单文件离线**：双击 `index.html` 即用，内置中 / 英文界面与深 / 浅色主题，支持 `Ctrl+Z` 撤销重做与 `Ctrl+K` 快捷命令面板。
-- **智能多车道与布局**：音轨池拖拽分配车道，实时检测冲突并一键无冲突打包；Y-Z 截面支持单行、网格、放射、声像、圆环预置。
-- **隐形监听与 ReplayMod 运镜**：支持 `item_display` / `armor_stand`（免资源包隐形）与经典矿车收音，支持 BossBar 与循环播放，并可导出或无损注入 ReplayMod 镜头轨迹。
-- **演出级视觉效果**：支持演奏时放置隐形 `minecraft:light` 动态光源、内置路线萤火虫等背景粒子模板（基于 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)）、原版时间 / 天气场景转场与粒子歌词。
-- **流畅 3D 与 2D 预览**：内置零依赖 3D WebGL 视图（仿原版简化红石粉与中继器、视锥剔除、低配电脑「极速低配」模式自动适配）与 2D 三视图双向联动，附材料清单 CSV。
-- **空间试听与本地音色包**：浏览器离线试听支持 48 格线性衰减、随 3D 摄像机视角实时变声像，并可导入 Minecraft / OpenNBS 音符盒材质包。
-- **外部编辑与工程存档**：按需嵌入 MiauNoteBlock 在线编曲，支持 `.nbsproj` 打包存档与一键演出整包导出。
+- **一键直出可玩成品地图（Anvil 存档）**：零依赖直接生成 `level.dat`、`region/r.*.mca` 与自动启用数据包，进图自动校准 `/tick rate` 并提供聊天栏快捷按钮，彻底免去粘贴投影烦恼。
+- **零安装、单文件离线 & MIDI 直导**：双击 `index.html` 即用，支持直接拖入 `.nbs`、标准 `.mid`（自动 GM 映射 MC 16 乐器）与 `.nbsproj`；内置中 / 英双语与深 / 浅色主题，沙盒环境零报错。
+- **16 套宏大可复制场景建筑 + 换色微调**：涵盖星空、赛博、和风、音乐厅、深海、虚空、哥特、宫廷、冰雪、沙漠、地狱、天空、精灵林、蒸汽朋克、星环天文、末地圣城 16 套独立形制，三档规模（紧凑 / 宏大 / 史诗）与主材 / 玻璃 / 灯具换色，支持一键导出可无限 `//stack` 平铺的单跨 `.litematic` 模块。
+- **「攻城车」音量还原 & 屏障隐形基底**：一键部署左右对称 `±16` 格垂直分层攻城车布局（自动拆轨零丢音），红石线路基底可选经典雪块或 `minecraft:barrier`（隐形悬浮线路）。
+- **隐形监听与 ReplayMod 6 视角批量导出**：支持 `item_display` / `armor_stand` 免资源包隐形收音，支持多选 6 套摄像机视角（含左侧横移与低空宏大仰拍），一次无损批量输出多份独立 `.mcpr` 或多轨 `timelines.json`。
+- **演出级视觉、风格模板与 17 款中英歌词字体**：内置 6 套整套 `.nbsstyle.json` 演出风格模板、动态隐形 `minecraft:light` 光源、[AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock) 粒子库与 17 款中英文粒子歌词字体。
+- **流畅 3D 与 2D 预览**：零依赖 WebGL 3D 视图支持 6 类独立显隐（含独立「场景建筑」开关）、轻量化屏障与细柱渲染、低配电脑「极速低配」模式与 2D 三视图双向联动。
+- **空间试听与内置流行抒情音色包**：单文件直接内置 16/16 真实采样音色包（并行解码，另支持导入文件夹 / `.zip` 并自动保存至 IndexedDB），支持 48 格线性衰减与随 3D 视角实时变声像。
 
 ## 进阶指南
 
@@ -148,7 +149,7 @@
 - 默认方块转换不表达 NBS 的力度、声像与微音移调；需按需启用「声像」预置或「音量还原」。
 - 粒子特效与粒子歌词依赖 [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock) 模组，未安装时命令方块静默失败但不影响红石演奏。
 - NBS 自定义乐器默认映射到竖琴，可在「设置」中修改内置音色或配置 `playsound` 声音 ID。
-- NBS v6 新增的 4 个小号音色（ID 16 至 19）在当前目标版本中暂无对应音符盒，会自动回退为竖琴。
+- NBS v6 新增的 4 个铜喇叭音色（ID 16 至 19）会自动放置涂蜡铜块底座（MC 26.1+ 自动生效），在 MC 1.19.4–1.21.11 中兼容写入 `harp` 避免无效方块状态。
 - 当 X 跨度超过 300 格时需留意模拟距离，超过 2000 格时界面会直接提示风险。
 
 ## 开发与测试

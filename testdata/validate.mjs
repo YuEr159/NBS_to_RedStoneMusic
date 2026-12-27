@@ -4429,6 +4429,73 @@ try {
   if (!w19Ok) {
     console.log(`FAIL W19 ReplayMod 多视角批量生成校验：len=${multiRep.perPreset.length} keys=${Object.keys(multiRep.mergedTimelines).length}`); ok = false;
   } else console.log(`PASS W19 ReplayMod 6 视角同时生成通过（合并 7 轨道 + 6 份独立 JSON · 共 ${multiRep.totalKeyframes} 关键帧）`);
+
+  // W20：零依赖标准 MIDI (.mid SMF1) 直接解析器校验（含 SetTempo + ProgramChange + Ch.10 打击乐 + 和弦拆轨 + 端到端生成）
+  const mkMidiTrk = (body) => {
+    const L = body.length;
+    return [0x4D,0x54,0x72,0x6B, (L>>>24)&255,(L>>>16)&255,(L>>>8)&255,L&255, ...body];
+  };
+  const midiBytes = new Uint8Array([
+    0x4D,0x54,0x68,0x64, 0,0,0,6, 0,1, 0,2, 0x01,0xE0, // MThd SMF1, 2 tracks, 480 PPQ
+    ...mkMidiTrk([
+      0x00, 0xFF,0x51,0x03, 0x07,0xA1,0x20,             // 120 BPM
+      0x00, 0xFF,0x03,0x04, 0x4C,0x65,0x61,0x64,        // TrackName "Lead"
+      0x00, 0xC0, 73,                                   // Program 73 (Flute)
+      0x00, 0x90, 60, 100,                              // C4 at t=0
+      0x00, 0x90, 64, 90,                               // E4 at t=0 (chord -> auto-split)
+      0x83,0x60, 0x90, 67, 110,                         // G4 at t=480
+      0x00, 0xFF,0x2F,0x00,
+    ]),
+    ...mkMidiTrk([
+      0x00, 0x99, 36, 120,                              // Ch.10 basedrum at t=0
+      0x83,0x60, 0x99, 38, 110,                         // Ch.10 snare at t=480
+      0x00, 0xFF,0x2F,0x00,
+    ]),
+  ]);
+  const midiSong = api.parseMIDI(midiBytes, 'test_melody.mid');
+  const midiInsts = new Set();
+  let midiNotes = 0;
+  for (const l of midiSong.layers) for (const n of l.notes.values()) { midiNotes++; midiInsts.add(n.instrument); }
+  const w20Ok = midiSong.songName === 'test_melody' && midiSong.layers.length === 3 && midiNotes === 5
+    && midiInsts.has(6) && midiInsts.has(2) && midiInsts.has(3);
+  if (!w20Ok) {
+    console.log(`FAIL W20 MIDI 直接解析校验：layers=${midiSong.layers.length} notes=${midiNotes} insts=${[...midiInsts]}`); ok = false;
+  } else console.log(`PASS W20 零依赖 MIDI (.mid) 解析通过（自动拆和弦 ${midiSong.layers.length} 轨 · ${midiNotes} 音 · GM 映射笛/大鼓/小军鼓）`);
+
+  // W21：场景建筑换色板覆盖 + 3D 第 6 分类 VOXEL_CAT_STAGE + 细柱/屏障 3D 形状校验
+  const ovMod = api.buildStageBayModule('starlight_bridge', {
+    scale: 'grand', spacing: 24, floor: true, arches: true, lights: true,
+    overrides: { primary: 'minecraft:smooth_quartz', glass: 'minecraft:pink_stained_glass', light: 'minecraft:shroomlight' },
+  }, { bays: 1, gates: false });
+  const catStage = api.blockCategory3D('minecraft:deepslate_tiles', false);
+  const catSup = api.blockCategory3D('minecraft:snow_block', false);
+  const shRod = api.blockShapeInfo3D('minecraft:end_rod', false);
+  const shBar = api.blockShapeInfo3D('minecraft:barrier', false);
+  const w21Ok = ovMod.palette.includes('minecraft:smooth_quartz')
+    && ovMod.palette.includes('minecraft:pink_stained_glass')
+    && ovMod.palette.includes('minecraft:shroomlight')
+    && catStage === api.VOXEL_CAT_STAGE && catSup === 4
+    && shRod.full === false && shBar.full === false;
+  if (!w21Ok) {
+    console.log(`FAIL W21 场景换色与 3D 分类校验：stageCat=${catStage} supCat=${catSup} rod=${shRod.full} bar=${shBar.full}`); ok = false;
+  } else console.log('PASS W21 16 主题换色覆盖（主材/玻璃/灯具）+ 3D 独立场景建筑分类 + end_rod/barrier 精细形状校验通过');
+
+  // W22：NBS v6 铜喇叭（ID 16–19）涂蜡铜块映射 + 成品地图 originY 钳位 & tellraw 快捷按钮校验
+  const trOk = api.baseBlockFor(16, null, 'minecraft:snow_block', 20) === 'minecraft:waxed_copper_block'
+    && api.baseBlockFor(17, null, 'minecraft:snow_block', 20) === 'minecraft:waxed_exposed_copper'
+    && api.baseBlockFor(18, null, 'minecraft:snow_block', 20) === 'minecraft:waxed_weathered_copper'
+    && api.baseBlockFor(19, null, 'minecraft:snow_block', 20) === 'minecraft:waxed_oxidized_copper'
+    && api.baseBlockFor(16, null, 'minecraft:snow_block', 16) === 'minecraft:snow_block';
+  const clampedWorld = await buildMinecraftWorldZip({
+    result: e2eWorld.result, palette: e2eWorld.palette, targetVersion: '1.21.11',
+    worldName: 'clamp_test', title: 'Clamp Test', tempo: 10, originY: 310, datapackBytes: dpWorld.bytes,
+  });
+  const welcomeTxt = new TextDecoder().decode(dpInWorld.get('data/nbs2sfx/function/welcome.mcfunction'));
+  const w22Ok = trOk && clampedWorld.origin.y + e2eWorld.result.grid.sy <= 315
+    && welcomeTxt.includes('click_event') && welcomeTxt.includes('doctor');
+  if (!w22Ok) {
+    console.log(`FAIL W22 v6 铜喇叭与成品地图增强校验：tr=${trOk} originY=${clampedWorld.origin.y} sy=${e2eWorld.result.grid.sy}`); ok = false;
+  } else console.log(`PASS W22 NBS v6 铜喇叭涂蜡铜块底座 + 成品地图高度安全钳位（y=${clampedWorld.origin.y}）+ tellraw 快捷按钮通过`);
 }
 
 console.log(`汇总：共 ${passedCnt + failedCnt} 项 — ${passedCnt} PASS / ${failedCnt} FAIL`);

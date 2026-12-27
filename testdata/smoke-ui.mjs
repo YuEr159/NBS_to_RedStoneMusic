@@ -2462,6 +2462,24 @@ check(!infoHtml.includes('小号'), 'v5 歌曲：ID 16 是自定义乐器而非�
   const lisAutoOn = !!(st.settings.listener && st.settings.listener.enabled);
   check(allVolOn && lisAutoOn && !!spSel && !!spDirBtn,
     `Z25 攻城车一键布局（lanes=${st.lanes.length} 全开启音量还原 ±16 分层 + 自动开监听）与音色包预置/文件夹控件就绪`);
+
+  // Z26：场景换色下拉 + 3D 场景建筑显隐 #v3dCat5 + ReplayMod 多视角与音色包持久化载荷
+  const palPri = documentStub.getElementById('stagePalPrimary');
+  const palGls = documentStub.getElementById('stagePalGlass');
+  const palLgt = documentStub.getElementById('stagePalLight');
+  palPri.value = 'minecraft:smooth_quartz'; palPri.dispatch('change', { target: palPri });
+  palGls.value = 'minecraft:pink_stained_glass'; palGls.dispatch('change', { target: palGls });
+  palLgt.value = 'minecraft:shroomlight'; palLgt.dispatch('change', { target: palLgt });
+  const ovOk = st.settings.stage.overrides
+    && st.settings.stage.overrides.primary === 'minecraft:smooth_quartz'
+    && st.settings.stage.overrides.glass === 'minecraft:pink_stained_glass'
+    && st.settings.stage.overrides.light === 'minecraft:shroomlight';
+  const cat5 = documentStub.getElementById('v3dCat5');
+  const payload26 = api.buildStatePayload();
+  const persistOk = !!(payload26 && payload26.settings && payload26.settings.replay
+    && Array.isArray(payload26.settings.replay.presets) && typeof payload26.settings.soundPackId === 'string');
+  check(ovOk && !!cat5 && persistOk,
+    `Z26 场景换色板覆盖 + 3D 场景建筑独立开关 #v3dCat5 + ReplayMod/音色包完整持久化通过`);
 }
 
 console.log(`汇总：共 ${passed + failed} 项 — ${passed} PASS / ${failed} FAIL`);

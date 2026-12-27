@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-Turn any Note Block Studio `.nbs` song into a playable Minecraft Litematica redstone music schematic (`.litematic`) — complete with datapacks, invisible listener vehicles, particle shows, and ReplayMod camera paths. Zero installation required.
+Turn any Note Block Studio `.nbs` or standard `.mid` (MIDI) song into a **directly playable Minecraft World Save (`.zip`)** or Litematica redstone music schematic (`.litematic`) — complete with 16 grand modular scenic stages, particle shows, 17 CN/EN lyric fonts, built-in real sample audio preview, and multi-angle ReplayMod camera paths. Zero installation required.
 
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
@@ -18,33 +18,34 @@ Turn any Note Block Studio `.nbs` song into a playable Minecraft Litematica reds
 - **Online (Easiest, No Download)**: Open [https://yuer159.github.io/NBS_to_RedStoneMusic/](https://yuer159.github.io/NBS_to_RedStoneMusic/) directly in your browser. Everything runs locally on your machine — no files are ever uploaded.
 - **Offline (Works Without Internet)**: Click the green `Code` button on GitHub -> click `Download ZIP` -> extract the folder -> double-click `index.html` to open it in Edge, Chrome, Firefox, or Safari.
 
-### Step 2: Generate Your Schematic in 3 Clicks
+### Step 2: Generate a Playable World or Schematic in 3 Clicks
 
-1. Drag and drop any `.nbs` song (or `.nbsproj` project file) into the drop zone. Use the top-right `EN` button to switch between Chinese and English anytime.
-2. Pick your target **Minecraft Version** under Settings. Enable **Listener Vehicle** (pick `item_display` or `armor_stand` for a natively invisible rideable entity with no resource pack needed). Hover any `?` badge to inspect detailed tips without clutter.
-3. Click **Generate Schematic**, then click **Full Bundle** (or download `.litematic` and the datapack separately).
+1. Drag and drop any `.nbs`, `.mid` (MIDI), or `.nbsproj` file into the drop zone. Switch languages (`EN / 中文`) or Dark/Light themes at top-right, and preview using either the built-in synth or the built-in 16/16 pop acoustic real-sample sound pack.
+2. Under Settings, pick your Minecraft version, enable **Listener Vehicle**, choose Snow Block or invisible **Barrier Block** (`minecraft:barrier`) circuit base, browse the **16-Theme Scenic Stage Gallery** (with stone/glass/light recolor & tileable single-bay `.litematic` export), or click **🏰 Siege Engine** for 1-click zero-drop volume-restoration layout.
+3. Click **Generate Schematic**, then click **🗺 Playable World .zip** (no Litematica pasting needed!) or **📦 Full Bundle**.
 
-### Step 3: Put Files Into Minecraft
+### Step 3: Open Directly in Minecraft
 
 | Downloaded File | Where to Put It | In-Game Action |
 | --- | --- | --- |
-| `*.litematic` | `.minecraft/schematics/` | Paste the schematic in your world with Litematica |
+| `*_world.zip` (Recommended) | Extract into `.minecraft/saves/` | Open the world in Singleplayer — `/tick rate` runs automatically; press the stone button in front of you! |
+| `*.litematic` | `.minecraft/schematics/` | Paste the schematic in an existing world with Litematica |
 | `*_datapack.zip` | `saves/<world>/datapacks/` | Run `/reload`, then `/function nbs2sfx:setup` to set exact speed |
-| Invisible Minecart RP (optional) | `.minecraft/resourcepacks/` | Only needed if you chose classic Minecart; enable in Resource Packs |
-| `*_timelines.json` (optional) | Inside your ReplayMod `.mcpr` | Or click **Inject .mcpr** in the tool to patch a recording losslessly |
+| `*_timelines.json` / `.mcpr` | Inside ReplayMod `.mcpr` | Multi-select up to 6 angles and click **🎬 Inject .mcpr** to output separate or merged `.mcpr` recordings losslessly |
 
 > [!TIP]
 > With **Listener Vehicle** enabled, press the stone button beside the start command block to mount the invisible vehicle, glide smoothly along `+X`, and trigger every chain in sync. Run `/function nbs2sfx:doctor` anytime to inspect playback health.
 
 ## Key Features
 
-- **Zero-Dependency Single File**: Runs offline by double-clicking `index.html`; includes Chinese / English UI, Dark / Light themes, Undo / Redo (`Ctrl+Z`), and Command Palette (`Ctrl+K`).
-- **Smart Lane Packing & Visual Layout**: Drag tracks into lanes with live conflict detection and 1-click conflict-free packing; Y-Z cross-section editor with Line, Grid, Radial, Stereo, and Ring presets.
-- **Invisible Listener & ReplayMod Camera**: Rideable `item_display`, `armor_stand`, or classic minecart for clean audio capture, BossBar progress, looping, plus ReplayMod `timelines.json` export and lossless `.mcpr` injection.
-- **Show Visuals**: Dynamic invisible `minecraft:light` blocks beside active note blocks, built-in drifting firefly & ambient particle presets (via [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock)), vanilla time / weather scene cues, and particle lyrics.
-- **Fast 3D & 2D Preview (Low-End PC Friendly)**: Zero-dependency WebGL 3D viewer with vanilla-styled procedural redstone dust & repeaters, 6-plane frustum culling, automatic low-end GPU detection, and an **Eco (Low-End)** mode, plus synced 2D views and BOM CSV export.
-- **3D Spatial Audio & Local Sound Packs**: Offline Web Audio preview with Minecraft 48-block linear falloff, live 3D-camera-linked stereo panning, and local Minecraft / OpenNBS note block sound pack import.
-- **MiauNoteBlock Embed & Project Archives**: On-demand MiauNoteBlock editor embed, `.nbsproj` project files, and 1-click full show bundle `.zip` export.
+- **1-Click Playable Minecraft World Export (Anvil `.mca`)**: Generates standard `level.dat`, `region/r.*.mca`, auto-enabled datapack with `minecraft:load` `/tick rate` calibration, clickable `tellraw` controls, and a spawn platform facing the start button.
+- **Zero-Dependency Single File & Direct MIDI Import**: Runs offline by double-clicking `index.html`; imports `.nbs` (v0–v6), `.mid`/`.midi` (auto GM-to-MC mapping), and `.nbsproj`; sandbox-safe storage fallback.
+- **16 Grand Modular Scenic Stage Themes + Palette Recolor**: 16 distinct monumental architectures (Starlight, Cyber, Eastern Blossom, Concert Hall, Ocean, Void, Gothic, Imperial, Glacier, Desert, Nether, Sky, Emerald Forest, Steampunk, Astral Observatory, End Citadel) with Compact/Grand/Epic scales, stone/glass/light overrides, and tileable 1-bay `.litematic` export.
+- **Siege-Engine Volume Restoration & Invisible Barrier Base**: 1-click **🏰 Siege Engine** symmetric vertical-tier layout (auto-splits overlapping tracks for zero dropped notes) plus optional `minecraft:barrier` invisible redstone circuit support.
+- **Invisible Listener & 6-Angle Batch ReplayMod**: Rideable `item_display`, `armor_stand`, or minecart plus 6 selectable camera angles (including Left Pan & Low Hero Vault angle) for lossless batch `.mcpr` injection.
+- **Show Visuals, Style Templates & 17 CN/EN Lyric Fonts**: 6 built-in `.nbsstyle.json` show styles, dynamic `minecraft:light` blocks, [AnotherColorBlock](https://github.com/YuEr159/AnotherColorBlock) particle presets, and 17 Chinese & English particle lyric fonts.
+- **Fast 3D & 2D Preview (Low-End PC Friendly)**: Zero-dependency WebGL 3D viewer with 6 independent visibility toggles (including dedicated **Stage** toggle), slender `end_rod`/`lantern` shapes, frustum culling, **Eco** mode, and synced 2D views.
+- **3D Spatial Audio & Built-In Real Sample Pack**: Built-in 16/16 pop acoustic real-sample preview pack (parallel decoded) plus folder/zip import persisted in IndexedDB and live 3D-camera spatial audio.
 
 ## Supported Minecraft Versions
 
